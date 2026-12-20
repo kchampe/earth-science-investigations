@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Continental Collision Explorer</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#eef3f5;color:#203843;margin:0}
+main{max-width:1000px;margin:auto;padding:20px}h1{margin-bottom:8px}p{line-height:1.5}svg{width:100%;background:#dcecf3;border-radius:12px;display:block}button,input{font:inherit}button{padding:10px 18px;border:1px solid #78909c;background:white;border-radius:6px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #176da0;outline-offset:3px}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}label{display:block;margin:10px 0}input[type=range]{width:min(350px,90%);accent-color:#38677b}.panel{background:white;padding:16px;border-radius:10px;margin-top:12px}small{display:block;line-height:1.5;color:#475d65}.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.readouts div{background:#eef3f5;padding:10px;border-radius:6px}.readouts strong{display:block;font-size:19px;margin-top:3px}.stage{border-left:4px solid #527c62;padding:2px 12px;margin:14px 0}.stage h2{font-size:18px;margin:0}.stage p{margin:4px 0}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0;font-size:13px}.key{display:inline-block;width:14px;height:12px;border:1px solid #52646b;vertical-align:-1px;margin-right:5px} @media(max-width:600px){main{padding:10px}button{padding:9px 12px}}
+</style>
+</head>
+<body><main>
+<h1>Continental Collision Explorer</h1>
+<p>Investigate what happens when an ocean basin closes and two continents converge. Watch how continental collision deforms rock and builds a mountain range.</p>
+<svg id="scene" viewBox="0 0 900 580" role="img" aria-labelledby="svgtitle svgdesc"><title id="svgtitle">Continental collision cross section</title><desc id="svgdesc">Two continents approach across a shrinking ocean basin. Oceanic lithosphere subducts beneath the right continent. Once continental margins meet, crust folds, underthrusts, thickens and rises.</desc></svg>
+<div class="legend"><span><i class="key" style="background:#c9a581"></i>Continental crust</span><span><i class="key" style="background:#647e8a"></i>Oceanic lithosphere</span><span><i class="key" style="background:#ba906a"></i>Mantle</span><span><i class="key" style="background:#e0c78d"></i>Sedimentary layers</span><span><i class="key" style="background:#ffe58b;border-radius:50%"></i>Earthquakes</span><span><b style="color:#476673;font-size:17px">›</b> Slab motion</span></div>
+<div class="panel">
+<div class="controls"><button id="play">Play</button><button id="step">Advance 1 million years</button><button id="reset">Reset</button><strong id="clock"></strong></div>
+<label>Convergence rate: <output id="speedout">5</output> cm/year<br><input id="speed" type="range" min="1" max="10" value="5"></label>
+<label>Elapsed time (million years): <output id="timeout">0.0</output><br><input id="time" type="range" min="0" max="30" step="0.1" value="0"></label>
+<div class="controls"><label><input type="checkbox" id="labels" checked> Geological labels</label><label><input type="checkbox" id="quakes" checked> Earthquake locations</label></div>
+<div class="readouts"><div>Accumulated convergence<strong id="dist"></strong></div><div>Remaining ocean basin<strong id="ocean"></strong></div><div>Convergence after collision<strong id="shortening"></strong></div></div>
+<div class="stage"><h2 id="stage"></h2><p id="status"></p></div>
+<small>Conceptual model with exaggerated geometry. The starting ocean basin is 650 km wide. The rate is the relative convergence of the plates; only horizontal convergence is calculated. Mountain height, crustal root depth and earthquake locations are schematic, not quantitative predictions. Continental crust is relatively buoyant and resists deep subduction; some continental crust can still underthrust or be carried to depth. Moving pale chevrons show the oceanic slab descending before collision; yellow earthquake symbols indicate typical seismicity, not moving earthquakes. The deep oceanic slab is retained schematically after collision. Volcanism, erosion, sediment transport and possible slab detachment are not modeled.</small>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+let t=0,d=0,running=false,last=0;const history=[{t:0,d:0}];
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+function advance(dt){dt=Math.min(dt,30-t);if(dt<=0)return;t+=dt;d+=dt*Number($('speed').value)*10;history.push({t,d});}
+function seek(v){if(v>=t){advance(v-t);return;}let lo=0,hi=history.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(history[m].t<=v)lo=m;else hi=m;}const a=history[lo],b=history[hi];let target=v===a.t?a.d:a.d+(b.d-a.d)*(v-a.t)/(b.t-a.t);while(history.length>1&&history.at(-1).t>v)history.pop();t=v;d=target;if(history.at(-1).t<v)history.push({t,d});}
+const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+const poly=(pts)=>pts.map(p=>point(...p)).join(' L');
+const line=(pts)=>'M'+poly(pts);
+const shape=(top,bottom)=>'M'+poly(top)+' L'+poly([...bottom].reverse())+'Z';
+const sample=(a,b,fn,n=80)=>Array.from({length:n+1},(_,i)=>{let x=a+(b-a)*i/n;return [x,fn(x)]});
+function render(){
+ let rate=+$('speed').value, remaining=Math.max(0,650-d), after=Math.max(0,d-650), closure=clamp(d/650), collision=remaining<=0.00001, g=1-Math.exp(-after/300), xL=245+325*closure, edge=570, suture=570-35*g, oceanFloor=214, yTrench=235, left=30,right=870;
+ let amp=96*g, width=60+120*g, basinDepth=clamp(remaining/85);
+ // A broad uplift envelope is superimposed on several ridges, producing an irregular range.
+ const uplift=x=>{let u=(x-suture)/width;return Math.exp(-2*u*u)*(0.76+0.15*Math.cos((x-suture)*.135)+0.09*Math.cos((x-suture)*.27));};
+ const landY=x=>170+3*Math.sin(x*.055)-amp*uplift(x);
+ const Ltop=x=>collision?landY(x):170+2.5*Math.sin(x*.055)+44*basinDepth*Math.pow(clamp((x-(xL-42))/42),2);
+ const Rtop=x=>collision?landY(x):170+2.5*Math.sin(x*.055)+65*basinDepth*Math.pow(clamp((edge+45-x)/45),2);
+ const root=x=>235+115*g*Math.exp(-1.6*((x-suture)/width)**2);
+ const Lbase=x=>collision?root(x):235-7*Math.pow(clamp((x-(xL-60))/60),2);
+ const Rbase=x=>collision?root(x):235+5*Math.pow(clamp((edge+45-x)/45),2);
+ // During closure the continental margin approaches the trench. After contact, the continuous crust shares a root.
+ let lEnd=collision?suture:xL,rStart=collision?suture:edge;
+ const lTop=sample(left,lEnd,Ltop),rTop=sample(rStart,right,Rtop),lBase=sample(left,lEnd,Lbase),rBase=sample(rStart,right,Rbase);
+ let basin=collision?[]:sample(xL,edge,x=>170+basinDepth*(44+21*Math.pow(clamp((x-(edge-75))/75),3)),60);
+ const wholeTop=collision?[...lTop,...rTop]:[...lTop,...basin,...rTop];
+ let slab,slabQ=[],slabMotion='';
+ if(!collision){
+   let startX=xL,startY=176+44*basinDepth;
+   slab='M'+point(startX,startY)+' '+(edge-8>startX?'L'+point(edge-8,startY)+' ':'')+'Q'+point(edge-1,startY)+' '+point(edge+4,182+63*basinDepth)+' C'+point(595,285)+' '+point(645,363)+' '+point(710+18*closure,442+35*closure);
+   // Use the same cubic curve as the visible descending slab. Direction markers
+   // advance with accumulated convergence rather than moving while paused.
+   const curve=u=>{let v=1-u;return [v**3*574+3*v*v*u*595+3*v*u*u*645+u**3*(710+18*closure),v**3*(182+63*basinDepth)+3*v*v*u*285+3*v*u*u*363+u**3*(442+35*closure)];};
+   // Seismicity lies near the upper edge, leaving the slab interior for motion arrows.
+   for(let i=0;i<9;i++){let u=(i+1)/10,[x,y]=curve(u),[xx,yy]=curve(u+.001),dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy);slabQ.push([x+dy/len*10,y-dx/len*10]);}
+   for(let i=0;i<5;i++){
+     let u=(i/5+d*.0024)%1;if(u<.035||u>.965)continue;
+     let [x,y]=curve(u),[xx,yy]=curve(Math.min(1,u+.001)),angle=Math.atan2(yy-y,xx-x)*180/Math.PI;
+     let opacity=Math.min(1,u/.09,(1-u)/.09);
+     slabMotion+='<path class="slab-motion" d="M-5 -5 L2 0 L-5 5" transform="translate('+point(x,y)+') rotate('+angle.toFixed(2)+')" fill="none" stroke="#e4eef0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="'+opacity.toFixed(2)+'"/>';
+   }
+   for(let x=startX+12+(d*.7)%48;x<edge-19;x+=48)slabMotion+='<path class="slab-motion" d="M-5 -5 L2 0 L-5 5" transform="translate('+point(x,startY)+')" fill="none" stroke="#e4eef0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+
+ }else{
+   slab='M'+point(suture+12+53*g,232+71*g)+' C'+point(596+35*g,285+35*g)+' '+point(645+35*g,363+20*g)+' '+point(728+40*g,477+17*g);
+   for(let i=0;i<6;i++){let u=(i+1)/9;let x=(1-u)**3*(suture+12+53*g)+3*(1-u)**2*u*(596+35*g)+3*(1-u)*u*u*(645+35*g)+u**3*(728+40*g),y=(1-u)**3*(232+71*g)+3*(1-u)**2*u*(285+35*g)+3*(1-u)*u*u*(363+20*g)+u**3*(477+17*g);slabQ.push([x,y]);}
+ }
+ let strata='',faults='';
+ if(!collision){
+   if(edge-xL>1)for(let i=0;i<3;i++){let p=basin.map(([x,y])=>[x,y-3-i*3.5]);strata+='<path d="'+line(p)+'" fill="none" stroke="'+['#b19468','#e0c78d','#a87954'][i]+'" stroke-width="3.5"/>';}
+ }else{
+   // Folded sedimentary layers and solid thrust faults show crustal shortening.
+   if(g>=0){
+   const a=suture-(9+120*g),b=suture+(9+120*g);
+   for(let j=0;j<4;j++){
+     const ps=sample(a,b,x=>{let u=(x-suture)/(b-a)*2;let envelope=Math.max(0,1-u*u);return 182+j*8-amp*.48*uplift(x)+g*21*Math.sin((x-suture)*(.047+.035*g)+j*.18)*envelope;},100);
+     strata+='<path d="'+line(ps)+'" fill="none" stroke="'+['#a77d52','#e0c78d','#a77d52','#e0c78d'][j]+'" stroke-width="5.5" stroke-linecap="round"/>';
+   }
+   for(let j=0;j<3;j++){
+     if(g<.04)continue;
+     let sx=suture-68+j*38,sy=landY(sx)+7,ex=sx+63+14*g,ey=Math.min(root(ex)-7,231+45*g);
+     faults+='<path d="M'+point(sx,sy)+' Q'+point(sx+28,sy+55)+' '+point(ex,ey)+'" stroke="#845f47" stroke-width="2.5" fill="none"/>';
+   }
+   }
+ }
+ const label=(x,y,s,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="15" font-weight="500" text-anchor="'+anchor+'" fill="#fff" paint-order="stroke" stroke="#263d45" stroke-width="3.4" stroke-linejoin="round">'+s+'</text>';
+ const note=(x,y,s,tx,ty,anchor='start')=>'<path d="M'+point(x, y+5)+' L'+point(tx,ty)+'" stroke="#344d58" stroke-width="1.5" fill="none"/>'+label(x,y,s,anchor);
+ let labs='';
+ if($('labels').checked){
+   labs+=label(54,193,'Continent A')+label(842,193,'Continent B','end')+label(52,442,'Mantle');
+   if(!collision){
+     if(remaining>130)labs+=label((xL+edge)/2,183,'Ocean basin','middle');
+     labs+=note(635,270,'Subduction zone',579,246)+note(685,380,'Oceanic slab',659,369);
+     if(remaining>200)labs+=note(xL+15,285,'Seafloor sediments',xL+38,213);
+   }else{
+     labs+=note(797,382,'Former oceanic slab',720,445,'end');
+     if(g>.05){labs+=note(460,58,'Growing mountain range',suture,landY(suture),'middle')+note(333,310,'Thickened crust / root',suture-18,root(suture)-12,'middle')+note(760,270,'Thrust faults',suture+24,208,'middle')+(g>.25?note(320,142,'Folded sedimentary layers',suture-56,175,'middle'):'');}
+     else labs+=note(455,116,'Continents meet',suture,landY(suture),'middle');
+   }
+ }
+ let quake='';
+ if($('quakes').checked){let pts=collision?Array.from({length:7},(_,i)=>{let x=suture-75+i*25;return [x,landY(x)+22+(i%3)*16+20*g];}):slabQ;
+ for(let [i,[x,y]] of pts.entries())quake+='<circle cx="'+x+'" cy="'+y+'" r="'+(3.2+i%3*.7)+'" fill="#ffe58b" stroke="#803b24" stroke-width="1"/>';
+ }
+ const phase=collision?(after<100?'Continental collision':'Mountain building'):(closure>.7?'Ocean basin nearly closed':'Oceanic subduction');
+ const tip=collision?(after<100?'The continental margins meet. Buoyant continental crust resists deep descent, and shortening begins.':'Continued convergence folds and faults the crust. Some crust underthrusts its neighbor, creating a thick crustal root as mountains rise.'):(closure>.7?'Most of the oceanic lithosphere has descended beneath Continent B. The continental margins approach.':'Oceanic lithosphere attached to Continent A descends beneath Continent B. The ocean basin becomes narrower.');
+ const landL=shape(lTop,lBase),landR=shape(rTop,rBase),landJoined=shape([...lTop,...rTop],[...lBase,...rBase]);
+ $('scene').innerHTML='<title id="svgtitle">Continental collision cross section</title><desc id="svgdesc">'+tip+'</desc>'+
+ '<defs><linearGradient id="mantle" x2="0" y2="1"><stop stop-color="#ba906a"/><stop offset="1" stop-color="#92583e"/></linearGradient><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#284e60"/></marker><clipPath id="crustclip"><path d="'+landL+'"/><path d="'+landR+'"/></clipPath></defs>'+
+ '<path d="'+line(wholeTop)+' L870 540 H30Z" fill="url(#mantle)" stroke="#87654d"/>'+
+ (!collision?'<path d="M'+point(xL-33,170+8*basinDepth)+' H'+(edge+34)+' L'+point(edge,170+65*basinDepth)+' L'+poly([...basin].reverse())+' L'+point(xL-33,170+8*basinDepth)+'Z" fill="#8bbcd2" stroke="none"/>':'')+
+ '<path d="'+slab+'" stroke="#344b59" stroke-width="29" fill="none" stroke-linejoin="round" stroke-linecap="butt"/><path d="'+slab+'" stroke="#647e8a" stroke-width="20" fill="none" stroke-linejoin="round"/>'+slabMotion+
+ (collision?'<path d="'+landJoined+'" fill="#c9a581" stroke="#947352"/>':'<path d="'+landL+'" fill="#c9a581" stroke="#947352"/><path d="'+landR+'" fill="#c9a581" stroke="#947352"/>')+
+ (collision?'<path d="'+line([...lTop,...rTop])+'" stroke="#537c50" stroke-width="7" fill="none" stroke-linejoin="round"/>':'<path d="'+line(lTop.filter(([x])=>x<xL-24))+'" stroke="#537c50" stroke-width="7" fill="none"/><path d="'+line(rTop.filter(([x])=>x>edge+25))+'" stroke="#537c50" stroke-width="7" fill="none"/>')+
+ (collision?'<g clip-path="url(#crustclip)">'+strata+faults+'</g>':strata)+quake+
+ '<path d="M80 104 H'+(155+rate*4)+'" stroke="#284e60" stroke-width="4" marker-end="url(#arrow)"/><path d="M820 104 H'+(745-rate*4)+'" stroke="#284e60" stroke-width="4" marker-end="url(#arrow)"/>'+labs;
+ $('clock').textContent=t.toFixed(1)+' million years';$('time').value=t;$('timeout').value=t.toFixed(1);$('speedout').value=rate;$('dist').textContent=Math.round(d)+' km';$('ocean').textContent=Math.round(remaining)+' km';$('shortening').textContent=Math.round(after)+' km';$('stage').textContent=phase;$('status').textContent=tip;$('play').textContent=running?'Pause':'Play';
+}
+function loop(now){if(running){advance(Math.min(.1,(now-last)/1000)*1.35);if(t>=30)running=false;render();}last=now;requestAnimationFrame(loop);}
+$('play').onclick=()=>{running=!running;if(t>=30)running=false;render();};$('step').onclick=()=>{running=false;advance(1);render();};$('reset').onclick=()=>{running=false;t=d=0;history.splice(1);render();};$('time').oninput=e=>{running=false;seek(+e.target.value);render();};for(let id of ['speed','labels','quakes'])$(id).oninput=render;render();requestAnimationFrame(loop);
+</script>
+</body></html>

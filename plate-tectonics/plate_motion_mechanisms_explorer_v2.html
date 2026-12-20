@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mechanisms of Plate Motion Explorer</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#eef3f5;color:#203843;margin:0}
+main{max-width:1000px;margin:auto;padding:20px}h1{margin-bottom:8px}p{line-height:1.5}svg{width:100%;background:#dcecf3;border-radius:12px;display:block}
+button,input{font:inherit}button{padding:10px 18px;border:1px solid #78909c;background:white;border-radius:6px;cursor:pointer;color:#203843}button[aria-pressed="true"]{background:#345e71;color:#fff;border-color:#345e71}button:focus-visible,input:focus-visible{outline:3px solid #176da0;outline-offset:3px}.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.panel{background:white;padding:16px;border-radius:10px;margin-top:12px}.stage{border-left:4px solid #527c62;padding:2px 12px;margin:14px 0}.stage h2{font-size:18px;margin:0}.stage p{margin:5px 0}.legend{display:flex;gap:12px;flex-wrap:wrap;margin:9px 0;font-size:13px}.key{display:inline-block;width:15px;height:11px;border:1px solid #52646b;vertical-align:-1px;margin-right:5px}.linekey{display:inline-block;width:18px;height:4px;vertical-align:3px;margin-right:5px}small{display:block;line-height:1.5;color:#475d65}a{color:#225d82}@media(max-width:600px){main{padding:10px}button{padding:8px 11px}}
+</style>
+</head>
+<body><main>
+<h1>Mechanisms of Plate Motion Explorer</h1>
+<p>Follow an oceanic plate from a mid-ocean ridge to a subduction zone. Explore how gravity, the sinking slab, and the flowing solid mantle interact to move tectonic plates.</p>
+<div class="controls" role="group" aria-label="Highlight a mechanism">
+<button data-mode="slab" aria-pressed="true">Slab pull</button>
+<button data-mode="ridge" aria-pressed="false">Ridge push</button>
+<button data-mode="flow" aria-pressed="false">Mantle flow</button>
+<button data-mode="all" aria-pressed="false">All mechanisms</button>
+</div>
+<svg id="scene" viewBox="0 0 900 580" role="img" aria-labelledby="svgtitle svgdesc"><title id="svgtitle">Ridge to subduction zone cross section</title><desc id="svgdesc">Elevated ridge with newly formed oceanic lithosphere, an older thicker oceanic plate moving toward a trench and sinking beneath a continent, and slowly flowing solid mantle.</desc></svg>
+<div class="legend">
+<span><i class="key" style="background:#718995"></i>Oceanic lithosphere</span><span><i class="key" style="background:#c9a581"></i>Continental crust</span><span><i class="key" style="background:#ba906a"></i>Solid mantle</span><span><i class="key" style="background:#e97c3a"></i>Localized magma</span>
+<span><i class="linekey" style="background:#284e60"></i>Plate motion</span><span><i class="linekey" style="background:#71528d"></i>Ridge push</span><span><i class="linekey" style="background:#f7d36b"></i>Slab pull</span><span><i class="linekey" style="background:#bde0d9"></i>Mantle flow</span>
+</div>
+<div class="panel">
+<div class="controls"><button id="play">Play</button><button id="reset">Reset</button><label><input type="checkbox" id="labels"> Geological labels</label></div>
+<div class="stage" id="phasebox"><h2 id="heading"></h2><p id="description"></p></div>
+<small>Conceptual cross section of a mature tectonic system. The movement is schematic and greatly accelerated; arrow lengths and speeds do not represent calculated forces or rates. The oceanic lithosphere includes crust and cold uppermost mantle. Mantle flow is three-dimensional and variable; these arrows depict selected flow directions rather than complete, fixed conveyor-belt cells. The mantle is predominantly solid rock that deforms very slowly over geological time. Melt is localized, and arc volcanism is omitted to focus on motion. Read more: <a href="https://www.geolsoc.org.uk/Plate-Tectonics/Chap2-What-is-a-Plate/Plate-Movement.html" target="_blank" rel="noopener">Geological Society: How do plates move?</a></small>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let mode='slab',running=false,phase=0,last=0;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const point=(x,y)=>x.toFixed(2)+' '+y.toFixed(2);
+const line=pts=>'M'+pts.map(p=>point(...p)).join(' L');
+const shape=(a,b)=>line(a)+' L'+[...b].reverse().map(p=>point(...p)).join(' L')+'Z';
+const sample=(a,b,fn,n=80)=>Array.from({length:n+1},(_,i)=>{let x=a+(b-a)*i/n;return[x,fn(x)]});
+const R=250,T=625;
+const floor=x=>175-34*Math.exp(-Math.abs(x-R)/58)+25*(1-Math.exp(-Math.abs(x-R)/170))+35*Math.exp(-(((x-T)/24)**2))*(x>R?1:0);
+const thick=x=>18+45*Math.sqrt(clamp(Math.abs(x-R)/375));
+const left=sample(35,R,floor),right=sample(R,T,floor);
+const lowerL=sample(35,R,x=>floor(x)+thick(x)),lowerR=sample(R,T,x=>floor(x)+thick(x));
+const oceanTop=[...left,...right];
+const contTop=[[625,235],[660,130],[695,111],[735,116],[775,107],[865,112]];
+const contBase=[[625,235],[654,230],[695,243],[735,247],[775,235],[865,231]];
+const land=shape(contTop,contBase);
+const connectedSlab=line(right)+' C650 235 657 275 681 316 C720 379 770 432 813 471 L779 508 C726 452 674 386 642 328 Q620 281 600 '+(floor(600)+thick(600)).toFixed(2)+' L'+lowerR.filter(([x])=>x<600).reverse().map(p=>point(...p)).join(' L')+'Z';
+const contexts={
+ all:['A coupled tectonic system','Gravity pulls the cold, dense slab downward, drawing its connected plate toward the trench. The elevated ridge also contributes gravitational sliding. The moving plates and the flowing mantle interact; mantle flow can help or resist motion. Plate separation allows mantle to rise and melt near the ridge.'],
+ slab:['Slab pull','The oceanic plate cools and thickens as it ages. Where it is negatively buoyant, gravity draws the dense slab downward into the mantle. The sinking slab pulls the rest of the connected plate toward the trench. Slab pull is often a major driver of plate motion.'],
+ ridge:['Ridge push (gravitational sliding)','Hot, relatively buoyant lithosphere stands higher near a spreading ridge. Gravity acts on this elevated material, producing a force directed away from the ridge toward lower, older oceanic lithosphere. Magma filling the gap is not the primary cause of plate separation.'],
+ flow:['Mantle convection and plate–mantle interaction','As dense lithosphere sinks, warmer solid mantle can rise to replace material moving away from the ridge. Mantle flow and plate motion influence each other. Depending on their relative movement, traction from the mantle can assist plate motion or resist it. The mantle is not an ocean of liquid magma.']
+};
+const enabled=m=>mode==='all'||mode===m;
+function render(){
+ const lbl=(x,y,s,anchor='start',fill='#263d45',size=15,halo='#eef3f5')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="500" fill="'+fill+'" paint-order="stroke" stroke="'+halo+'" stroke-width="3" stroke-linejoin="round">'+s+'</text>';
+ const note=(x,y,s,tx,ty,anchor='start',fill='#263d45',halo='#eef3f5')=>'<path d="M'+point(x,y+4)+' L'+point(tx,ty)+'" stroke="'+fill+'" stroke-width="1.5" fill="none"/>'+lbl(x,y,s,anchor,fill,14,halo);
+ let labels='',ridge='',slab='',flow='',motion='',magma='';
+ // Force arrows show directions, not relative magnitudes. Dashed pale tails animate along them.
+ function force(path,color,marker,width=4){
+  return '<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linecap="round" marker-end="url(#'+marker+')"/><path d="'+path+'" stroke="'+((color==='#bde0d9'||color==='#f7d36b')?'#345962':'#fff')+'" stroke-opacity=".67" stroke-width="2" stroke-dasharray="8 15" stroke-dashoffset="'+(-phase*36%23)+'" fill="none" stroke-linecap="round"/>';
+ }
+ // Plate-motion arrows are always visible, independent of the highlighted mechanism.
+ motion+=force('M205 94 H105','#284e60','plate',4)+force('M320 94 H505','#284e60','plate',4)+force('M850 65 H775','#284e60','plate',4);
+ if(enabled('ridge')){
+   ridge+=force('M237 126 Q210 135 164 151','#71528d','ridgeArrow',4);
+   ridge+=force('M263 126 Q298 137 345 151','#71528d','ridgeArrow',4);
+   if($('labels').checked)ridge+=lbl(250,115,'Ridge push','middle','#60437b');
+ }
+ if(enabled('slab')){
+   slab+=force('M653 280 C674 326 704 364 747 412','#f7d36b','slabArrow',5);
+   if($('labels').checked)slab+=note(811,361,'Slab pull',715,370,'middle','#fff2b6','#684d36');
+   slab+=force('M460 218 H566','#f7d36b','slabArrow',4.5);
+   if($('labels').checked)slab+=lbl(510,248,'Pull transmitted through plate','middle','#fff2b6',13,'#53636b');
+ }
+ if(enabled('flow')){
+   // Broad circulation directions are schematic. No continuous fixed cell is drawn.
+   flow+=force('M250 442 C250 372 250 305 250 239','#bde0d9','flowArrow',5);
+   flow+=force('M278 307 C325 276 390 274 456 286','#bde0d9','flowArrow',4);
+   flow+=force('M224 307 Q175 277 110 292','#bde0d9','flowArrow',4);
+   flow+=force('M579 423 Q493 465 380 438','#bde0d9','flowArrow',4);
+   flow+=force('M606 308 Q638 389 695 453','#bde0d9','flowArrow',4);
+   if($('labels').checked){
+     flow+=lbl(104,348,'Rising solid mantle','start','#f8f5ea',15,'#885b44');
+     flow+=lbl(353,319,'Mantle flow','middle','#f8f5ea',15,'#885b44');
+     flow+=lbl(482,480,'Broad return flow','middle','#f8f5ea',15,'#885b44');
+   }
+ }
+ // Oceanic plate material bands move away from the ridge and toward the trench.
+ let texture='';
+ for(const side of [-1,1]){
+   const max=side===1?356:203;
+   for(let a=(phase*18)%34;a<max;a+=34){if(a<14)continue;let x=R+side*a,y=floor(x)+8;texture+='<path d="M'+point(x,y)+' v'+Math.min(13,thick(x)-8)+'" stroke="#b6c8cc" stroke-width="2" opacity=".8"/>';}
+ }
+ // Local melt, not a chamber that forces the plates apart.
+ let pulse=.78+.12*Math.sin(phase*3);
+ magma='<path d="M250 234 Q226 212 236 192 L250 167 L264 192 Q274 212 250 234Z" fill="#dc9555" opacity=".6"/><ellipse cx="250" cy="172" rx="11" ry="6" fill="#e97c3a" stroke="#a95c31" stroke-width="1.2" opacity="'+pulse+'"/><path d="M250 173 V143" stroke="#ee9948" stroke-width="3.5" stroke-linecap="round"/>';
+ if($('labels').checked){
+   labels+=lbl(48,131,'Ocean')+lbl(843,148,'Continent','end');
+   labels+=note(252,46,'Mid-ocean ridge',250,140,'middle');
+   labels+=note(625,73,'Trench',625,230,'middle');
+   labels+=lbl(440,175,'Older, cooler oceanic plate','middle','#263d45',14,'#dcecf3');
+   labels+=note(57,253,'Young, thin lithosphere',200,175);
+   labels+=note(326,258,'Localized melt',258,211);
+   labels+=lbl(54,502,'Mantle (solid rock)','start','#fff',16,'#855b44');
+   if(mode!=='slab')labels+=note(824,462,'Sinking oceanic slab',788,476,'end','#f3f8f8','#79513d');
+ }
+ $('scene').innerHTML='<title id="svgtitle">Ridge to subduction zone cross section</title><desc id="svgdesc">'+contexts[mode][1]+'</desc>'+
+ '<defs><linearGradient id="mantle" x2="0" y2="1"><stop stop-color="#ba906a"/><stop offset="1" stop-color="#92583e"/></linearGradient><marker id="plate" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#284e60"/></marker><marker id="ridgeArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#71528d"/></marker><marker id="slabArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#f7d36b"/></marker><marker id="flowArrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#bde0d9"/></marker></defs>'+
+ '<path d="'+line([...oceanTop,...contTop])+' L865 540 H35Z" fill="url(#mantle)" stroke="#87654d"/>'+
+ '<path d="M35 131H660 L625 235 L'+[...oceanTop].reverse().map(p=>point(...p)).join(' L')+'Z" fill="#8bbcd2"/>'+
+ '<path d="'+connectedSlab+'" fill="#718995" stroke="#344b59" stroke-width="2"/>'+
+ '<path d="'+shape(left,lowerL)+'" fill="#718995" stroke="#344b59"/>'+
+ '<path d="'+shape(left,left.map(([x,y])=>[x,y+9]))+'" fill="#8a9faa" stroke="#526b75"/><path d="'+shape(right,right.map(([x,y])=>[x,y+9]))+'" fill="#8a9faa" stroke="#526b75"/>'+texture+
+ '<path d="'+land+'" fill="#c9a581" stroke="#947352"/><path d="'+line(contTop)+'" fill="none" stroke="#537c50" stroke-width="7" stroke-linejoin="round"/>'+
+ magma+flow+ridge+slab+motion+labels;
+ $('heading').textContent=contexts[mode][0];$('description').textContent=contexts[mode][1];$('play').textContent=running?'Pause':'Play';
+ for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',String(el.dataset.mode===mode));
+}
+for(const el of document.querySelectorAll('[data-mode]'))el.onclick=()=>{mode=el.dataset.mode;render();};
+$('play').onclick=()=>{running=!running;render();};$('reset').onclick=()=>{running=false;phase=0;mode='slab';$('labels').checked=false;render();};
+$('labels').oninput=render;
+function loop(now){if(running){phase+=Math.min(.1,(now-last)/1000);render();}last=now;requestAnimationFrame(loop);}
+render();requestAnimationFrame(loop);
+</script>
+</body></html>

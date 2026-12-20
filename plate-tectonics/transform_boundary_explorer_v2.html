@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transform Boundary Explorer</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#eef3f5;color:#203843;margin:0}main{max-width:1000px;margin:auto;padding:20px}h1{margin-bottom:8px}p{line-height:1.5}svg{width:100%;background:#dcecf3;border-radius:12px;display:block}button,input{font:inherit}button{padding:10px 18px;border:1px solid #78909c;background:white;border-radius:6px;cursor:pointer;color:#203843}button:focus-visible,input:focus-visible{outline:3px solid #176da0;outline-offset:3px}.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}label{display:block;margin:10px 0}input[type=range]{width:min(350px,90%);accent-color:#38677b}.panel{background:white;padding:16px;border-radius:10px;margin-top:12px}small{display:block;line-height:1.5;color:#475d65}.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}.readouts div{background:#eef3f5;padding:10px;border-radius:6px}.readouts strong{display:block;font-size:19px;margin-top:3px}.stage{border-left:4px solid #527c62;padding:2px 12px;margin:14px 0}.stage h2{font-size:18px;margin:0}.stage p{margin:4px 0}.legend{display:flex;gap:15px;flex-wrap:wrap;margin:9px 0;font-size:13px}.key{display:inline-block;width:16px;height:4px;vertical-align:3px;margin-right:5px}.bar{height:10px;background:#d6e0e2;border-radius:6px;overflow:hidden;margin-top:8px}.bar i{height:100%;display:block;background:#c87e3c;transition:width .12s linear}.stage.event{border-color:#c2552e}.stage.event h2{color:#9c3d24}.hint{font-size:14px;color:#475d65}@media(max-width:600px){main{padding:10px}button{padding:9px 12px}}
+</style>
+</head>
+<body><main>
+<h1>Transform Boundary Explorer</h1>
+<p>Investigate how two plates slide horizontally past each other. Follow a stream crossing a right-lateral strike-slip fault as the plates move, the fault locks and earthquakes release accumulated strain.</p>
+<svg id="scene" viewBox="0 0 900 580" role="img" aria-labelledby="svgtitle svgdesc"><title id="svgtitle">Overhead view of a transform fault</title><desc id="svgdesc">Two plates move in opposite directions parallel to a fault. A stream and road deform while the fault is locked and become offset during sudden slip.</desc></svg>
+<div class="legend"><span><i class="key" style="background:#4389a9"></i>Stream channel</span><span><i class="key" style="background:#a99a77"></i>Road</span><span><i class="key" style="background:#754a3c"></i>Fault trace</span><span><i class="key" style="background:#718879"></i>Reference grid</span></div>
+<div class="panel">
+<div class="controls"><button id="play">Play</button><button id="step">Advance 10 years</button><button id="reset">Reset</button><strong id="clock"></strong></div>
+<label>Relative plate motion rate: <output id="speedout">4</output> cm/year<br><input id="speed" type="range" min="3" max="5" step="1" value="4"></label>
+<label>Elapsed time (years): <output id="timeout">0</output><br><input id="time" type="range" min="0" max="700" step="1" value="0"></label>
+<div class="controls"><label><input type="checkbox" id="labels" checked> Geological labels</label><label><input type="checkbox" id="grid" checked> Reference grid</label><label><input type="checkbox" id="measure"> Measure stream offset</label><label><input type="checkbox" id="pauseevents" checked> Pause at earthquakes</label></div>
+<div class="readouts">
+<div>Earthquakes recorded<strong id="events">0</strong></div>
+<div>Fault condition<strong id="condition">Locked</strong></div>
+<div>Stored elastic strain / stress<strong id="straintext">Low</strong><div class="bar" role="meter" id="strainmeter" aria-label="Relative stored elastic strain and stress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="strainbar" style="width:0%"></i></div></div>
+</div>
+<div class="stage" id="phasebox"><h2 id="stage"></h2><p id="status"></p></div>
+<p class="hint" id="measurehint" hidden>Read the ruler where the two horizontal guide lines meet it. The difference between the two positions is the total stream offset along the fault. Each small division is 1 meter.</p>
+<small>Conceptual model, not an earthquake forecast. The view is from above; plates move parallel to the fault. Motion and the narrow deformation zone are visually exaggerated. In this simplified fully locked fault model, ongoing plate motion builds elastic strain and stress. The stress required to trigger slip varies by event in a repeatable sequence; the higher the accumulated stress, the greater the slip when the fault breaks. The model uses unreleased relative plate motion as a proxy for stress and assumes all that stored displacement is released during each event. The strain meter uses the same relative scale for every event; therefore rupture can occur at different meter levels as fault strength varies. Each plate moves half the relative rate. Real faults vary in locking, slip, recurrence and rupture size; some creep, and earthquakes do not occur on exact schedules. The stream and road are passive surface markers; erosion, water flow and repairs are not modeled. Playback pauses at earthquakes by default; turn off that option to observe the entire 700-year record without interruption. Ten-year steps still stop at an event when the option is enabled. Keep your chosen plate rate constant during an investigation. At the end of a run, some strain may remain stored, so the rate estimated from stream offset can be slightly lower than the prescribed plate rate.</small>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+const MAX=700,SCALE=7.5,F=450,BASE=285;
+// A fixed, repeatable set of failure strengths, expressed as the equivalent
+// meters of relative plate motion needed to load the locked fault to failure.
+const strengths=[3.5,4.5,3,5,2.5,4,5.5,3.5,4.5,3,5,4];
+const boundaries=[0];for(let i=0;i<30;i++)boundaries.push(boundaries.at(-1)+strengths[i%strengths.length]);
+
+let t=0,d=0,running=false,last=0,flashUntil=0,justSlipped=false;
+const history=[{t:0,d:0}];
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const count=dist=>{let n=0;while(n+1<boundaries.length&&dist+1e-8>=boundaries[n+1])n++;return n;};
+const num=(x)=>x.toFixed(2);
+function advance(dt,stopAtEvent=false){
+  let rate=Number($('speed').value)/100;dt=Math.min(dt,MAX-t);
+  if(dt<=0)return;
+  let before=count(d),target=boundaries[before+1];
+  if(stopAtEvent&&d+rate*dt>=target-1e-8)dt=Math.min(dt,(target-d)/rate);
+  t+=dt;d+=rate*dt;
+  if(Math.abs(d-target)<1e-7)d=target;
+  history.push({t,d});
+  if(count(d)>before){justSlipped=true;flashUntil=performance.now()+1300;if(stopAtEvent)running=false;}
+  else{justSlipped=false;}
+}
+function seek(v){
+  justSlipped=false;flashUntil=0;
+  if(v>=t){advance(v-t);justSlipped=false;flashUntil=0;return;}
+  let lo=0,hi=history.length-1;while(hi-lo>1){let m=(lo+hi)>>1;if(history[m].t<=v)lo=m;else hi=m;}
+  let a=history[lo],b=history[hi],target=v===a.t?a.d:a.d+(b.d-a.d)*(v-a.t)/(b.t-a.t);
+  while(history.length>1&&history.at(-1).t>v)history.pop();t=v;d=target;if(history.at(-1).t<v)history.push({t,d});
+}
+function render(now=performance.now()){
+  const events=count(d),slip=boundaries[events],threshold=boundaries[events+1]-slip,locked=Math.max(0,d-slip),rate=+$('speed').value;
+  // The far field moves at the prescribed rate while the fault itself remains
+  // locked between events. Elastic deformation approaches zero far from the fault.
+  const disp=(x,side)=>side*SCALE/2*(slip+locked*(1-Math.exp(-Math.abs(x-F)/82)));
+  const path=(pts)=>'M'+pts.map(([x,y])=>num(x)+' '+num(y)).join(' L');
+  const trace=(start,end,side,yFn,n=90)=>path(Array.from({length:n+1},(_,i)=>{let x=start+(end-start)*i/n;return [x,yFn(x)+disp(x,side)];}));
+  const stream=x=>BASE+12*Math.sin((x-F)/45)+9*Math.sin((x-F)/91);
+  const road=x=>242+3*Math.sin((x-F)/70);
+  const text=(x,y,s,anchor='start',size=15)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="500" fill="#203843" paint-order="stroke" stroke="#eef3e9" stroke-width="3" stroke-linejoin="round">'+s+'</text>';
+  const leftStream=BASE+disp(F,-1),rightStream=BASE+disp(F,1);
+  let grid='',features='',motion='',measure='',earthquake='',labs='';
+  for(const side of [-1,1]){
+    let a=side<0?80:F,b=side<0?F:820,clip=side<0?'left':'right';
+    let body='';
+    if($('grid').checked){
+      for(let x=a+30;x<b;x+=50)body+='<path d="M'+x+' 88V510" stroke="#718879" opacity=".40" stroke-width="1"/>';
+      for(let y=-140;y<740;y+=44)body+='<path d="'+trace(a,b,side,()=>y)+'" fill="none" stroke="#718879" opacity=".48" stroke-width="1.2"/>';
+    }
+    // A light meandering line near the stream emphasizes its valley without extra data.
+    let r=trace(a,b,side,road),s=trace(a,b,side,stream);
+    body+='<path d="'+s+'" stroke="#7eaa91" stroke-width="22" fill="none" opacity=".65" stroke-linejoin="round"/><path d="'+s+'" stroke="#356b88" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="'+s+'" stroke="#63a5be" stroke-width="5.5" fill="none" stroke-linejoin="round"/>';
+    body+='<path d="'+r+'" stroke="#706b5d" stroke-width="10" fill="none"/><path d="'+r+'" stroke="#c8b99b" stroke-width="7" fill="none"/><path d="'+r+'" stroke="#f7ede0" stroke-width="1" stroke-dasharray="8 6" fill="none"/>';
+    features+='<g clip-path="url(#'+clip+')">'+body+'</g>';
+    // Far-field arrows move steadily in opposite directions while the fault sticks.
+    let x=side<0?135:765, y=side<0?430:145, offset=(d*SCALE/2)%20;
+    motion+='<path d="M'+x+' '+(y+side*offset)+' v'+(side*(52+rate*4))+'" stroke="#284e60" stroke-width="5" fill="none" marker-end="url(#arrow)"/>';
+  }
+  let shaking=now<flashUntil;
+  if(shaking){let f=clamp(1-(flashUntil-now)/1300),r=16+f*125;earthquake='<path d="M450 90V510" stroke="#ec9b4a" stroke-width="7" opacity="'+(1-f*.65)+'"/><circle cx="450" cy="350" r="'+r+'" stroke="#d65e33" stroke-width="3" fill="none" opacity="'+(1-f)+'"/><circle cx="450" cy="350" r="'+Math.max(12,r-30)+'" stroke="#d65e33" stroke-width="2" fill="none" opacity="'+(1-f)+'"/>';}
+  if(justSlipped)earthquake+=text(450,63,'Earthquake — sudden slip','middle',17);
+  if($('measure').checked){
+    measure+='<g><rect x="823" y="88" width="69" height="422" rx="5" fill="#f6faf9" stroke="#78909c"/><text x="858" y="79" text-anchor="middle" font-size="14" fill="#203843">Meters</text><path d="M839 142.5V427.5" stroke="#294854" stroke-width="1.5"/>';
+    for(let m=-19;m<=19;m++){let y=BASE+m*SCALE;if(y<98||y>500)continue;measure+='<path d="M839 '+y+' h'+((m+19)%2===0?13:7)+'" stroke="#294854" stroke-width="1.2"/>';if((m+19)%2===0)measure+='<text x="858" y="'+(y+4)+'" font-size="12" fill="#203843">'+(m+19)+'</text>';}
+    for(const [y,c] of [[leftStream,'#216e96'],[rightStream,'#a34e35']])measure+='<path d="M450 '+y+' H839" stroke="'+c+'" stroke-width="1.7" stroke-dasharray="6 5"/><circle cx="450" cy="'+y+'" r="4.5" fill="'+c+'" stroke="white" stroke-width="1.2"/><path d="M832 '+y+' H848" stroke="'+c+'" stroke-width="3"/>';
+    measure+='</g>';
+  }
+  if($('labels').checked){
+    labs+=text(80,57,'Plate A')+text(820,57,'Plate B','end');
+    if(!justSlipped)labs+=text(450,57,'Transform fault','middle',17);
+    // labels anchor near outer parts of the moving landscape, and follow their markers
+    let sY=stream(215)+disp(215,-1),rY=road(654)+disp(654,1);
+    if(sY>110&&sY<485)labs+=text(215,sY-16,'Stream','middle');
+    if(rY>110&&rY<485)labs+=text(654,rY-13,'Road','middle');
+  }
+  $('scene').innerHTML='<title id="svgtitle">Overhead view of a transform fault</title><desc id="svgdesc">Right-lateral fault. '+events+' recorded earthquakes. '+(justSlipped?'Sudden offset has occurred.':'Plates continue to move while the fault is locked.')+'</desc><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#284e60"/></marker><clipPath id="left"><rect x="80" y="88" width="370" height="422"/></clipPath><clipPath id="right"><rect x="450" y="88" width="370" height="422"/></clipPath><linearGradient id="terrain"><stop stop-color="#c7d4b6"/><stop offset=".5" stop-color="#dce0c8"/><stop offset="1" stop-color="#c3d0ae"/></linearGradient></defs><rect x="80" y="88" width="740" height="422" rx="3" fill="url(#terrain)" stroke="#607667"/>'+features+'<path d="M450 88V510" stroke="#754a3c" stroke-width="3" fill="none"/>'+motion+earthquake+labs+measure;
+  $('clock').textContent=t.toFixed(1)+' years';$('time').value=t;$('timeout').value=t.toFixed(1);$('speedout').value=rate;$('events').textContent=events;$('condition').textContent=justSlipped?'Just slipped':'Locked';
+  let pct=clamp(locked/Math.max(...strengths))*100;$('strainbar').style.width=pct+'%';$('strainmeter').setAttribute('aria-valuenow',Math.round(pct));$('straintext').textContent=pct<25?'Low':pct<65?'Moderate':'High';
+  $('phasebox').classList.toggle('event',justSlipped);$('stage').textContent=justSlipped?'Earthquake: elastic strain released':'Locked fault: elastic strain accumulates';
+  $('status').textContent=justSlipped?'The fault slipped suddenly. Compare the stream segments on opposite sides of the fault, and notice how the surrounding grid has relaxed.':'The plates keep moving, but opposite sides of the fault are locally stuck. Look for bending of the stream, road and reference grid near the fault.';
+  $('measurehint').hidden=!$('measure').checked;$('play').textContent=running?'Pause':'Play';
+}
+function loop(now){
+  if(running){advance(Math.min(.1,(now-last)/1000)*26,$('pauseevents').checked);if(t>=MAX)running=false;render(now);}
+  else if(now<flashUntil+100)render(now);
+  last=now;requestAnimationFrame(loop);
+}
+$('play').onclick=()=>{running=!running;if(t>=MAX)running=false;if(running){justSlipped=false;flashUntil=0;}render();};
+$('step').onclick=()=>{running=false;advance(10,$('pauseevents').checked);render();};
+$('reset').onclick=()=>{running=false;t=d=0;justSlipped=false;flashUntil=0;history.splice(1);render();};
+$('time').oninput=e=>{running=false;seek(+e.target.value);render();};
+for(let id of ['speed','labels','grid','measure'])$(id).oninput=()=>render();
+render();requestAnimationFrame(loop);
+</script>
+</body></html>
