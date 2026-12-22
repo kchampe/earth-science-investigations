@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bowen's Reaction Series Explorer</title>
+<style>
+:root{--ink:#23383f;--muted:#526970;--bg:#eff4f4;--dark:#123e49;--accent:#176a75;--line:#cbdadc;--warm:#a54d32}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}header{background:var(--dark);color:white;padding:24px 20px}header>div,main{max-width:1160px;margin:auto}h1{font-size:clamp(25px,3.1vw,35px);line-height:1.2;margin:0 0 6px}header p{margin:0;color:#d3e3e7}main{padding:18px 20px 28px}h2,h3{margin:0;line-height:1.3}h2{font-size:20px}h3{font-size:16px}p{margin:6px 0}.card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #163b3d08}.heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}.body{padding:16px}button,input{font:inherit}button{background:white;color:var(--ink);border:1px solid #adbfc1;border-radius:8px;padding:9px 13px;cursor:pointer}button:hover{background:#e5f1ee}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e6aa49;outline-offset:3px}button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.controls{display:grid;grid-template-columns:minmax(180px,1fr) 2.3fr;gap:18px;align-items:center;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:16px}.temp{font-size:34px;line-height:1.15;font-variant-numeric:tabular-nums;font-weight:700;color:var(--dark)}.muted{font-size:13px;color:var(--muted)}.sliderlabel{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);gap:8px}.slider{width:100%;accent-color:var(--accent);direction:rtl;margin:7px 0}.buttons{display:flex;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:1.12fr .88fr;gap:15px;align-items:start}.branches{display:grid;grid-template-columns:1fr 1fr;gap:12px}.branch{border:1px solid var(--line);border-radius:9px;overflow:hidden;min-width:0}.branchhead{padding:10px 12px;background:#f2f6f5}.branchhead span{font-size:13px;color:var(--muted)}.sample{background:#263d43;padding:7px}.sample canvas{width:100%;height:auto;display:block;border-radius:4px}.readout{padding:10px 11px;min-height:112px;font-size:14px}.readout strong{display:block;margin-bottom:4px}.readout p{color:var(--muted);font-size:13px}.chem{display:flex;align-items:center;height:14px;overflow:hidden;background:#e7eceb;border:1px solid #adbdc0;border-radius:4px;margin:7px 0 3px}.ca{background:#b79e70;height:100%}.na{background:#749eaf;height:100%}.chem-label{font-size:12px;display:flex;justify-content:space-between;gap:8px;color:#48616b}.late{margin-top:12px;border:1px solid var(--line);border-radius:9px;overflow:hidden}.late .sample{padding:6px}.late .sample canvas{max-width:100%}.late .readout{min-height:65px}.note{background:#e8f2ef;color:#315653;border-left:3px solid #5a9387;border-radius:4px;padding:10px 12px;margin-top:12px;font-size:14px}.diagram{position:relative;padding:12px 12px 14px 47px;min-height:468px}.scale{position:absolute;left:8px;top:20px;bottom:123px;width:34px;border-right:2px solid #d5e2df}.scale span{position:absolute;right:6px;transform:translateY(-50%);font-size:10px;color:var(--muted)}.scale .marker{position:absolute;right:-8px;width:13px;height:13px;background:#b65b39;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px #b65b39;transform:translateY(-50%);z-index:1}.diagramcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.colhead{text-align:center;font-weight:650;font-size:13px;color:#385c65;margin-bottom:10px}.timeline{height:280px;position:relative}.node{position:absolute;left:0;right:0;display:flex;align-items:center;gap:6px;border:1px solid #d5e2df;background:#f4f7f6;padding:7px 7px;border-radius:6px;font-size:13px;font-weight:600;min-height:34px;transform:translateY(-50%);color:#62777b}.node.active{background:#e0f0e8;border-color:#3c8274;color:#184b48;box-shadow:0 0 0 1px #3c8274}.node.past{color:#455d64;background:#f7f8f7}.node.future{opacity:.64}.node .dot{width:9px;height:9px;border-radius:50%;flex:none;background:#b1c2c2}.node.active .dot{background:#2c806e}.node.past .dot{background:#78969b}.node:after{content:"";position:absolute;top:100%;left:50%;height:16px;border-left:2px solid #bed0cf}.node:last-child:after{display:none}.plagcol{position:absolute;top:21%;bottom:1%;left:0;right:0;background:linear-gradient(#e8dec3,#d6e6ed);border:1px solid #acbbbf;border-radius:8px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;color:#344f56;font-size:13px}.plagcol b{display:block;font-size:14px}.plagcol .indicator{height:2px;background:#2d6f78;position:absolute;left:0;right:0;box-shadow:0 0 0 1px white}.plagcol .indicator:after{content:"";position:absolute;left:-4px;top:-3px;width:7px;height:7px;background:#2d6f78;border-radius:50%}.plagcol.inactive{opacity:.42}.arrows{text-align:center;color:#6c9097;font-size:20px;line-height:1}.late-diagram{display:grid;gap:6px;margin-top:8px}.late-node{padding:6px 8px;border:1px solid #d4e0df;border-radius:6px;background:#f4f7f6;color:#64787b;text-align:center;font-size:13px}.late-node.active{background:#e0f0e8;border-color:#3c8274;color:#184b48;font-weight:650}.late-node.future{opacity:.64}.pill{padding:5px 8px;border-radius:6px;background:#e5f0ec;font-size:12px;font-weight:600;color:#275a59}.checkpoint{margin-top:15px}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #e2ebea;vertical-align:top}th{background:#edf4f3;font-weight:650}.empty{color:var(--muted);font-size:14px;text-align:center;padding:14px}.tools{display:flex;gap:8px;flex-wrap:wrap}.caption{font-size:12px;color:var(--muted)}footer{margin-top:15px;color:var(--muted);font-size:13px}a{color:var(--accent)}@media(max-width:800px){.grid,.controls{grid-template-columns:1fr}.controls{gap:8px}.body{padding:12px}main{padding:12px}.diagram{min-height:440px}}@media(max-width:470px){.branches{grid-template-columns:1fr}.readout{min-height:0}.node{font-size:12px}.diagram{padding-right:8px}.colhead{font-size:12px}}
+.diagram{padding:12px 12px 18px 47px;min-height:470px}.scale{top:42px;bottom:18px}.colhead{height:30px;margin:0}.timeline{height:410px}.node{min-height:32px}.node:after{display:none}.plagcol{top:15%;bottom:23%;}.late-diagram{position:absolute;left:47px;right:12px;top:42px;bottom:18px;margin:0;display:block;pointer-events:none}.late-node{position:absolute;left:0;right:0;transform:translateY(-50%);padding:3px 7px;font-size:12px;line-height:17px}.arrows{display:none}#node-kfeld{top:80.83%}#node-musc{top:86.67%}#node-quartz{top:92.5%}.structure-view{border-top:1px solid var(--line);padding:10px;background:#f2f7f6}.structure-view h3{font-size:14px;margin-bottom:6px}.structure-view[hidden]{display:none}.structure-phase{margin-bottom:9px;background:white;border:1px solid #d7e3e0;border-radius:7px;padding:5px 6px 7px}.structure-phase:last-child{margin-bottom:0}.structure-phase strong{font-size:13px;display:block;color:#214e55}.structure-phase canvas{width:100%;height:auto;display:block}.structure-phase p,.structure-view>p{font-size:12px;color:#53696e;margin:3px 0}.structure-legend{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px;font-size:12px;color:#48616b}.oxygen-dot,.shared-dot{display:inline-block;border-radius:50%;width:10px;height:10px;background:#397c91;border:1px solid #21566a;vertical-align:middle}.shared-dot{background:#f2ad46;border-color:#aa6c23}.structure-note{font-size:12px;color:#48616b;margin-top:8px}.structure-note[hidden]{display:none}</style></head>
+<body>
+<header><div><h1>Bowen's Reaction Series Explorer</h1><p>Cool a model magma and investigate how the minerals forming from the melt change with temperature.</p></div></header>
+<main>
+<section class="controls" aria-label="Cooling controls">
+<div><div class="muted">Model magma temperature</div><div class="temp" id="temp">1300 °C</div><span id="stage" class="pill">Starting melt</span></div>
+<div><div class="sliderlabel"><span>1300 °C · hotter</span><label for="temperature">Temperature</label><span>700 °C · cooler</span></div><input id="temperature" class="slider" type="range" min="700" max="1300" step="5" value="1300" aria-label="Magma temperature in degrees Celsius"><div class="buttons"><button class="primary" id="play">Start cooling</button><button id="step">Cool 25 °C</button><button id="reset">Reset</button></div></div>
+</section>
+<div class="grid">
+<section class="card">
+<div class="heading"><h2>Crystal–melt reactions</h2><label class="muted"><input type="checkbox" id="showStructures"> Show silicate structures</label></div>
+<div class="body">
+<div class="branches">
+<div class="branch"><div class="branchhead"><h3>Discontinuous branch</h3><span>Different mineral structures</span></div><div class="sample"><canvas id="disc" width="370" height="245" role="img" aria-label="Molten material"></canvas></div><div class="readout"><strong id="discName">No crystals yet</strong><p id="discText">Cool the magma to observe the first mineral.</p></div><div id="discStructures" class="structure-view" hidden><h3>Silicate structures</h3><div id="discStructureItems"></div></div></div>
+<div class="branch"><div class="branchhead"><h3>Continuous branch</h3><span>Plagioclase feldspar</span></div><div class="sample"><canvas id="plag" width="370" height="245" role="img" aria-label="Molten material"></canvas></div><div class="readout"><strong id="plagName">No crystals yet</strong><div class="chem" role="img" id="chem" aria-label="No plagioclase"><div id="ca" class="ca" style="width:0%"></div><div id="na" class="na" style="width:0%"></div></div><div class="chem-label"><span id="caText">Ca-rich end</span><span id="naText">Na-rich end</span></div><p id="plagText">Observe the changing calcium–sodium composition.</p></div><div id="plagStructures" class="structure-view" hidden><h3>Silicate structure</h3><div id="plagStructureItems"></div></div></div>
+</div>
+<div id="structureLegend" class="structure-note" hidden><div class="structure-legend"><span><i class="oxygen-dot"></i> Oxygen</span><span><i class="shared-dot"></i> Shared oxygen</span></div><p>Each triangle represents a SiO₄ tetrahedron seen in projection; its fourth oxygen is the outlined dot inside the triangle. Silicon is inside each tetrahedron. The framework drawing uses a different perspective to show a shared corner in three dimensions.</p><p>These diagrams emphasize connectivity, not exact atomic positions or bond angles. Other atoms (such as Mg, Fe, Al, Ca and Na) are not drawn. Feldspar framework tetrahedra contain silicon or aluminum.</p></div><div class="late"><div class="branchhead"><h3>Late crystallizing minerals</h3></div><div class="sample"><canvas id="late" width="760" height="120" role="img" aria-label="Remaining melt"></canvas></div><div class="readout"><strong id="lateName">No late minerals yet</strong><p id="lateText">Continue cooling and observe the remaining melt.</p><p id="lateStructureText" class="structure-note" hidden></p></div></div>
+<div class="note" id="observation" role="status" aria-live="polite">Start cooling to observe both branches. The colors and shapes illustrate mineral phases, not their precise abundance in the magma.</div>
+</div></section>
+<section class="card">
+<div class="heading"><h2>Bowen's Reaction Series</h2><label class="muted"><input type="checkbox" id="reveal"> Show full series</label></div>
+<div class="diagram">
+<div class="scale" aria-hidden="true"><span style="top:0%">1300°</span><span style="top:16.7%">1200°</span><span style="top:33.3%">1100°</span><span style="top:50%">1000°</span><span style="top:66.7%">900°</span><span style="top:83.3%">800°</span><span style="top:100%">700°</span><div class="marker" id="marker" style="top:0%"></div></div>
+<div class="diagramcols">
+<div><div class="colhead">Discontinuous</div><div class="timeline">
+<div id="node-olivine" class="node future" style="top:4.17%"><i class="dot"></i><span>?</span></div>
+<div id="node-pyroxene" class="node future" style="top:18.33%"><i class="dot"></i><span>?</span></div>
+<div id="node-amphibole" class="node future" style="top:41.67%"><i class="dot"></i><span>?</span></div>
+<div id="node-biotite" class="node future" style="top:63.33%"><i class="dot"></i><span>?</span></div>
+</div></div>
+<div><div class="colhead">Continuous</div><div class="timeline"><div id="plagcol" class="plagcol inactive"><div><b>Plagioclase</b><span>Calcium-rich</span></div><span style="text-align:center">↓<br>Changing<br>composition<br>↓</span><div><b>Plagioclase</b><span>Sodium-rich</span></div><div class="indicator" id="chemMarker" style="top:0%" hidden></div></div></div></div>
+</div>
+<div class="arrows" aria-hidden="true">↓</div>
+<div class="late-diagram"><div id="node-kfeld" class="late-node future">?</div><div id="node-musc" class="late-node future">?</div><div id="node-quartz" class="late-node future">?</div></div>
+</div>
+<div class="body" style="border-top:1px solid var(--line)"><p class="caption">Minerals are shown in their generalized order of appearance. Temperature positions and transition intervals are approximate; not all magmas form every phase.</p></div>
+</section></div>
+<section class="card checkpoint">
+<div class="heading"><h2>Observation notebook</h2><div class="tools"><button class="primary" id="record">Record current temperature</button><button id="clear">Clear</button></div></div>
+<div class="tablewrap"><table><thead><tr><th scope="col">Model temperature</th><th scope="col">Discontinuous branch</th><th scope="col">Plagioclase composition</th><th scope="col">Late phases</th></tr></thead><tbody id="log"><tr><td class="empty" colspan="4">Record observations at different temperatures as you cool the magma.</td></tr></tbody></table></div>
+</section>
+<footer><strong>Model limitations:</strong> This is a generalized reaction path for a melt with suitable ingredients and sufficient time to react, not a calibrated equilibrium calculation or a prediction that every magma crystallizes all these minerals. A disappearing phase illustrates reaction with the melt in the modeled branch; natural rocks can retain earlier minerals. Plagioclase maintains its basic structure as its Ca–Na composition changes; the displayed percentages describe an illustrative position within that solid-solution series, not the abundance of plagioclase. Colors distinguish simulated phases and compositions and do not reproduce actual mineral colors. <a href="https://opentextbc.ca/physicalgeology2ed/chapter/3-3-crystallization-of-magma/" target="_blank" rel="noopener">Background: Crystallization of magma</a>.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const phaseData=[
+ {id:'olivine',name:'Olivine',start:1275,end:1205,color:'#77964c'},
+ {id:'pyroxene',name:'Pyroxene',start:1190,end:1115,color:'#52736a'},
+ {id:'amphibole',name:'Amphibole',start:1050,end:970,color:'#415b4e'},
+ {id:'biotite',name:'Biotite',start:920,end:845,color:'#5a4a44'}
+];
+const lateData=[{id:'kfeld',name:'Potassium feldspar',start:815,end:760,color:'#d7ac9c'},{id:'musc',name:'Muscovite',start:780,end:735,color:'#c2c3b1'},{id:'quartz',name:'Quartz',start:745,end:700,color:'#e0e6df'}];
+const canvases={disc:$('disc'),plag:$('plag'),late:$('late')};
+let T=1300,playing=false,raf=0,last=null,observedMin=1300,notes=[],lastMessage='';
+const clamp=(x,min=0,max=1)=>Math.max(min,Math.min(max,x));
+function smooth(x){let t=clamp(x);return t*t*(3-2*t)}
+function growth(t,hi,lo){return smooth((hi-t)/(hi-lo));}
+function state(t){
+ let phases=phaseData.map((p,i)=>({...p,amount:growth(t,p.start,p.end)*(i===phaseData.length-1?1:1-growth(t,phaseData[i+1].start,phaseData[i+1].end))}));
+ let late=lateData.map(p=>({...p,amount:growth(t,p.start,p.end)}));
+ let plagAmount=growth(t,1210,1155);let ca=clamp(.92-(1210-t)/430*.85,.07,.92);
+ return {phases,late,plagAmount,ca};
+}
+function shade(hex,f){let n=parseInt(hex.slice(1),16);return '#'+[16,8,0].map(k=>Math.round(clamp(((n>>k)&255)*f,0,255)).toString(16).padStart(2,'0')).join('');}
+function mix(a,b,t){let u=parseInt(a.slice(1),16),v=parseInt(b.slice(1),16);return '#'+[16,8,0].map(k=>Math.round(((u>>k)&255)*(1-t)+((v>>k)&255)*t).toString(16).padStart(2,'0')).join('');}
+function poly(ctx,points,fill,edge=null,w=1.2){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=w;ctx.stroke()}}
+function ellipse(ctx,x,y,rx,ry,fill){ctx.beginPath();ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();}
+function background(ctx,w,h,temp){
+ let f=(temp-700)/600;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,mix('#694739','#ec934d',f));g.addColorStop(.47,mix('#533c35','#c76834',f));g.addColorStop(1,mix('#46332f','#a34e2d',f));ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Small soft mottles suggest melt, not individual crystals.
+ for(let k=0;k<34;k++){let x=((k*97+33)%w),y=((k*57+21)%h);let r=10+(k%8)*4;let gr=ctx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,k%2?'#ffd09112':'#5d241c14');gr.addColorStop(1,'#00000000');ellipse(ctx,x,y,r,r*.7,gr);}
+}
+function crystal(ctx,type,x,y,size,rot,col,alpha=1){
+ if(size<.6)return;
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(size,size);ctx.globalAlpha=alpha;
+ let edge=shade(col,.57),bright=shade(col,1.19),dark=shade(col,.78);
+ if(type==='olivine'){
+  let P=[[-.86,-.22],[-.46,-.77],[.27,-.85],[.84,-.32],[.76,.45],[.13,.79],[-.59,.53]];
+  poly(ctx,P,col,edge,.045);poly(ctx,[P[0],P[1],P[2],[.08,-.26],[-.26,.13]],bright);poly(ctx,[[.08,-.26],P[2],P[3],P[4],[.21,.31]],shade(col,1.03));poly(ctx,[P[4],P[5],P[6],[-.26,.13],[.21,.31]],dark);
+ }else if(type==='pyroxene'||type==='amphibole'||type==='plag'||type==='kfeld'||type==='quartz'){
+  let a=type==='amphibole'?.32:type==='plag'?.40:type==='quartz'?.65:.66,b=type==='amphibole'?1.22:type==='plag'?1.07:type==='quartz'?.97:.78;
+  let cut=type==='quartz'?.31:.16;
+  let P=[[-a,-b+cut],[-a*.32,-b],[a*.75,-b+cut],[a,-b+cut*2],[a,b-cut],[a*.3,b],[-a*.75,b-cut],[-a,b-cut*2]];
+  poly(ctx,P,col,edge,.045);poly(ctx,[P[0],P[1],P[2],[a*.18,-b+cut*1.6],[-a*.5,-b+cut*2]],bright);poly(ctx,[[a*.18,-b+cut*1.6],P[2],P[3],P[4],P[5],[a*.18,b-cut*1.3]],dark);poly(ctx,[P[6],P[5],[a*.18,b-cut*1.3],[-a*.5,b-cut*2]],shade(col,.9));
+  if(type==='plag'){
+   ctx.strokeStyle=shade(col,.73);ctx.lineWidth=.025;for(let k=1;k<5;k++){let u=-a*.82+k*a*.17;ctx.beginPath();ctx.moveTo(u,-b+cut*2.6);ctx.lineTo(u,b-cut*2.3);ctx.stroke();}
+  }
+  if(type==='quartz'){poly(ctx,[[-a*.64,-b+cut*2.3],[-a*.43,-b+cut*2],[-a*.34,b-cut*2.3],[-a*.5,b-cut*2.8]],'#ffffff65');}
+ }else{
+  let P=[[-.82,-.29],[-.35,-.61],[.57,-.53],[.88,-.02],[.38,.29],[-.54,.28]];
+  for(let j=3;j>=0;j--){ctx.save();ctx.translate(0,j*.16);poly(ctx,P,j===0?bright:dark,edge,.04);ctx.restore();}
+  poly(ctx,[P[0],P[1],P[2],[-.15,-.17]],shade(col,1.12));
+ }
+ ctx.restore();
+}
+const positions=[[-.57,-.51,-.5],[.07,-.62,.27],[.60,-.37,-.43],[-.46,.39,.7],[.14,.27,-.41],[.65,.60,.4]];
+function drawDisc(st){
+ const c=canvases.disc,ctx=c.getContext('2d'),w=c.width,h=c.height;background(ctx,w,h,T);
+ for(let i=0;i<st.phases.length;i++){
+  const p=st.phases[i];if(p.amount<.001)continue;
+  // Earlier grains shrink as neighboring products grow, rather than morphing into another crystal.
+  for(let j=0;j<positions.length;j++){let [u,v,r]=positions[j],offset=(i%2?1:-1);let x=w*.5+u*w*.36+offset*(1-p.amount)*46,y=h*.5+v*h*.40+((i%2?-.5:.5)*(1-p.amount)*32);
+   crystal(ctx,p.id,x,y,(32+(j%3)*4)*Math.sqrt(p.amount),r+i*.35,p.color);
+  }
+ }
+ ctx.fillStyle='rgba(255,248,228,.9)';ctx.font='12px system-ui';ctx.fillText('Representative reacting grains',10,h-11);
+}
+function drawPlag(st){
+ const c=canvases.plag,ctx=c.getContext('2d'),w=c.width,h=c.height;background(ctx,w,h,T);
+ let color=mix('#d8e7e6','#e8d2a5',st.ca);
+ if(st.plagAmount>.001){for(let j=0;j<7;j++){let x=42+(j%4)*88+(j>3?17:0),y=j<4?65+(j%2)*16:174+(j%2)*-8;crystal(ctx,'plag',x,y,(28+(j%3)*5)*Math.sqrt(st.plagAmount),[-.6,.5,.34,-.6,.75,-.46,.22][j],color);}}
+ ctx.fillStyle='rgba(255,248,228,.9)';ctx.font='12px system-ui';ctx.fillText('Same feldspar structure',10,h-11);
+}
+function drawLate(st){
+ const c=canvases.late,ctx=c.getContext('2d'),w=c.width,h=c.height;background(ctx,w,h,T);
+ for(let i=0;i<st.late.length;i++){
+  let p=st.late[i],x=(i+.5)*w/3;
+  for(let j=0;j<3;j++){let off=(j-1)*48;crystal(ctx,p.id,x+off,53+(j%2)*12,(24+(j%2)*3)*Math.sqrt(p.amount),[-.48,.28,.57][j],p.color);}
+ }
+}
+function activeText(arr){let a=arr.filter(p=>p.amount>.05);return a.length?a.map(p=>p.name).join(' + '):'None yet';}
+function chemText(st){if(st.plagAmount<=.05)return 'None yet';return st.ca>.67?'Ca-rich':st.ca>.34?'Intermediate Ca–Na':'Na-rich';}
+function updateDiagram(st){
+ const reveal=$('reveal').checked;observedMin=Math.min(observedMin,T);
+ for(const p of [...st.phases,...st.late]){
+  let n=$('node-'+p.id),seen=observedMin<p.start,active=p.amount>.05;
+  n.classList.toggle('active',active);n.classList.toggle('future',!seen);n.classList.toggle('past',seen&&!active);
+  let label=n.querySelector('span')||n;label.textContent=reveal||seen?p.name:'?';
+ }
+ $('plagcol').classList.toggle('inactive',st.plagAmount<=.05);$('chemMarker').hidden=st.plagAmount<=.05;$('chemMarker').style.top=((1-st.ca)*100)+'%';
+ $('marker').style.top=((1300-T)/600*100)+'%';
+}
+// Corner-sharing schematics: triangle corners are projected basal oxygen sites;
+// the centered open circle marks the projected fourth (apical) oxygen.
+const structureInfo={
+ olivine:{title:'Olivine · isolated tetrahedra',text:'No oxygens are shared with neighboring silicate tetrahedra.',kind:'isolated'},
+ pyroxene:{title:'Pyroxene · single chains',text:'Each interior tetrahedron shares two corner oxygens along a chain.',kind:'single'},
+ amphibole:{title:'Amphibole · double chains',text:'Two connected chains share additional corner oxygens; individual tetrahedra share two or three.',kind:'double'},
+ biotite:{title:'Biotite · sheets',text:'Each interior tetrahedron shares three corner oxygens in a sheet.',kind:'sheet'},
+ plag:{title:'Plagioclase · 3-D framework',text:'All four corners link to other Si/Al–O tetrahedra in the framework. The Ca–Na composition changes, but the framework persists.',kind:'framework'}
+};
+let structureKey='';
+function drawStructure(canvas,kind){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+ const blue='#397c91',gold='#f2ad46',edge='#477f90',fill='#c7e4e8';
+ function dot(x,y,shared=false,open=false){ctx.beginPath();ctx.arc(x,y,4.2,0,Math.PI*2);ctx.fillStyle=open?'#fff':shared?gold:blue;ctx.fill();ctx.strokeStyle=shared?'#a76a23':'#21566a';ctx.lineWidth=1;ctx.stroke();}
+ if(kind==='framework'){
+  const center=[185,89], a=[[92,28],[48,118],[122,143],center], b=[[278,28],[322,118],[248,143],center];
+  for(const p of [a,b]){
+   poly(ctx,[p[0],p[1],p[2]],'#dceef0',edge,1.5);
+   poly(ctx,[p[0],p[1],p[3]],'#a8d2d9',edge,1.5);
+   poly(ctx,[p[0],p[2],p[3]],'#c5e2e7',edge,1.5);
+   poly(ctx,[p[1],p[2],p[3]],'#8fc0ca',edge,1.5);
+   for(const q of p.slice(0,3)){let dx=q[0]-center[0],dy=q[1]-center[1],d=Math.hypot(dx,dy);ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(q[0]+dx/d*18,q[1]+dy/d*18);ctx.stroke();ctx.restore();dot(...q,true);}
+  }
+  dot(...center,true);
+  ctx.fillStyle='#45646b';ctx.font='11px system-ui';ctx.textAlign='center';ctx.fillText('Framework continues at every corner',185,171);
+  return;
+ }
+ let tris=[];
+ function tri(x,y,d,side){let ht=side*Math.sqrt(3)/2;tris.push([[x-side/2,y],[x+side/2,y],[x,y+d*ht]]);}
+ if(kind==='isolated'){for(let i=0;i<3;i++)tri(85+i*100,110,i===1?1:-1,58);}
+ if(kind==='single'){for(let i=0;i<5;i++)tri(65+i*60,90,i%2?1:-1,60);}
+ if(kind==='double'||kind==='sheet'){
+  const side=kind==='sheet'?31:49,ht=side*Math.sqrt(3)/2,rows=kind==='sheet'?3:2,count=kind==='sheet'?9:6;
+  const firstY=90-(rows-1)*ht,firstX=185-(count-1)*side/2;
+  for(let r=0;r<rows;r++)for(let i=0;i<count;i++)tri(firstX+i*side,firstY+r*2*ht,(i+r)%2?-1:1,side);
+ }
+ // Shared locations are identified geometrically, not independently colored.
+ let oxy=new Map();
+ for(let p of tris)for(let [x,y] of p){let k=x.toFixed(2)+','+y.toFixed(2);let v=oxy.get(k);if(v)v.n++;else oxy.set(k,{x,y,n:1});}
+ for(let p of tris){poly(ctx,p,fill,edge,1.5);let cx=p.reduce((s,q)=>s+q[0],0)/3,cy=p.reduce((s,q)=>s+q[1],0)/3;ctx.strokeStyle='#70a6af';ctx.lineWidth=1;for(let q of p){ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(...q);ctx.stroke();}dot(cx,cy,false,true);}
+ for(let {x,y,n} of oxy.values())dot(x,y,n>1);
+}
+function structureItem(id){
+ const info=structureInfo[id],box=document.createElement('div');box.className='structure-phase';
+ const name=document.createElement('strong');name.textContent=info.title;
+ const c=document.createElement('canvas');c.width=370;c.height=180;c.setAttribute('role','img');c.setAttribute('aria-label',info.title+'. '+info.text);
+ const p=document.createElement('p');p.textContent=info.text;
+ box.append(name,c,p);drawStructure(c,info.kind);return box;
+}
+function updateStructures(st){
+ const show=$('showStructures').checked;
+ for(const id of ['discStructures','plagStructures','structureLegend'])$(id).hidden=!show;
+ const late=st.late.filter(p=>p.amount>.05).map(p=>p.id);
+ $('lateStructureText').hidden=!show||!late.length;
+ $('lateStructureText').textContent=[late.includes('kfeld')?'Potassium feldspar: 3-D framework.':'',late.includes('musc')?'Muscovite: sheets.':'',late.includes('quartz')?'Quartz: 3-D framework.':''].filter(Boolean).join(' ');
+ if(!show){structureKey='';return;}
+ const ids=st.phases.filter(p=>p.amount>.05).map(p=>p.id),hasPlag=st.plagAmount>.05;
+ const key=ids.join(',')+'|'+hasPlag;
+ if(key===structureKey)return;
+ structureKey=key;
+ function populate(id,items){let el=$(id);el.replaceChildren();if(items.length){for(let item of items)el.append(structureItem(item));}else{let p=document.createElement('p');p.textContent='No crystalline structure yet. Continue cooling.';el.append(p);}}
+ populate('discStructureItems',ids);populate('plagStructureItems',hasPlag?['plag']:[]);
+}
+function render(){
+ T=clamp(T,700,1300);let st=state(T);
+ $('temperature').value=Math.round(T/5)*5;$('temp').textContent=Math.round(T)+' °C';
+ let active=st.phases.filter(p=>p.amount>.05),late=st.late.filter(p=>p.amount>.05),plag=st.plagAmount>.05;
+ $('discName').textContent=active.length?activeText(st.phases):'No crystals yet';
+ $('discText').textContent=active.length>1?'A new mineral is growing while the earlier mineral reacts with the melt.':active.length?'A distinct mineral phase is present. Continue cooling to see whether it reacts.':'Cool the magma to observe the first mineral.';
+ $('plagName').textContent=plag?chemText(st)+' plagioclase':'No crystals yet';
+ $('ca').style.width=plag?Math.round(st.ca*100)+'%':'0%';$('na').style.width=plag?100-Math.round(st.ca*100)+'%':'0%';
+ $('caText').textContent=plag?'Ca end member '+Math.round(st.ca*100)+'%':'Ca-rich end';$('naText').textContent=plag?'Na end member '+(100-Math.round(st.ca*100))+'%':'Na-rich end';$('chem').setAttribute('aria-label',plag?'Illustrative plagioclase composition '+Math.round(st.ca*100)+' percent calcium end member, '+(100-Math.round(st.ca*100))+' percent sodium end member':'No plagioclase');
+ $('plagText').textContent=plag?'The Ca–Na proportions shift while the basic feldspar structure remains the same.':'Observe the changing calcium–sodium composition.';
+ $('lateName').textContent=late.length?activeText(st.late):'No late minerals yet';
+ $('lateText').textContent=late.length?'These phases can form from the residual melt at lower temperatures, if the needed ingredients remain.':'Continue cooling and observe the remaining melt.';
+ let stage=T>=1290?'Starting melt':T<=700?'End of model':late.length?'Late crystallization':active.length>1?'Mineral reaction':plag?'Crystal growth':active.length?'Early crystallization':'Cooling melt';$('stage').textContent=stage;
+ const msg=active.length>1?'Compare the branches: the earlier mineral phase reacts with the melt while a different phase forms.':late.length?'Look at the late minerals alongside the sodium-rich plagioclase. Which phases remain at low temperature?':plag?'Compare the branches as cooling continues. Does the plagioclase change mineral group, or its composition?':active.length?'The first mineral has begun to crystallize. Keep cooling and compare when plagioclase first appears.':'Start cooling to observe both branches. The colors and shapes illustrate mineral phases, not their precise abundance in the magma.';
+ if(msg!==lastMessage){$('observation').textContent=msg;lastMessage=msg;}
+ drawDisc(st);drawPlag(st);drawLate(st);updateDiagram(st);updateStructures(st);
+ canvases.disc.setAttribute('aria-label','Discontinuous branch: '+activeText(st.phases));canvases.plag.setAttribute('aria-label','Continuous branch: '+chemText(st));canvases.late.setAttribute('aria-label','Late phases: '+activeText(st.late));
+ $('play').textContent=playing?'Pause':T<=700?'Run again':T<1300?'Resume cooling':'Start cooling';$('step').disabled=T<=700;
+}
+function pause(){playing=false;last=null;cancelAnimationFrame(raf);raf=0;$('play').textContent=T<=700?'Run again':T<1300?'Resume cooling':'Start cooling';}
+function tick(time){if(!playing)return;if(last===null)last=time;let dt=Math.min(90,time-last);last=time;T=Math.max(700,T-dt*.024);render();if(T<=700){pause();render();return;}raf=requestAnimationFrame(tick);}
+$('temperature').oninput=()=>{pause();T=Number($('temperature').value);render();};
+$('step').onclick=()=>{pause();T=Math.max(700,Math.round((T-25)/5)*5);render();};
+$('reset').onclick=()=>{pause();T=1300;observedMin=1300;render();};
+$('play').onclick=()=>{if(playing){pause();return}if(T<=700){T=1300;observedMin=1300;render();}playing=true;last=null;$('play').textContent='Pause';raf=requestAnimationFrame(tick);};
+$('reveal').onchange=()=>updateDiagram(state(T));
+$('showStructures').onchange=()=>updateStructures(state(T));
+function renderNotes(){let body=$('log');body.replaceChildren();if(!notes.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=4;td.className='empty';td.textContent='Record observations at different temperatures as you cool the magma.';tr.append(td);body.append(tr);return;}for(let row of notes){let tr=document.createElement('tr');for(const value of row){let td=document.createElement('td');td.textContent=value;tr.append(td);}body.append(tr);}}
+$('record').onclick=()=>{const st=state(T),rounded=Math.round(T);const row=[rounded+' °C',activeText(st.phases),st.plagAmount>.05?chemText(st)+' ('+Math.round(st.ca*100)+'% Ca end member)':'None yet',activeText(st.late)];const i=notes.findIndex(n=>n[0]===row[0]);if(i>=0)notes[i]=row;else notes.push(row);notes.sort((a,b)=>parseInt(b[0])-parseInt(a[0]));renderNotes()};
+$('clear').onclick=()=>{notes=[];renderNotes()};
+render();
+</script></body></html>
