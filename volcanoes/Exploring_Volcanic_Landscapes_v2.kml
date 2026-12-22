@@ -1,0 +1,325 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Exploring Volcanic Landscapes</name>
+    <description>Explore stations 1–4 using Google Earth Measure: draw a straight line from A to B, inspect its elevation profile, and read the median slope in degrees under Advanced measurements. Station 3C shows a nearby deposit. For stations 5–7, use Historical imagery to compare dates before and after each eruption. Follow Canvas directions.</description>
+    <Style id="summit">
+      <IconStyle>
+        <color>ff55b8ff</color>
+        <scale>1.1</scale>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.95</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="lower">
+      <IconStyle>
+        <color>ffefc36b</color>
+        <scale>1.1</scale>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.95</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="feature">
+      <IconStyle>
+        <color>ff77c479</color>
+        <scale>1.1</scale>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0.95</scale>
+      </LabelStyle>
+    </Style>
+    <Folder>
+      <name>1. Mauna Loa, Hawaiʻi</name>
+      <Placemark>
+        <name>1A — Summit area</name>
+        <description>Zoom out to see the whole mountain and coastline; tilt the terrain to inspect its flank profile. A and B define one selected transect. Approximate reference elevation at A: 4,170 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-155.7581905</longitude>
+          <latitude>19.449249000000002</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>85000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#summit</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-155.6053810,19.4755540,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>1B — Hōnaunau Bay shoreline</name>
+        <description>Zoom out to see the whole mountain and coastline; tilt the terrain to inspect its flank profile. A and B define one selected transect. Approximate reference elevation at B: 0 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-155.7581905</longitude>
+          <latitude>19.449249000000002</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>85000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#lower</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-155.9110000,19.4229440,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>2. Mount Shasta, California</name>
+      <Placemark>
+        <name>2A — Summit</name>
+        <description>Compare the summit, flanks, and overall silhouette with Mauna Loa. A and B define a selected southwest-flank transect, not the volcano’s full base. Approximate reference elevation at A: 4,320 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-122.21425500000001</longitude>
+          <latitude>41.38149</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>18000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#summit</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-122.1948100,41.4089800,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>2B — Bunny Flat</name>
+        <description>Compare the summit, flanks, and overall silhouette with Mauna Loa. A and B define a selected southwest-flank transect, not the volcano’s full base. Approximate reference elevation at B: 2,110 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-122.21425500000001</longitude>
+          <latitude>41.38149</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>18000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#lower</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-122.2337000,41.3540000,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>3. Cinder Cone, Lassen Volcanic National Park</name>
+      <Placemark>
+        <name>3A — High point on rim</name>
+        <description>Look closely at the summit opening and its surrounding slopes. Then examine station 3C to the east/southeast. Approximate reference elevation at A: 2,110 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-121.3192014</longitude>
+          <latitude>40.550568600000005</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>1800</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#summit</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-121.3193500,40.5486900,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>3B — North trail junction</name>
+        <description>Look closely at the summit opening and its surrounding slopes. Then examine station 3C to the east/southeast. Approximate reference elevation at B: 1,930 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-121.3192014</longitude>
+          <latitude>40.550568600000005</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>1800</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#lower</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-121.3190528,40.5524472,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>3C — Surface deposit east of cone</name>
+        <description>Zoom out until you see both the cone and this dark, irregular surface. Examine the edges, texture, and relationship to the cone. Do not identify the deposit from color alone.</description>
+        <LookAt>
+          <longitude>-121.313</longitude>
+          <latitude>40.5475</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>4500</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-121.3046944,40.5457183,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>4. Lassen Peak, California</name>
+      <Placemark>
+        <name>4A — Summit</name>
+        <description>Tilt the terrain and inspect the shape and texture of the upper flanks. Compare the summit shape with the other mountains. Approximate reference elevation at A: 3,190 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-121.50546739999999</longitude>
+          <latitude>40.481474250000005</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>5200</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#summit</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-121.5052248,40.4880785,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>4B — Lassen Peak trailhead</name>
+        <description>Tilt the terrain and inspect the shape and texture of the upper flanks. Compare the summit shape with the other mountains. Approximate reference elevation at B: 2,590 m above sea level. Measure from A to B in top-down view and read the elevation profile and median slope (degrees).</description>
+        <LookAt>
+          <longitude>-121.50546739999999</longitude>
+          <latitude>40.481474250000005</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>5200</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#lower</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-121.5057100,40.4748700,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>5. Kīlauea — Kapoho, Hawaiʻi</name>
+      <Placemark>
+        <name>5A — Kapoho Bay</name>
+        <description>The 2018 eruption altered this coastline. Use Historical imagery to compare a date before May 2018 with a date after August 2018 (try 2017 and 2019). Keep approximately the same zoom and examine the former bay, adjacent roads, vegetation, and the shape of the coastline.</description>
+        <LookAt>
+          <longitude>-154.8285</longitude>
+          <latitude>19.4995</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>8200</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-154.8173189,19.4991407,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>5B — Kapoho Crater</name>
+        <description>Compare the crater and surrounding area in those same two images. Observe what changed between the dates.</description>
+        <LookAt>
+          <longitude>-154.8285</longitude>
+          <latitude>19.4995</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>8200</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-154.8406649,19.5008600,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>6. Soufrière Hills, Montserrat</name>
+      <Placemark>
+        <name>6A — Soufrière Hills summit</name>
+        <description>Compare imagery before the eruptive activity that began in 1995, if available, with imagery after 2010. Inspect the summit, valleys, and vegetation; if a pre-1995 date is not available, compare imagery from before and after the 2010 dome collapse (for example, 2007 and 2011). Record your actual image dates.</description>
+        <LookAt>
+          <longitude>-62.199</longitude>
+          <latitude>16.71</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>12500</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-62.1800000,16.7200000,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>6B — Plymouth</name>
+        <description>In the same historical images, compare the town, nearby valleys, and coastline. Relate the landscape changes to the summit area and the supporting evidence in Canvas.</description>
+        <LookAt>
+          <longitude>-62.199</longitude>
+          <latitude>16.71</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>12500</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>-62.2160000,16.7000000,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>7. Mount Pinatubo, Philippines</name>
+      <Placemark>
+        <name>7A — Summit basin</name>
+        <description>Use Historical imagery to compare a date before June 1991 (try 1990) with a date after the eruption (try 1992–1994). Observe the summit basin and valleys radiating outward. Next, visit the downstream station.</description>
+        <LookAt>
+          <longitude>120.43</longitude>
+          <latitude>15.12</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>48000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#summit</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>120.3500000,15.1300000,0</coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>7B — Pasig-Potrero River near Mancatian</name>
+        <description>Compare pre-1991 imagery with imagery from the years after the eruption (try 1992–1996). Examine the Pasig-Potrero River corridor near the bridge, adjacent fields, and developed land. Trace the river upstream toward the mountain. Record your actual image dates and use the Canvas evidence.</description>
+        <LookAt>
+          <longitude>120.552</longitude>
+          <latitude>15.09</latitude>
+          <altitude>0</altitude>
+          <heading>0</heading>
+          <tilt>0</tilt>
+          <range>9000</range>
+          <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <styleUrl>#feature</styleUrl>
+        <Point>
+          <altitudeMode>clampToGround</altitudeMode>
+          <coordinates>120.5689000,15.0834000,0</coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
