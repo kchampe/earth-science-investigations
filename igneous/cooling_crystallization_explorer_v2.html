@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooling and Crystallization Explorer</title>
+<style>
+:root{--ink:#20353d;--muted:#52676d;--dark:#123e49;--accent:#176a75;--border:#ccdadd;--bg:#eff4f4;--paper:#fff;--orange:#cf7850}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}header{background:var(--dark);color:white;padding:24px 20px}header>div,main{max-width:1120px;margin:auto}h1{font-size:clamp(25px,3vw,35px);margin:0 0 5px;line-height:1.2}header p{color:#d7e5e8;margin:0}main{padding:20px}h2,h3{margin:0;line-height:1.3}h2{font-size:20px}h3{font-size:16px}p{margin:7px 0}button,input{font:inherit}button{background:white;color:var(--ink);border:1px solid #adbec3;border-radius:8px;padding:9px 14px;cursor:pointer}button:hover{background:#e8f4f1}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e4ab47;outline-offset:3px}button[aria-pressed=true],button.primary{background:var(--accent);border-color:var(--accent);color:white;font-weight:650}button:disabled{opacity:.5;cursor:not-allowed}.card{background:var(--paper);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #163b3d08}.heading{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.body{padding:16px}.muted{color:var(--muted);font-size:13px}.experiments{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 16px}.experiments button{text-align:left;min-height:63px}.experiments strong,.experiments small{display:block}.experiments small{font-size:12px;font-weight:400;margin-top:3px}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}.sample{background:#172b30;padding:12px}.sample canvas{display:block;width:100%;height:auto;border:1px solid #3d565a;border-radius:5px;image-rendering:auto}.legend{display:flex;gap:15px;flex-wrap:wrap;color:#dce7e9;font-size:12px;margin-top:8px}.swatch{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px;border:1px solid #ffffff64}.melt{background:#dc7941}.solid{background:#d6d0b6}.glass{background:#333b41}.control-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.control-row button{min-width:85px}.timeline{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:13px}.timeline input{width:100%;accent-color:var(--accent)}.timeline label{grid-column:1/-1;font-size:13px;font-weight:650;color:var(--muted)}.note{background:#e8f1ef;border-left:3px solid #508b85;padding:9px 11px;border-radius:4px;margin-top:12px;font-size:14px;min-height:61px}.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}.stat{background:#f3f7f6;border:1px solid #dce6e4;padding:10px 12px;border-radius:8px;min-height:85px}.stat span{display:block;font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.25;margin-top:4px}.chart{width:100%;height:auto;display:block}.chartnote{font-size:13px;color:var(--muted);margin-top:5px}.comparison{margin-top:16px}.results{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.result-card{border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}.result-card h3{padding:9px 10px;border-bottom:1px solid var(--border);font-size:15px}.result-card canvas{width:100%;height:auto;display:block}.placeholder{aspect-ratio:5/3;background:#edf1f0;display:grid;place-items:center;color:#62767b;font-size:13px;text-align:center;padding:8px}.result-meta{font-size:13px;padding:8px 10px;line-height:1.6;min-height:90px}.result-meta strong{font-variant-numeric:tabular-nums}footer{color:var(--muted);font-size:13px;margin:18px 0 4px}a{color:#176a75}.pill{font-size:12px;padding:5px 9px;border-radius:6px;background:#e6f1ef;color:#285c60;font-weight:650}.stage-description{font-size:13px;color:var(--muted);margin:9px 0 0}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){main{padding:12px}.grid{grid-template-columns:1fr}.experiments,.results{grid-template-columns:repeat(2,1fr)}.stat strong{font-size:20px}.body{padding:12px}.heading{padding:12px}.sample{padding:8px}}
+.phasebar{display:flex;height:14px;border:1px solid #aebdc0;border-radius:5px;overflow:hidden;background:#ededed;margin:7px 0 4px}.phasebar span{display:block;height:100%}.phasetotals{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:12px}</style>
+</head>
+<body>
+<header><div><h1>Cooling and Crystallization Explorer</h1><p>Investigate how the cooling history of the same magma changes the size and abundance of crystals.</p></div></header>
+<main>
+<h2>Choose a cooling experiment</h2>
+<div class="experiments" role="group" aria-label="Cooling history">
+<button data-mode="slow" aria-pressed="true"><strong>Slow cooling</strong><small>Deep underground</small></button>
+<button data-mode="fast" aria-pressed="false"><strong>Rapid cooling</strong><small>Near Earth's surface</small></button>
+<button data-mode="two" aria-pressed="false"><strong>Two-stage cooling</strong><small>Slow, then rapid</small></button>
+<button data-mode="quench" aria-pressed="false"><strong>Quench</strong><small>Extremely rapid cooling</small></button>
+</div>
+<div class="grid">
+<section class="card">
+<div class="heading"><h2>Observe the magma</h2><span id="phase" class="pill">Molten</span></div>
+<div class="sample">
+<canvas id="magma" width="600" height="360" role="img" aria-label="A sample of molten magma before crystallization"></canvas>
+<div class="legend"><span><i class="swatch melt"></i>Liquid melt</span><span><i class="swatch solid"></i>Crystals</span><span><i class="swatch glass"></i>Solid glass</span></div>
+</div>
+<div class="body"><div class="control-row"><button id="play" class="primary">Start cooling</button><button id="step">Step forward</button><button id="reset">Reset</button></div>
+<div class="timeline"><label for="scrub">Experiment progress (scrub to inspect any stage)</label><input type="range" id="scrub" min="0" max="1000" step="1" value="0"><span id="progressLabel" class="muted">0%</span></div>
+<div id="message" class="note" role="status" aria-live="polite">Predict the texture you will produce, then start cooling. Look for the first crystal nuclei and observe how they grow.</div>
+<p class="stage-description">The view is a magnified model cross-section. All four experiments begin with the same material and examine the same area.</p>
+</div></section>
+<section class="card">
+<div class="heading"><h2>Cooling history</h2></div>
+<div class="body">
+<div class="statgrid">
+<div class="stat"><span>Model temperature</span><strong id="temperature">1200 °C</strong></div>
+<div class="stat"><span>Elapsed model time</span><strong id="time">0.0</strong><span>relative time units</span></div>
+<div class="stat"><span>Crystalline area</span><strong id="solidPct">0%</strong></div>
+<div class="stat"><span>Visible crystals</span><strong id="crystalCount">0</strong></div>
+</div>
+<div class="phasebar" id="phasebar" role="img" aria-label="100 percent liquid melt"><span id="liquidBar" class="melt" style="width:100%"></span><span id="crystalBar" class="solid" style="width:0%"></span><span id="glassBar" class="glass" style="width:0%"></span></div><div class="phasetotals"><span id="liquidPct">Liquid: 100%</span><span id="glassPct">Glass: 0%</span></div><canvas id="graph" class="chart" width="480" height="290" role="img" aria-label="Illustrative cooling curve; temperature against elapsed model time"></canvas>
+<p class="chartnote">All experiments share the same axes. Their playback is compressed; model time, not playback speed, represents the cooling rate.</p>
+</div></section>
+</div>
+<section class="card comparison">
+<div class="heading"><h2>Compare completed experiments</h2><button id="clear">Clear comparisons</button></div>
+<div class="body"><p class="muted">Finish each experiment to save its final texture here. Compare the size, number and distribution of crystals across the same area.</p>
+<div class="results" id="results"></div></div>
+</section>
+<footer><strong>Model limitations:</strong> The temperature range, nucleation schedules and elapsed times are illustrative. Actual cooling and crystallization depend on magma composition, pressure, water content and other factors. Colors distinguish individual grains; they do not identify particular minerals. Glass is a solid without an ordered crystal structure. The quench depicts a simplified inward-moving glass margin; the graph shows representative model temperature, not the local temperature at every point. This activity models crystal nucleation and growth, not a specific rock sample. <a href="https://opentextbc.ca/physicalgeology2ed/chapter/3-3-crystallization-of-magma/" target="_blank" rel="noopener">Background reading: Crystallization of magma</a>.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const W=300,H=180,N=W*H,display=$('magma'),dc=display.getContext('2d'),graph=$('graph'),gc=graph.getContext('2d');
+const modes={
+ slow:{name:'Slow cooling',duration:100,knots:[[0,1200],[100,700]],n:20,start:[19,34],seed:71},
+ fast:{name:'Rapid cooling',duration:20,knots:[[0,1200],[20,700]],n:470,start:[3.4,7.0],seed:81},
+ two:{name:'Two-stage cooling',duration:54,knots:[[0,1200],[39,1040],[54,700]],n:6,start:[20,27],seed:91},
+ quench:{name:'Quench',duration:3,knots:[[0,1200],[3,700]],n:0,start:[0,0],seed:101}
+};
+const palette=[[218,205,173],[185,175,156],[167,178,166],[224,220,205],[129,144,142],[190,159,141],[153,158,149],[204,190,174]];
+const cache={},results={};let mode='slow',progress=0,playing=false,lastStamp=null,raf=0,announced='',lastPaint=-1;
+const buffer=document.createElement('canvas');buffer.width=W;buffer.height=H;const bc=buffer.getContext('2d');
+function rng(seed){return()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+function tempAt(m,t){for(let i=1;i<m.knots.length;i++){let [x,y]=m.knots[i], [a,b]=m.knots[i-1];if(t<=x)return b+(y-b)*(t-a)/(x-a)}return 700;}
+function dist(x,y,s){let dx=x-s.x,dy=y-s.y,u=dx*s.c+dy*s.s,v=-dx*s.s+dy*s.c;return Math.max(Math.abs(u),Math.abs(.5*u+.866*v),Math.abs(.5*u-.866*v));}
+const growth=1.55; // growth distance per relative time unit, for the same illustrative material
+function build(key){
+ if(cache[key])return cache[key];let m=modes[key],rand=rng(m.seed),seeds=[];
+ function addSeed(x,y,start,early=false){let a=rand()*Math.PI;seeds.push({x,y,start,c:Math.cos(a),s:Math.sin(a),color:palette[Math.floor(rand()*palette.length)],early});}
+ // Stratified site placement preserves irregular shapes without awkward blank regions.
+ if(key==='slow'){
+  for(let row=0;row<4;row++)for(let col=0;col<5;col++)addSeed((col+.18+.64*rand())*W/5,(row+.18+.64*rand())*H/4,19+15*rand(),true);
+ }else if(key==='fast'){
+  for(let row=0;row<17;row++)for(let col=0;col<28;col++)addSeed((col+.08+.84*rand())*W/28,(row+.08+.84*rand())*H/17,3.4+3.6*rand());
+ }else if(key==='two'){
+  for(let row=0;row<2;row++)for(let col=0;col<3;col++)addSeed((col+.20+.60*rand())*W/3,(row+.20+.60*rand())*H/2,20+7*rand(),true);
+  // New nuclei can only form in melt not already reached by an early crystal.
+  let early=seeds.slice();
+  for(let row=0;row<21;row++)for(let col=0;col<35;col++){
+   let x=(col+.12+.76*rand())*W/35,y=(row+.12+.76*rand())*H/21,start=39.5+3.8*rand();
+   if(early.every(s=>s.start+dist(x,y,s)/growth>start))addSeed(x,y,start);
+  }
+ }
+ const owner=new Int16Array(N);owner.fill(-1);const arrival=new Float32Array(N);arrival.fill(Infinity);
+ // Each pixel solidifies at the first arriving growth front; grains stop where they impinge.
+ for(let i=0;i<seeds.length;i++){
+  const s=seeds[i],r=Math.ceil((m.duration-s.start)*growth/.866)+2;
+  const x0=Math.max(0,Math.floor(s.x-r)),x1=Math.min(W-1,Math.ceil(s.x+r)),y0=Math.max(0,Math.floor(s.y-r)),y1=Math.min(H-1,Math.ceil(s.y+r));
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+   let p=y*W+x,t=s.start+dist(x+.5,y+.5,s)/growth;
+   if(t<=m.duration&&t<arrival[p]){arrival[p]=t;owner[p]=i;}
+  }
+ }
+ const edge=new Uint8Array(N);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let p=y*W+x;edge[p]=(x<W-1&&owner[p]!==owner[p+1])||(y<H-1&&owner[p]!==owner[p+W])?1:0;}
+ return cache[key]={seeds,arrival,owner,edge};
+}
+function hash(x,y){let n=Math.imul(x+17,374761393)^Math.imul(y+29,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967295;}
+function paint(key,t,target=dc){
+ let m=modes[key],data=build(key),img=bc.createImageData(W,H),px=img.data,counts=new Uint32Array(data.seeds.length);
+ let temp=tempAt(m,t),solid=0,glass=0,glassy=t>=m.duration-.00001;
+ const q=t/m.duration,quenchFront=Math.max(0,(q-.055)/.945)*(.5*H+9);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  let p=y*W+x,k=p*4,n=hash(x,y)-.5,who=data.owner[p],rgb;
+  // In the quench experiment the outside chills first; the noncrystalline
+  // solidification margin sweeps inward. It is a conceptual spatial illustration.
+  const edgeDistance=Math.min(x+.5,W-x-.5,y+.5,H-y-.5);
+  const frontWiggle=2.4*Math.sin(x*.05+y*.08)+1.6*Math.sin(x*.12-y*.06);
+  const frozen=key==='quench'&&q>.055&&edgeDistance+frontWiggle<quenchFront;
+  if(who>=0&&data.arrival[p]<=t){
+   solid++;counts[who]++;
+   let s=data.seeds[who],shade=.99+n*.07+.025*Math.sin(x*.12+y*.08+who);
+   // Grain contacts are thin and muted. No gaps appear between solid crystals.
+   if(data.edge[p]&&((x<W-1&&data.arrival[p+1]<=t&&data.owner[p+1]!==who)||(y<H-1&&data.arrival[p+W]<=t&&data.owner[p+W]!==who)))shade*=.73;
+   rgb=s.color.map(c=>c*shade);
+  }else if(glassy||frozen){
+   glass++;
+   // A broad glassy sheen, without particles or grain boundaries.
+   let sheen=19*Math.exp(-Math.pow((y-.31*x-36)/20,2)) + 8*Math.exp(-Math.pow((y+.17*x-145)/39,2));
+   let g=25+n*3+sheen+2*Math.sin(x*.023+y*.042);
+   rgb=[g*.88,g*.98,g*1.11];
+  }
+  else{
+   let heat=(temp-700)/500,swirl=7*Math.sin(x*.035+y*.056)+4*Math.cos(x*.071-y*.05),f=n*11+swirl;
+   if(key==='quench'&&q>.055){let distance=Math.max(0,edgeDistance+frontWiggle-quenchFront);heat=Math.max(0,Math.min(1,.25+distance/16));}
+   rgb=[164+67*heat+f,67+57*heat+f*.55,33+26*heat+f*.3];
+  }
+  px[k]=rgb[0];px[k+1]=rgb[1];px[k+2]=rgb[2];px[k+3]=255;
+ }
+ bc.putImageData(img,0,0);
+ target.clearRect(0,0,target.canvas.width,target.canvas.height);target.imageSmoothingEnabled=false;target.drawImage(buffer,0,0,target.canvas.width,target.canvas.height);
+ const visible=Array.from(counts).filter(n=>n>=2);
+ const mean=visible.length?Math.sqrt((solid/visible.length)*4/Math.PI):0;
+ return {fraction:solid/N*100,glass:glass/N*100,liquid:(N-solid-glass)/N*100,count:visible.length,mean,time:t,temperature:temp};
+}
+function line(ctx,x,y,x2,y2,color,width=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+function drawGraph(t){
+ const c=gc,m=modes[mode],L=63,R=462,T=24,B=242,xx=v=>L+v/100*(R-L),yy=v=>B-(v-700)/500*(B-T);
+ c.clearRect(0,0,480,290);c.fillStyle='#fff';c.fillRect(0,0,480,290);c.font='13px system-ui';c.textAlign='right';
+ for(let v=700;v<=1200;v+=100){let y=yy(v);line(c,L,y,R,y,'#dce5e3');c.fillStyle='#52676d';c.fillText(v+'°',L-8,y+4);}
+ c.textAlign='center';for(let k=0;k<=100;k+=20){let x=xx(k);line(c,x,T,x,B,'#e3eae8');c.fillStyle='#52676d';c.fillText(k,x,B+19);}
+ line(c,L,T,L,B,'#60777a',1.5);line(c,L,B,R,B,'#60777a',1.5);
+ c.fillStyle='#52676d';c.font='13px system-ui';c.fillText('Relative time units',262,283);
+ c.save();c.translate(14,132);c.rotate(-Math.PI/2);c.fillText('Temperature (°C)',0,0);c.restore();
+ c.beginPath();for(let i=0;i<m.knots.length;i++){let [x,y]=m.knots[i];i?c.lineTo(xx(x),yy(y)):c.moveTo(xx(x),yy(y));}c.strokeStyle='#bcc8c7';c.lineWidth=3;c.setLineDash([5,4]);c.stroke();c.setLineDash([]);
+ c.beginPath();c.moveTo(xx(0),yy(1200));for(let i=1;i<m.knots.length;i++){let [x,y]=m.knots[i];if(x<t)c.lineTo(xx(x),yy(y));else break;}c.lineTo(xx(t),yy(tempAt(m,t)));c.strokeStyle='#b95b34';c.lineWidth=3;c.stroke();
+ let x=xx(t),y=yy(tempAt(m,t));line(c,x,y,x,B,'#bc7952',1);c.beginPath();c.arc(x,y,5.3,0,Math.PI*2);c.fillStyle='#b95b34';c.fill();c.strokeStyle='white';c.lineWidth=1.5;c.stroke();
+ if(mode==='two'){let x=xx(39);c.setLineDash([4,4]);line(c,x,T,x,B,'#528882',1.5);c.setLineDash([]);c.font='12px system-ui';c.fillStyle='#316c68';c.textAlign='left';c.fillText('Rate changes',x+7,T+15);}
+ graph.setAttribute('aria-label',m.name+' cooling curve. Current temperature '+Math.round(tempAt(m,t))+' degrees Celsius at '+t.toFixed(1)+' relative time units.');
+}
+function phaseText(t,stats){
+ let m=modes[mode];
+ if(t>=m.duration-.00001)return ['Solidified',mode==='quench'?'The sample is now solid glass. The crystalline area remained at zero throughout the experiment.':'Cooling complete. Compare the size and number of crystals in the completed texture.'];
+ if(mode==='quench')return t===0?['Molten','Start cooling and watch what happens to the liquid before crystals have time to form.']:['Glass forming','The cooler outside becomes solid glass first. Watch the glass margin move inward. No crystals are forming in this modeled quench.'];
+ if(mode==='two'&&t>=39)return ['Rapid second stage','The cooling rate has increased. Observe the earlier crystals and the new crystals forming in the remaining melt.'];
+ if(stats.count===0)return ['Molten','Look for the first crystal nuclei as the melt cools.'];
+ return ['Crystals growing','Crystals expand into the remaining liquid and meet neighboring crystals. Compare the spaces between them.'];
+}
+function saveComparison(key,stats){let item=results[key];if(item)return;const c=document.createElement('canvas');c.width=300;c.height=180;let m=modes[key];paint(key,m.duration,c.getContext('2d'));results[key]={canvas:c,stats};renderResults();}
+function renderResults(){
+ const box=$('results');box.replaceChildren();
+ for(const [key,m] of Object.entries(modes)){let el=document.createElement('article');el.className='result-card';let h=document.createElement('h3');h.textContent=m.name;el.append(h);let r=results[key];if(!r){let p=document.createElement('div');p.className='placeholder';p.textContent='Complete experiment';el.append(p);}else{
+ let canvas=document.createElement('canvas');canvas.width=300;canvas.height=180;canvas.getContext('2d').drawImage(r.canvas,0,0);canvas.setAttribute('role','img');canvas.setAttribute('aria-label',m.name+' final texture, '+r.stats.count+' visible crystals and '+Math.round(r.stats.fraction)+' percent crystalline area');el.append(canvas);}
+ let foot=document.createElement('div');foot.className='result-meta';
+ if(r){let st=r.stats;foot.innerHTML='<strong>'+st.time.toFixed(0)+'</strong> time units<br><strong>'+Math.round(st.fraction)+'%</strong> crystalline area<br><strong>'+st.count+'</strong> visible crystals'+(st.glass>0?'<br><strong>'+Math.round(st.glass)+'%</strong> glass':'');}else foot.textContent='—';el.append(foot);box.append(el);
+ }
+}
+function render(){
+ let m=modes[mode],t=m.duration*progress,stats=paint(mode,t);drawGraph(t);
+ $('temperature').textContent=Math.round(stats.temperature)+' °C';$('time').textContent=t.toFixed(1);$('solidPct').textContent=Math.round(stats.fraction)+'%';$('crystalCount').textContent=stats.count;
+ $('liquidBar').style.width=stats.liquid+'%';$('crystalBar').style.width=stats.fraction+'%';$('glassBar').style.width=stats.glass+'%';
+ $('liquidPct').textContent='Liquid: '+Math.round(stats.liquid)+'%';$('glassPct').textContent='Glass: '+Math.round(stats.glass)+'%';
+ $('phasebar').setAttribute('aria-label',Math.round(stats.liquid)+' percent liquid, '+Math.round(stats.fraction)+' percent crystals, '+Math.round(stats.glass)+' percent solid glass');
+ $('scrub').value=Math.round(progress*1000);$('progressLabel').textContent=Math.round(progress*100)+'%';
+ let [state,msg]=phaseText(t,stats);$('phase').textContent=state;if(msg!==announced){$('message').textContent=msg;announced=msg;}
+ display.setAttribute('aria-label',m.name+'. '+state+'. '+Math.round(stats.fraction)+' percent crystalline area with '+stats.count+' visible crystals and '+Math.round(stats.glass)+' percent glass.');
+ $('play').textContent=playing?'Pause':progress>=1?'Run again':progress>0?'Resume cooling':'Start cooling';
+ $('step').disabled=progress>=1;
+ if(progress>=1)saveComparison(mode,stats);
+}
+function pause(){playing=false;lastStamp=null;cancelAnimationFrame(raf);raf=0;$('play').textContent=progress>=1?'Run again':progress>0?'Resume cooling':'Start cooling';}
+function tick(stamp){
+ if(!playing)return;if(lastStamp===null)lastStamp=stamp;let dt=Math.min(100,stamp-lastStamp);lastStamp=stamp;
+ progress=Math.min(1,progress+dt/(mode==='quench'?4200:13000));
+ // Render at about 25 fps without changing the modeled time scale.
+ if(stamp-lastPaint>38||progress>=1){lastPaint=stamp;render();}
+ if(progress>=1){pause();render();return;}raf=requestAnimationFrame(tick);
+}
+function choose(key){pause();mode=key;progress=0;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===key));render();}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.mode));
+$('play').onclick=()=>{if(playing){pause();return;}if(progress>=1){progress=0;render();}playing=true;lastStamp=null;$('play').textContent='Pause';raf=requestAnimationFrame(tick);};
+$('step').onclick=()=>{pause();progress=Math.min(1,progress+.05);render();};
+$('reset').onclick=()=>{pause();progress=0;render();};
+$('scrub').oninput=()=>{pause();progress=Number($('scrub').value)/1000;render();};
+$('clear').onclick=()=>{for(const k of Object.keys(results))delete results[k];renderResults();};
+renderResults();choose('slow');
+</script>
+</body>
+</html>
