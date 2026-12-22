@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magma Viscosity and Eruptions Explorer</title>
+<style>
+:root{--dark:#123e49;--ink:#20353d;--muted:#52676d;--accent:#176a75;--border:#ccdadd;--bg:#eff4f4;--paper:#fff;--lava:#e87336}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}header{background:var(--dark);color:#fff;padding:23px 20px}header div,main{max-width:1160px;margin:auto}h1{font-size:clamp(25px,3vw,35px);line-height:1.15;margin:0 0 6px}header p{margin:0;color:#d7e5e8}main{padding:20px}h2,h3,p{margin:0}h2{font-size:20px;line-height:1.25}h3{font-size:16px}p{margin:6px 0}button,input{font:inherit}button{cursor:pointer;background:white;color:var(--ink);border:1px solid #adbec3;border-radius:7px;padding:8px 13px;font-weight:550}button:hover{background:#e7f3f1}button.primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e4ab47;outline-offset:3px}.card{background:white;border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #163b3d08}.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}.body{padding:14px 16px}.small{font-size:13px;color:var(--muted)}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:12px 0}.control{background:#f3f7f6;border:1px solid #dae5e3;border-radius:8px;padding:12px}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:650}.control output{font-size:14px;color:#185f63;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0 2px}.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.preset{margin-left:auto}.runrow{margin-top:12px}.timeline{flex:1;min-width:190px;display:flex;gap:8px;align-items:center}.timeline input{margin:0}.time{min-width:48px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}.scene{background:#e1ebea;padding:8px}.scene canvas{width:100%;height:auto;display:block;border:1px solid #aabfbe;border-radius:6px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-top:7px;color:#344d52}.key{display:inline-block;height:11px;width:13px;border-radius:3px;border:1px solid #596969;vertical-align:-1px;margin-right:5px}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:9px 10px;border:1px solid #dce6e4;background:#f3f7f6;border-radius:7px;min-height:69px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums;margin-top:4px}.note{background:#e8f1ef;border-left:3px solid #508b85;padding:9px 11px;border-radius:4px;font-size:14px;margin:10px 0 0;min-height:70px}.compare{margin-top:16px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;white-space:nowrap}th,td{padding:9px 10px;border-bottom:1px solid #dfe8e7}th{background:#f3f7f6;color:#3d555b;font-size:12px}td:first-child{font-weight:650}.gasbar{height:11px;display:flex;border-radius:5px;overflow:hidden;background:#dbe5e4;margin-top:10px}.gasbar span{display:block;height:100%}.gaslegend{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:3px}.tag{background:#e8f1ef;color:#245f61;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:650}footer{margin:16px 0 0;font-size:13px;color:var(--muted)}a{color:var(--accent)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:790px){main{padding:12px}.grid{grid-template-columns:1fr}.controls{grid-template-columns:1fr;gap:8px}.preset{margin-left:0}.stat strong{font-size:20px}.heading,.body{padding:12px}}
+</style>
+</head>
+<body>
+<header><div><h1>Magma Viscosity and Eruptions Explorer</h1><p>Change the properties of magma. Observe its resistance to flow and what happens as it rises toward the surface.</p></div></header>
+<main>
+<section class="card">
+<div class="heading"><h2>Set up an experiment</h2><span class="tag">Controlled model</span></div>
+<div class="body">
+<div class="row"><span class="small">Starting compositions:</span><button data-silica="50" aria-pressed="true">Mafic</button><button data-silica="60" aria-pressed="false">Intermediate</button><button data-silica="72" aria-pressed="false">Felsic</button><button id="defaults" class="preset">Reset settings</button></div>
+<div class="controls">
+<div class="control"><label for="silica">Silica content <output id="silicaOut">50%</output></label><input id="silica" type="range" min="48" max="74" step="1" value="50"><div class="ends"><span>48% · low</span><span>74% · high</span></div></div>
+<div class="control"><label for="temp">Melt temperature <output id="tempOut">Reference</output></label><input id="temp" type="range" min="-100" max="100" step="50" value="0"><div class="ends"><span>Cooler (−100 °C)</span><span>Hotter (+100 °C)</span></div><p class="small">Relative to a fully molten reference for this composition.</p></div>
+<div class="control"><label for="gas">Initial dissolved gas <output id="gasOut">2.5%</output></label><input id="gas" type="range" min="0.5" max="5" step="0.5" value="2.5"><div class="ends"><span>0.5 wt%</span><span>5 wt%</span></div></div>
+</div>
+<p class="small">Change one variable at a time. The flow test uses equal volumes of bubble-free melt on the same slope; the eruption model uses the selected dissolved gas content.</p>
+<div class="row runrow"><button id="play" class="primary">Run experiment</button><button id="step">Step forward</button><button id="reset">Restart run</button><label for="timeline" class="sr">Experiment progress</label><div class="timeline"><input id="timeline" type="range" min="0" max="100" step="1" value="0"><span class="time" id="time">0%</span></div></div>
+</div></section>
+<div class="grid">
+<section class="card">
+<div class="heading"><h2>Flow test</h2><span id="flowStage" class="tag">Ready</span></div>
+<div class="scene"><canvas id="flow" width="650" height="385" role="img" aria-label="A fixed inclined surface for testing the flow distance of melt"></canvas><div class="legend"><span><i class="key" style="background:#f28539"></i>Hot melt</span><span><i class="key" style="background:#898d87"></i>Fixed slope</span></div></div>
+<div class="body">
+<div class="statgrid"><div class="stat"><span>Relative resistance to flow</span><strong id="viscosity">—</strong></div><div class="stat"><span>Distance traveled (model units)</span><strong id="distance">0.0</strong></div></div>
+<p class="note" id="flowNote">Observe how far the front of the melt travels along the scale during the same test interval.</p>
+</div></section>
+<section class="card">
+<div class="heading"><h2>From magma to eruption</h2><span id="eruptionStage" class="tag">Ready</span></div>
+<div class="scene"><canvas id="eruption" width="650" height="385" role="img" aria-label="Cross section showing a magma reservoir and open volcanic conduit"></canvas><div class="legend"><span><i class="key" style="background:#f28539"></i>Magma / lava</span><span><i class="key" style="background:#ffecc2"></i>Gas bubbles</span><span><i class="key" style="background:#71645d"></i>Ash / fragments</span></div></div>
+<div class="body">
+<div class="statgrid"><div class="stat"><span>Gas escaped before eruption</span><strong id="escape">0%</strong></div><div class="stat"><span>Observed eruption style</span><strong id="style" style="font-size:19px">—</strong></div></div>
+<div class="gasbar" aria-hidden="true"><span id="escapedBar" style="background:#71aba4;width:0%"></span><span id="remainingBar" style="background:#eab473;width:100%"></span></div><div class="gaslegend"><span>Escaped through vent</span><span>Not escaped before eruption</span></div>
+<p class="note" id="eruptionNote">As magma rises, surrounding pressure falls. Look for bubbles forming and expanding, then observe whether they escape before eruption.</p>
+</div></section>
+</div>
+<section class="card compare">
+<div class="heading"><h2>Compare experiments</h2><div class="row"><button id="save" disabled>Record result</button><button id="clear" disabled>Clear results</button></div></div>
+<div class="body"><p class="small">Complete a run, then record it. Compare runs that differ in just one property.</p><div class="scroll"><table><thead><tr><th>Trial</th><th>Silica</th><th>Temperature</th><th>Gas</th><th>Resistance*</th><th>Flow distance</th><th>Gas escaped</th><th>Eruption style</th></tr></thead><tbody id="results"><tr><td colspan="8">No trials recorded.</td></tr></tbody></table></div><p class="small">*Relative model index; 1 is the reference mafic melt. Flow distance and gas escape are simulated, not measurements of a real volcano.</p></div>
+</section>
+<footer><strong>About the model:</strong> Viscosity is resistance to flow. Higher silica contents promote linked silica structures in the melt; cooler melt generally flows less readily. Reduced pressure during ascent allows dissolved gas to form and expand as bubbles. Viscous magma can inhibit gas segregation and escape, and expanding trapped gas may fragment it. The temperature slider changes temperature relative to a composition-specific reference, not an absolute temperature. This qualitative model keeps crystal content, slope, ascent rate, vent geometry and other variables fixed; outcomes are illustrative, not universal eruption predictions. Real eruptions can transition between styles, including explosive basaltic eruptions, and can be affected by external water. Gas fractions and flow distances are simplified model values. <a href="https://volcanoes.usgs.gov/volcanic_ash/glossary/silica.html" target="_blank" rel="noopener">USGS: silica and magma viscosity</a>.</footer>
+<div id="status" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), ease=t=>t*t*(3-2*t), mix=(a,b,t)=>a+(b-a)*t;
+const fc=$('flow').getContext('2d'), ec=$('eruption').getContext('2d');
+let p=0, playing=false, stamp=0, frame=0, trials=[], recorded=false,lastStage='';
+const inputs=['silica','temp','gas'].map($);
+function values(){return {s:+$('silica').value,t:+$('temp').value,g:+$('gas').value}}
+function model({s,t,g}){
+ const v=Math.pow(10,(s-50)*.145-t*.007); // unitless illustrative index
+ const distance=92/Math.pow(1+v/8,.52);
+ const escaped=clamp(.91/(1+Math.pow(v/23,.56)),.025,.94);
+ const retained=g*(1-escaped);
+ const kind=retained>=1.65?'Explosive fragmentation':retained>=.65?'Lava fountaining':'Effusive lava';
+ return {v,distance,escaped,retained,kind};
+}
+function tempLabel(t){return t===0?'Reference':(t>0?'+':'−')+Math.abs(t)+' °C'}
+function vLabel(v){return v<10?v.toFixed(1):Math.round(v).toLocaleString('en-US')}
+function poly(c,pts,fill,stroke,width=1){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}}
+function ln(c,x,y,x2,y2,col,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+function circ(c,x,y,r,fill,stroke,w=1){if(r<=0)return;c.beginPath();c.arc(x,y,r,0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+function txt(c,s,x,y,col='#28444a',size=15,align='left',bold=false){c.font=(bold?'600 ':'')+size+'px system-ui,sans-serif';c.textAlign=align;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)}
+function gradient(c,x,y,x2,y2,stops){const g=c.createLinearGradient(x,y,x2,y2);stops.forEach(([a,b])=>g.addColorStop(a,b));return g}
+function rnd(i){const x=Math.sin(i*127.1+91.4)*43758.5453;return x-Math.floor(x)}
+function arrow(c,x,y,x2,y2,col,w=2){ln(c,x,y,x2,y2,col,w);let a=Math.atan2(y2-y,x2-x);ln(c,x2,y2,x2-8*Math.cos(a-.5),y2-8*Math.sin(a-.5),col,w);ln(c,x2,y2,x2-8*Math.cos(a+.5),y2-8*Math.sin(a+.5),col,w)}
+function drawFlow(v,m,q){
+ let c=fc;c.clearRect(0,0,650,385);c.fillStyle=gradient(c,0,0,0,385,[[0,'#e9f4f3'],[1,'#d5e4df']]);c.fillRect(0,0,650,385);
+ const start=105,end=585,ground=x=>110+(x-start)*.32;
+ poly(c,[[40,110],[start,110],[end,ground(end)],[610,ground(end)],[610,322],[40,322]],'#8e9690','#5f6b66',1.5);
+ for(let i=0;i<5;i++){let y=10+i*12;ln(c,43,120+y,603,ground(585)+y,'#a6ada3',1.5)}
+ c.save();c.beginPath();c.moveTo(40,110);c.lineTo(start,110);c.lineTo(end,ground(end));c.lineTo(610,ground(end));c.lineTo(610,322);c.lineTo(40,322);c.closePath();c.clip();
+ for(let i=0;i<230;i++){let x=40+rnd(i)*570,y=110+rnd(i+230)*212;ln(c,x,y,x+2+rnd(i+90)*5,y+1,'#757e7668',1)}
+ c.restore();
+ for(let k=0;k<=100;k+=10){let x=start+k*4.8,y=ground(x);ln(c,x,y+5,x,y+18,'#243f43',1.2);txt(c,''+k,x,y+29,'#263c41',12,'center')}
+ txt(c,'Distance along slope (model units)',350,349,'#344c50',14,'center',true);
+ const d=m.distance*Math.pow(q,.77),front=start+d*4.8;
+ const length=Math.max(1,front-start),h=clamp(1130/(length+30),5,37);
+ const lava=gradient(c,0,75,0,240,[[0,'#ffd67a'],[.28,'#ffab43'],[.75,'#dc5429'],[1,'#9d3226']]);
+ c.beginPath();c.moveTo(start-32,110);c.quadraticCurveTo(start-28,110-h*1.25,start-10,110-h);c.quadraticCurveTo(start+length*.48,ground(start+length*.48)-h*.8,front,ground(front)-Math.max(2,h*.18));c.quadraticCurveTo(front+3,ground(front)-1,front,ground(front));c.lineTo(start,110);c.closePath();c.fillStyle=lava;c.fill();c.strokeStyle='#ad4929';c.lineWidth=1.4;c.stroke();
+ for(let i=0;i<18;i++){let f=rnd(i+400),x=start+f*length,y=ground(x)-h*(.15+.3*rnd(i+500));if(x<front-5 && y>ground(x)-h*.65){ln(c,x,y,Math.min(x+4+rnd(i)*10,front),y+1,'#ffd48c90',1.5)}}
+ if(q===0){ln(c,start,51,start,104,'#507273',2);txt(c,'Release point',start,38,'#344e51',14,'center',true)}
+ else {ln(c,front,ground(front)-44,front,ground(front)-5,'#376266',1.5);txt(c,d.toFixed(1),front,ground(front)-57,'#254e52',17,'center',true)}
+ arrow(c,365,59,438,82,'#537b7c');txt(c,'Same slope and test interval',330,37,'#344e51',14,'center');
+}
+function drawEruption(v,m,q){
+ let c=ec;c.clearRect(0,0,650,385);c.fillStyle=gradient(c,0,0,0,210,[[0,'#d7edf0'],[1,'#edf2e9']]);c.fillRect(0,0,650,385);
+ const surface=[[0,201],[95,196],[164,182],[230,158],[287,136],[306,139],[326,143],[343,136],[361,137],[421,161],[495,181],[570,197],[650,200]];
+ const ground=surface.concat([[650,385],[0,385]]);
+ poly(c,ground,gradient(c,0,130,0,385,[[0,'#b8a18a'],[.5,'#917967'],[1,'#655b55']]),'#746456',1.2);
+ c.save();c.beginPath();ground.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ for(let j=0;j<7;j++){let y=176+j*30;c.beginPath();c.moveTo(0,y+28);c.bezierCurveTo(170,y+36,240,y-28,326,y-6);c.bezierCurveTo(430,y+5,520,y+30,650,y+28);c.strokeStyle=j%2?'#806c5b':'#c8ad91';c.lineWidth=2;c.stroke()}
+ for(let i=0;i<360;i++){let x=rnd(i)*650,y=130+rnd(i+600)*255;ln(c,x,y,x+2+rnd(i+50)*5,y+1,'#5b4e462d',1)}
+ c.restore();
+ // Open conduit connects reservoir to vent; magma front moves upward inside it.
+ const neck=[[303,141],[346,141],[350,284],[370,313],[284,313],[302,284]];
+ poly(c,neck,'#493e38','#5e493f',1.5);
+ const lgrad=gradient(c,0,140,0,370,[[0,'#ffd472'],[.35,'#f38b3c'],[1,'#c74a27']]);
+ c.beginPath();c.ellipse(326,328,83,37,0,0,2*Math.PI);c.fillStyle=lgrad;c.fill();c.strokeStyle='#b74e28';c.lineWidth=2;c.stroke();
+ const rise=clamp(q/.68),frontY=mix(315,140,rise), eruption=clamp((q-.68)/.32);
+ c.save();c.beginPath();neck.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ c.fillStyle=lgrad;c.fillRect(280,frontY,100,330-frontY);
+ if(rise>.22){
+  const gasN=Math.round(v.g*8);
+  for(let i=0;i<gasN;i++){
+   let f=rnd(i+801),by=frontY+(306-frontY)*f;let depth=clamp((310-by)/170);
+   let radius=(1.0+depth*6.7)*(0.60+rnd(i+900)*.65);
+   let bx=310+rnd(i+1000)*25;
+   if(by>frontY+radius && by<307 && depth>.22 && rnd(i+1200)>.62*m.escaped*rise) circ(c,bx,by,radius,'#ffe8ae','#ad552d',1);
+  }
+ }
+ c.restore();
+ // Gas bubbles migrating up the open conduit ahead of the melt; small gas wisps leave the vent.
+ if(rise>.30 && q<.90){
+  const count=Math.max(1,Math.round(v.g*m.escaped*3));
+  for(let i=0;i<count;i++){let f=(q*3.1+rnd(i+2500))%1;let y=mix(Math.min(frontY+8,300),110,f);let x=325+Math.sin(i*2+q*15)*9;if(y<140){circ(c,x+(140-y)*.23,y,3+f*5,'#f1f5ebaa','#9fb9b680',.8)}else if(y<frontY+12){circ(c,x,y,2+f*3,'#ffecc2','#b3a382',.7)}}
+ }
+ if(eruption>0){
+  if(m.kind==='Explosive fragmentation'){
+   const size=ease(clamp(eruption*1.7));
+   for(let i=0;i<85;i++){let f=rnd(i+3110),spread=rnd(i+3400)-.5;let y=140-(12+111*f)*size,x=325+spread*(18+f*151)*size+f*19;let r=(5+17*f*rnd(i+3500))*size;circ(c,x,y,r,i%4===0?'#82756e':i%3===0?'#9e9186':'#b3a49a','#776b643b',.7)}
+   for(let i=0;i<25;i++){let f=(eruption*1.7+rnd(i+3600))%1,x=325+(rnd(i+3800)-.5)*150*f,y=140-Math.sin(f*Math.PI)*100;circ(c,x,y,1.7+rnd(i+3900)*2.6,'#534b45')}
+  }else{
+   let reach=(m.kind==='Lava fountaining'?80:135)*eruption*(.35+.65*m.distance/92);
+   c.beginPath();c.moveTo(307,139);if(m.distance<22){let h=32*ease(eruption),w=25+reach*.35;c.bezierCurveTo(307-h*.10,139-h,345+w*.3,139-h,345+w,139+w*.18);c.lineTo(342,146);}else{c.quadraticCurveTo(348,132,362,137);c.lineTo(362+reach,137+reach*.39);c.quadraticCurveTo(366+reach,144+reach*.39,362+reach*.68,146+reach*.27);c.lineTo(342,146);}c.closePath();c.fillStyle=lgrad;c.fill();c.strokeStyle='#ad4b29';c.lineWidth=1.5;c.stroke();
+   if(m.kind==='Lava fountaining')for(let i=0;i<32;i++){let f=(eruption*2+rnd(i+4010))%1,s=rnd(i+4120)-.5;let y=140-Math.sin(f*Math.PI)*(40+27*rnd(i+4150))*ease(clamp(eruption*3)),x=325+s*f*88;circ(c,x,y,2+rnd(i+4300)*3,'#f48336','#af4b29',.7)}
+  }
+ }
+ // Clear labels out of the plume and section interior.
+ txt(c,'Lower pressure',52,223,'#fff4df',14,'left',true);arrow(c,36,294,36,219,'#f6e6c7',2);
+ txt(c,'Higher pressure',52,291,'#fff4df',14);
+ txt(c,'Vent',442,115,'#344e51',13,'left',true);ln(c,435,119,354,136,'#50625e',1);
+ txt(c,'Conduit',426,256,'#fff4df',14,'left',true);ln(c,416,256,351,256,'#f7e7cc',1.2);
+ txt(c,'Magma reservoir',71,333,'#fff4df',14,'left',true);ln(c,198,333,240,333,'#f7e7cc',1.2);
+ if(q>.05 && q<.68){arrow(c,381,289,381,Math.max(161,frontY),'#f6e6c7',2)}
+}
+function update(){
+ const a=values(),m=model(a),run=p>0,done=p>=1;
+ $('silicaOut').textContent=a.s+'%';$('tempOut').textContent=tempLabel(a.t);$('gasOut').textContent=a.g.toFixed(1)+'%';
+ document.querySelectorAll('[data-silica]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.silica===a.s)));
+ $('timeline').value=Math.round(p*100);$('time').textContent=Math.round(p*100)+'%';
+ $('play').textContent=playing?'Pause':done?'Run again':run?'Resume':'Run experiment';$('step').disabled=done;$('save').disabled=!done||recorded;
+ const distance=m.distance*Math.pow(p,.77),escaped=m.escaped*ease(clamp((p-.19)/.49));
+ $('viscosity').textContent=run?vLabel(m.v):'—';$('distance').textContent=distance.toFixed(1);
+ $('escape').textContent=Math.round(escaped*100)+'%';$('style').textContent=p>.68?m.kind:'—';
+ $('escapedBar').style.width=(escaped*100)+'%';$('remainingBar').style.width=((1-escaped)*100)+'%';
+ $('flowStage').textContent=done?'Complete':run?'Flowing':'Ready';
+ const stage=done?'Complete':p>.68?'Erupting':p>.3?'Bubbles expand':run?'Magma rises':'Ready';
+ $('eruptionStage').textContent=stage;
+ $('flowNote').textContent=done?'Compare the distance traveled with another trial. A shorter distance indicates greater resistance to flow in this controlled test.':'Observe how far the front of the melt travels along the scale during the same test interval.';
+ $('eruptionNote').textContent=p>.68?(m.kind==='Explosive fragmentation'?'Gas remains in the rising magma. Expansion fragments the magma, producing ash and other pyroclasts.':m.kind==='Lava fountaining'?'Expanding gas ejects droplets of lava above the vent, while some lava flows away.':(m.distance<22?'Little gas remains available for fragmentation. Viscous lava accumulates near the vent.':'Enough gas escaped, or little gas was available. Lava emerges without major fragmentation.')):p>.3?'Pressure decreases as magma rises. Some gas bubbles grow and move toward the vent; others remain within the magma.':'As magma rises, surrounding pressure falls. Look for bubbles forming and expanding, then observe whether they escape before eruption.';
+ drawFlow(a,m,p);drawEruption(a,m,p);
+ if(stage!==lastStage){$('status').textContent=stage+(done?'. Flow distance '+distance.toFixed(1)+', gas escaped '+Math.round(escaped*100)+' percent, '+m.kind+'.':'');lastStage=stage}
+ $('flow').setAttribute('aria-label','Inclined flow test, melt front at '+distance.toFixed(1)+' model units.');
+ $('eruption').setAttribute('aria-label',stage+'. '+$('eruptionNote').textContent);
+}
+function stop(){playing=false;cancelAnimationFrame(frame);stamp=0}
+function tick(t){if(!playing)return;if(!stamp)stamp=t;let dt=Math.min(t-stamp,100);stamp=t;p=clamp(p+dt/11500);if(p>=1)stop();update();if(playing)frame=requestAnimationFrame(tick)}
+function restart(){stop();p=0;recorded=false;update()}
+$('play').addEventListener('click',()=>{if(playing){stop();update();return}if(p>=1)restart();playing=true;update();frame=requestAnimationFrame(tick)});
+$('step').addEventListener('click',()=>{stop();p=clamp(p+.1);update()});
+$('reset').addEventListener('click',restart);
+$('timeline').addEventListener('input',()=>{stop();p=+$('timeline').value/100;update()});
+inputs.forEach(i=>i.addEventListener('input',restart));
+document.querySelectorAll('[data-silica]').forEach(b=>b.addEventListener('click',()=>{$('silica').value=b.dataset.silica;restart()}));
+$('defaults').addEventListener('click',()=>{$('silica').value=50;$('temp').value=0;$('gas').value=2.5;restart()});
+function showTrials(){
+ const body=$('results');body.replaceChildren();
+ if(!trials.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='No trials recorded.';tr.append(td);body.append(tr)}
+ trials.forEach((r,i)=>{let tr=document.createElement('tr');[i+1,r.s+'%',tempLabel(r.t),r.g.toFixed(1)+'%',vLabel(r.v),r.distance.toFixed(1),Math.round(r.escaped*100)+'%',r.kind].forEach(value=>{let td=document.createElement('td');td.textContent=value;tr.append(td)});body.append(tr)});
+ $('clear').disabled=!trials.length;
+}
+$('save').addEventListener('click',()=>{if(p<1||recorded)return;const a=values();trials.push({...a,...model(a)});recorded=true;showTrials();update();$('status').textContent='Trial '+trials.length+' recorded.'});
+$('clear').addEventListener('click',()=>{trials=[];recorded=false;showTrials();update()});
+update();
+</script>
+</body>
+</html>
