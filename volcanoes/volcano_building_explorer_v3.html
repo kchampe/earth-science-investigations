@@ -1,0 +1,148 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Volcano Building Explorer</title>
+<style>
+:root{--ink:#20353d;--muted:#52676d;--dark:#123e49;--accent:#176a75;--border:#ccdadd;--bg:#eff4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif}header{background:var(--dark);color:white;padding:24px 20px}header>div,main{max-width:1160px;margin:auto}h1{font-size:clamp(25px,3vw,35px);margin:0 0 5px;line-height:1.15}header p{margin:0;color:#d7e5e8}main{padding:20px}h2,h3{margin:0;line-height:1.3}h2{font-size:20px}h3{font-size:16px}p{margin:7px 0}button,input{font:inherit}button{background:white;color:var(--ink);border:1px solid #adbec3;border-radius:7px;padding:8px 13px;cursor:pointer;font-weight:550}button:hover{background:#e7f3f1}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e4ab47;outline-offset:3px}button.primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}.card{background:white;border:1px solid var(--border);border-radius:11px;overflow:hidden;box-shadow:0 3px 12px #163b3d08}.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--border)}.body{padding:14px 16px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.small{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}.control{margin:13px 0;padding:11px;background:#f3f7f6;border:1px solid #dae5e3;border-radius:7px}.control label{display:flex;justify-content:space-between;gap:8px;font-weight:650;font-size:14px}.control output{color:#185f63;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--accent);margin:12px 0 2px}.ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}.presets{display:flex;flex-wrap:wrap;gap:5px}.presets button{font-size:13px;padding:6px 8px}.actions{display:grid;gap:8px}.scene{background:#e1ebea;padding:8px}.scene canvas{width:100%;height:auto;display:block;border:1px solid #aabfbe;border-radius:6px}.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;margin:7px 2px 0;color:#344d52}.key{display:inline-block;height:11px;width:13px;border-radius:2px;border:1px solid #596969;vertical-align:-1px;margin-right:5px}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:9px 10px;border:1px solid #dce6e4;background:#f3f7f6;border-radius:7px;min-height:67px}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;margin-top:4px}.note{background:#e8f1ef;border-left:3px solid #508b85;padding:9px 11px;border-radius:4px;font-size:14px;margin:10px 0 0;min-height:55px}.tag{background:#e8f1ef;color:#245f61;border-radius:5px;padding:4px 8px;font-size:12px;font-weight:650}.section{margin-top:16px}.scroll{overflow:auto;max-height:275px}table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;white-space:nowrap}th,td{padding:8px 10px;border-bottom:1px solid #dfe8e7}th{background:#f3f7f6;color:#3d555b;font-size:12px;position:sticky;top:0}td:first-child{font-weight:650}.comparisons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.saved{border:1px solid var(--border);border-radius:8px;overflow:hidden;min-width:0}.saved canvas{width:100%;height:auto;display:block;background:#e3eeed}.saved h3,.saved p{padding:0 10px}.saved h3{padding-top:8px}.saved p{font-size:13px;line-height:1.4}.foot{margin:16px 0 0;font-size:13px;color:var(--muted)}a{color:var(--accent)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:815px){main{padding:12px}.layout{grid-template-columns:1fr}.actions{grid-template-columns:1fr 1fr}.comparisons{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:19px}.heading,.body{padding:12px}}@media(max-width:420px){.comparisons{grid-template-columns:1fr}}
+</style></head><body>
+<header><div><h1>Volcano Building Explorer</h1><p>Investigate how different eruptions build a volcanic landscape over time.</p></div></header>
+<main>
+<div class="layout">
+<section class="card"><div class="heading"><h2>Set magma properties</h2></div><div class="body">
+<div class="presets" role="group" aria-label="Composition starting values"><button data-silica="50" aria-pressed="true">Mafic</button><button data-silica="60" aria-pressed="false">Intermediate</button><button data-silica="72" aria-pressed="false">Felsic</button></div>
+<div class="control"><label for="silica">Silica content <output id="silicaOut">50%</output></label><input id="silica" type="range" min="48" max="74" step="1" value="50"><div class="ends"><span>48%</span><span>74%</span></div></div>
+<div class="control"><label>Gas behavior</label><div class="presets" role="group" aria-label="Gas behavior" style="margin-top:7px"><button id="constant" aria-pressed="true">Constant</button><button id="alternate" aria-pressed="false">Alternating</button></div><p class="small" id="gasDescription">Keep dissolved gas constant for each eruption unless you change it.</p></div>
+<div class="control"><label for="gas"><span id="gasLabel">Dissolved gas</span> <output id="gasOut">2.5%</output></label><input id="gas" type="range" min=".5" max="5" step=".5" value="2.5"><div class="ends"><span>0.5 wt%</span><span>5 wt%</span></div></div>
+<p class="small">The melt temperature is fixed at the same relative reference as the previous explorer. Change properties between eruptions, or select Alternating to vary gas automatically.</p>
+<div class="actions"><button id="one" class="primary">Erupt once</button><button id="six">Run 6 eruptions</button><button id="stop" disabled>Pause after eruption</button><button id="undo" disabled>Undo last eruption</button><button id="reset">Start new volcano</button></div>
+<p class="small">Up to 12 model eruptions per volcano. Each adds the same cross-sectional deposit area so you can isolate the effects of eruption style.</p>
+</div></section>
+<section class="card"><div class="heading"><h2>Observe the growing volcano</h2><div class="row"><span id="phase" class="tag">Ready</span><button id="layers" aria-pressed="true">Show layers</button></div></div>
+<div class="scene"><canvas id="scene" width="920" height="480" role="img" aria-label="A flat initial cross section with a single volcanic vent"></canvas><div class="legend"><span><i class="key" style="background:#63787a"></i>Solid lava flow</span><span><i class="key" style="background:#ae7657"></i>Scoria / cinders</span><span><i class="key" style="background:#c4b394"></i>Pyroclasts (ash and fragments)</span><span><i class="key" style="background:#998f87"></i>Viscous lava</span></div></div>
+<div class="body"><div class="statgrid"><div class="stat"><span>Completed eruptions</span><strong id="count">0</strong></div><div class="stat"><span>Height above base (m)</span><strong id="height">0</strong></div><div class="stat"><span>Basal width (m)</span><strong id="width">0</strong></div></div>
+<p class="note" id="note">Run your first eruption. Observe where the erupted material accumulates and how the profile changes.</p><p class="small"><strong>Illustrative scale:</strong> distances are shown in meters and use equal horizontal and vertical scales (no vertical exaggeration). These dimensions are not scaled to any actual volcano. Measurements are rounded to the nearest 10 m; basal width includes deposits about 8 m thick or more.</p></div></section>
+</div>
+<section class="card section"><div class="heading"><h2>Eruption record</h2><button id="save" disabled>Save volcano for comparison</button></div><div class="body scroll"><table><thead><tr><th>Event</th><th>Silica</th><th>Gas</th><th>Eruptive behavior</th><th>Main deposit</th><th>Height (m)</th><th>Width (m)</th></tr></thead><tbody id="history"><tr><td colspan="7">No eruptions yet.</td></tr></tbody></table></div></section>
+<section class="card section"><div class="heading"><h2>Compare volcanoes</h2><button id="clear" disabled>Clear comparisons</button></div><div class="body"><p class="small">Record a completed landscape, start a new volcano, and compare profiles built with the same number of eruptions. Up to six saved profiles.</p><div class="comparisons" id="comparisons"><p class="small">No profiles saved.</p></div></div></section>
+<footer class="foot"><strong>Model limitations:</strong> This 2D teaching model accumulates idealized deposits on a level surface, from a fixed single vent, with equal cross-sectional deposit area per event. It is not a fluid-dynamics or eruption forecasting tool, and does not model actual volcano sizes, eruption volumes, erosion, collapse, variable vent geometry, or distal ash. Lava fountain deposits are simplified as near-vent scoria. Explosive deposits shown here represent primarily proximal material; fine ash can travel much farther away. The Intermediate preset illustrates alternating effusive and explosive deposition using an idealized gas cycle; real intermediate magmas can erupt repeatedly in either style, and composite volcanoes do not require a strictly alternating sequence. Natural volcanoes vary greatly, may combine several landforms, and do not necessarily follow these patterns. Lava domes can grow within other volcanoes. <a href="https://www.usgs.gov/programs/VHP/about-volcanoes" target="_blank" rel="noopener">USGS: About volcanoes</a>.</footer>
+<div class="sr" id="status" role="status" aria-live="polite"></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),N=401,dx=12/(N-1),xs=Array.from({length:N},(_,i)=>-6+i*dx),zero=()=>Array(N).fill(0),canvas=$('scene'),ctx=canvas.getContext('2d'),base=385,scale=68,cx=460,maxEvents=12,metersPerUnit=250;
+const palette={lava:['#627779','#7d8988'],scoria:['#a9684b','#c18b65'],ash:['#b3a183','#d1c3a6'],dome:['#92847a','#ada198']};
+let layers=[],surface=zero(),current=null,remaining=0,raf=0,start=0,showLayers=true,saved=[],lastSaved='',id=0,gasMode='constant',constantGas=2.5;
+function nextGas(){return layers.filter(l=>l.gasMode==='alternate').length%2===0?.5:5}
+function values(){return {s:+$('silica').value,g:gasMode==='alternate'?nextGas():constantGas,gasMode}}
+function model({s,g}){const v=10**((s-50)*.145),distance=92/(1+v/8)**.52,escaped=clamp(.91/(1+(v/23)**.56),.025,.94),retained=g*(1-escaped);
+ const style=retained>=1.65?'Explosive fragmentation':retained>=.65?'Lava fountaining':'Effusive lava';
+ const type=style==='Explosive fragmentation'?'ash':style==='Lava fountaining'?'scoria':distance<22?'dome':'lava';
+ return {style,type,distance};}
+const depositName={lava:'Lava flows',scoria:'Scoria / cinders',ash:'Pyroclasts (ash and fragments)',dome:'Viscous lava'};
+function deposit(a,n){
+ const m=model(a),count=layers.filter(l=>l.type===m.type).length+1;
+ // Difference between successive idealized deposit envelopes. The envelopes grow
+ // outward as they become taller, rather than stacking indefinitely at the vent.
+ let factor=m.type==='lava'?(.68+.83*m.distance/92):m.type==='dome'?.57:m.type==='scoria'?.96:1.07;
+ function envelope(k){
+  if(!k)return zero();
+  let width=Math.min(5.65,factor*Math.sqrt(k));
+  let p=xs.map(x=>{let u=Math.abs(x)/width;if(u>=1)return 0;let shape;
+   if(m.type==='lava')shape=Math.pow(1-u,.62);
+   else if(m.type==='dome')shape=Math.sqrt(1-u*u)*(.94+.06*Math.cos(Math.PI*u));
+   else {shape=Math.pow(1-u,m.type==='scoria'?1:1.25);const craterRadius=m.type==='scoria'?.22:.16;shape*=1-(m.type==='scoria'?.72:.46)*Math.exp(-Math.pow(x/craterRadius,2));}
+   return shape;
+  });
+  let area=p.reduce((sum,y)=>sum+y,0)*dx;
+  return p.map(y=>y*.56*k/area);
+ }
+ const older=envelope(count-1),newer=envelope(count),w=Math.min(5.65,factor*Math.sqrt(count));
+ let profile=newer.map((y,i)=>Math.max(0,y-older[i]));
+ let area=profile.reduce((sum,y)=>sum+y,0)*dx;
+ profile=profile.map(y=>y*.56/area);
+ const top=surface.map((y,i)=>y+profile[i]);
+ return {...a,...m,n,w,profile,top,prev:surface.slice(),color:palette[m.type][(n-1)%2],metrics:metrics(top)};
+}
+function metrics(p){let h=Math.max(...p),first=p.findIndex(y=>y>=.03),last=p.findLastIndex(y=>y>=.03);return {h,w:first<0?0:(last-first)*dx}}
+function fmt(n){return String(Math.round(n*metersPerUnit/10)*10)}
+function line(c,x,y,x2,y2,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=w;c.stroke()}
+function text(c,s,x,y,color='#344b50',font=15,align='left',bold=false){c.font=(bold?'600 ':'')+font+'px system-ui,sans-serif';c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y)}
+function circ(c,x,y,r,fill,stroke){if(r<=0)return;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}}
+function rng(i){let x=Math.sin(i*127.1+91.4)*43758.5453;return x-Math.floor(x)}
+function trace(c,p,reverse=false){if(reverse){for(let i=N-1;i>=0;i--)c.lineTo(cx+xs[i]*scale,base-p[i]*scale)}else for(let i=0;i<N;i++)i?c.lineTo(cx+xs[i]*scale,base-p[i]*scale):c.moveTo(cx+xs[i]*scale,base-p[i]*scale)}
+function band(c,low,high,color,stroke='#4b504d44'){c.beginPath();trace(c,high);trace(c,low,true);c.closePath();c.fillStyle=color;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=.8;c.stroke()}}
+function draw(c,history,top,animation=null,displayLayers=true){
+ const g=c.createLinearGradient(0,0,0,base);g.addColorStop(0,'#d8ebee');g.addColorStop(1,'#f0f1e7');c.fillStyle=g;c.fillRect(0,0,920,480);
+ // Equal horizontal and vertical scales; subdued grid provides a measurement reference.
+ for(let k=-6;k<=6;k++){let x=cx+k*scale;line(c,x,78,x,base,'#86a5a345')}
+ for(let h=0;h<=4;h++){const y=base-h*scale;line(c,52,y,868,y,'#86a5a340');text(c,String(h*metersPerUnit),43,y,'#344b50',14,'right',true)}
+ c.fillStyle='#8d8376';c.fillRect(0,base,920,22);c.fillStyle='#eef4f2';c.fillRect(0,base+22,920,480-base-22);
+ for(let i=0;i<140;i++){let x=rng(i)*920,y=base+3+rng(i+900)*16;line(c,x,y,x+4+rng(i+170)*8,y+1,'#b4a99b88',1)}
+ if(displayLayers){history.forEach(l=>band(c,l.prev,l.top,l.color));if(animation)band(c,top,animation.preview,animation.color);}
+ else {const visible=animation?animation.preview:top;band(c,zero(),visible,'#918e80','#686c61');if(animation)band(c,top,animation.preview,animation.color);}
+ const visible=animation?animation.preview:top;
+ // Texture follows the material in the cutaway; deterministic and clipped to the edifice.
+ c.save();c.beginPath();trace(c,visible);trace(c,zero(),true);c.closePath();c.clip();
+ for(let i=0;i<650;i++){let x=52+rng(i+100)*816,y=75+rng(i+800)*310;line(c,x,y,x+2+rng(i+700)*4,y+1,'#473e3233',1)}
+ c.restore();
+ c.beginPath();trace(c,visible);c.strokeStyle='#49544f';c.lineWidth=1.6;c.stroke();
+ let ventY=base-visible[(N-1)/2]*scale;
+ line(c,cx,base+20,cx,ventY,'#6b5246aa',5);
+ if(animation){
+  const {event,t}=animation;const f=clamp(t/.36);
+  if(f>0 && t<.85){
+   if(event.type==='ash'){
+    const fade=clamp((.85-t)/.18),grow=ease(clamp(t/.25));
+    for(let i=0;i<66;i++){let h=rng(i+61),spread=rng(i+77)-.5,y=ventY-12-Math.min(40+90*h,Math.max(12,ventY-30))*grow,x=cx+spread*(22+h*155)*grow;let r=(5+13*h*rng(i+90))*grow*fade;circ(c,x,y,r,i%3===0?'#807773':'#aa9c8d')}
+    for(let i=0;i<30;i++){let p=(t*2.4+rng(i+221))%1;let x=cx+(rng(i+123)-.5)*145*p,y=ventY-Math.sin(p*Math.PI)*Math.min(72,ventY-20)*grow;circ(c,x,y,2.4,'#5e554e')}
+   }else if(event.type==='scoria'){
+    for(let i=0;i<32;i++){let p=(t*3+rng(i+80))%1,h=42+rng(i+21)*65,x=cx+(rng(i+33)-.5)*133*p,y=ventY-Math.sin(p*Math.PI)*Math.min(h,ventY-20)*ease(f);circ(c,x,y,2+rng(i+85)*3,p<.55?'#ef7832':'#986046','#91472a')}
+   }else{circ(c,cx,ventY-2,7*ease(f),'#f39742','#b85127');}
+  }
+ }
+ if(!history.length&&!animation){line(c,cx,base-15,cx,base-2,'#597271',1.5);text(c,'Vent',cx,base-26,'#415e61',15,'center',true)}
+ else if(!animation){let m=metrics(top);if(m.w){let y=base+12,x1=cx-m.w*scale/2,x2=cx+m.w*scale/2;line(c,x1,y,x2,y,'#f2e8d8',1.4);line(c,x1,y-4,x1,y+4,'#f2e8d8',1.4);line(c,x2,y-4,x2,y+4,'#f2e8d8',1.4)}}
+ line(c,52,base+24,868,base+24,'#536b69',1.4);
+ for(let k=-6;k<=6;k++){let x=cx+k*scale;line(c,x,base+24,x,base+30,'#536b69',1.2);text(c,String(Math.abs(k)*metersPerUnit),x,base+41,'#344b50',14,'center',true)}
+ text(c,'Distance from vent (m)',cx,452,'#344c50',15,'center',true);
+ text(c,'Height (m)',42,61,'#344c50',13,'center',true);
+}
+function preview(event,t){let out=surface.slice(),progress=clamp((t-.16)/.77),reach=Math.max(.08,ease(progress)*event.w);for(let i=0;i<N;i++){let mask=clamp((reach-Math.abs(xs[i]))/.23);out[i]+=event.profile[i]*ease(progress)*mask}
+ if(progress>=1)return event.top.slice();return out}
+function update(){
+ const a=current||values(),m=metrics(surface),busy=!!current,limit=layers.length>=maxEvents;
+ $('silicaOut').textContent=a.s+'%';$('gasOut').textContent=a.g.toFixed(1)+'%';$('gas').value=a.g;
+ $('constant').setAttribute('aria-pressed',String(gasMode==='constant'));$('alternate').setAttribute('aria-pressed',String(gasMode==='alternate'));
+ $('constant').disabled=$('alternate').disabled=busy;
+ $('gasLabel').textContent=gasMode==='alternate'?(busy?'Gas this eruption':'Gas next eruption'):'Dissolved gas';
+ $('gasDescription').textContent=gasMode==='alternate'?'Alternates 0.5% and 5.0% gas on successive eruptions. The next gas content is shown below.':'Keep dissolved gas constant for each eruption unless you change it.';
+ document.querySelectorAll('[data-silica]').forEach(b=>{b.disabled=busy;b.setAttribute('aria-pressed',String(+b.dataset.silica===a.s))});
+ $('silica').disabled=busy;$('gas').disabled=busy||gasMode==='alternate';$('one').disabled=busy||limit;$('six').disabled=busy||limit;$('stop').disabled=!busy||remaining<=0;$('undo').disabled=busy||!layers.length;$('reset').disabled=busy;$('save').disabled=busy||!layers.length||saved.length>=6||lastSaved===signature();$('clear').disabled=!saved.length;
+ $('count').textContent=layers.length;$('height').textContent=fmt(m.h);$('width').textContent=fmt(m.w);
+ $('phase').textContent=busy?'Erupting '+current.n:limit?'12 eruptions complete':'Ready';
+ if(!busy){draw(ctx,layers,surface,null,showLayers);canvas.setAttribute('aria-label','Volcano cross section after '+layers.length+' eruptions; height '+fmt(m.h)+' meters, basal width '+fmt(m.w)+' meters.');}
+}
+function signature(){return layers.map(l=>l.s+':'+l.g).join('|')}
+function note(s){$('note').textContent=s;$('status').textContent=s}
+function showRecord(){let body=$('history');body.replaceChildren();if(!layers.length){let tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='No eruptions yet.';tr.append(td);body.append(tr);return}
+ layers.forEach(l=>{let tr=document.createElement('tr');[l.n,l.s+'%',l.g.toFixed(1)+'%',l.style,depositName[l.type],fmt(l.metrics.h),fmt(l.metrics.w)].forEach(x=>{let td=document.createElement('td');td.textContent=x;tr.append(td)});body.append(tr)})}
+function next(){if(layers.length>=maxEvents){remaining=0;update();return}current=deposit(values(),layers.length+1);start=0;update();note('Eruption '+current.n+': '+current.style+'. Watch where the new material accumulates.');raf=requestAnimationFrame(tick)}
+function tick(ts){if(!current)return;if(!start)start=ts;let t=clamp((ts-start)/1850),event=current;
+ const pv=preview(event,t);draw(ctx,layers,surface,{event,t,preview:pv,color:t>.87?event.color:event.type==='ash'?'#c3ae92':event.type==='scoria'?'#b67852':'#e17641'},showLayers);
+ if(t<1){raf=requestAnimationFrame(tick);return}layers.push(event);surface=event.top.slice();current=null;showRecord();note('Eruption '+event.n+' complete. '+depositName[event.type]+' accumulated. Observe the slope, summit shape, and layers.');if(remaining>0 && layers.length<maxEvents){remaining--;next()}else{remaining=0;update()}
+}
+function begin(n){if(current||layers.length>=maxEvents)return;remaining=Math.min(n,maxEvents-layers.length)-1;next()}
+$('one').addEventListener('click',()=>begin(1));$('six').addEventListener('click',()=>begin(6));
+$('stop').addEventListener('click',()=>{remaining=0;update();note('Finishing the current eruption, then pausing.')});
+$('undo').addEventListener('click',()=>{if(current||!layers.length)return;layers.pop();surface=layers.length?layers[layers.length-1].top.slice():zero();showRecord();note('Last eruption removed.');update()});
+$('reset').addEventListener('click',()=>{if(current)return;layers=[];surface=zero();lastSaved='';showRecord();note('New level landscape. Your saved comparisons remain available.');update()});
+$('layers').addEventListener('click',()=>{showLayers=!showLayers;$('layers').setAttribute('aria-pressed',String(showLayers));$('layers').textContent=showLayers?'Show layers':'Layers hidden';update()});
+$('silica').addEventListener('input',update);
+$('gas').addEventListener('input',()=>{constantGas=+$('gas').value;update()});
+$('constant').addEventListener('click',()=>{gasMode='constant';update()});
+$('alternate').addEventListener('click',()=>{gasMode='alternate';update()});
+document.querySelectorAll('[data-silica]').forEach(b=>b.addEventListener('click',()=>{let s=+b.dataset.silica;$('silica').value=s;gasMode=s===60?'alternate':'constant';if(s===50)constantGas=2.5;if(s===72)constantGas=.5;update()}));
+function showSaved(){let container=$('comparisons');container.replaceChildren();if(!saved.length){let p=document.createElement('p');p.className='small';p.textContent='No profiles saved.';container.append(p);return}
+ saved.forEach(s=>{let card=document.createElement('article');card.className='saved';let title=document.createElement('h3');title.textContent='Volcano '+s.id;let c=document.createElement('canvas');c.width=920;c.height=480;c.setAttribute('role','img');c.setAttribute('aria-label','Saved volcano cross section, height '+fmt(s.m.h)+' meters, width '+fmt(s.m.w)+' meters');draw(c.getContext('2d'),s.layers,s.surface,null,true);let p=document.createElement('p');p.textContent=s.layers.length+' eruptions · Height '+fmt(s.m.h)+' m · Width '+fmt(s.m.w)+' m';let q=document.createElement('p');q.textContent=Object.entries(s.types).map(([k,v])=>v+' '+depositName[k].toLowerCase()).join(' · ');card.append(title,c,p,q);container.append(card)})}
+$('save').addEventListener('click',()=>{if(current||!layers.length||saved.length>=6||lastSaved===signature())return;let types={};layers.forEach(l=>types[l.type]=(types[l.type]||0)+1);saved.push({id:++id,layers:layers.slice(),surface:surface.slice(),m:metrics(surface),types});lastSaved=signature();showSaved();update();note('Volcano saved. Start a new landscape to compare.')});
+$('clear').addEventListener('click',()=>{saved=[];id=0;lastSaved='';showSaved();update()});
+update();
+</script></body></html>
