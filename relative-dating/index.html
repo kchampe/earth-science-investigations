@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reconstructing the Geologic Past</title>
+<style>
+:root{--navy:#143b47;--teal:#19796f;--ink:#233b44;--muted:#526972;--line:#c9d9d8;--bg:#eff5f4}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 system-ui,sans-serif}header{background:var(--navy);color:white;padding:18px 24px}header h1{font-size:clamp(23px,3vw,31px);margin:0}header p{margin:4px 0 0;color:#d8e8e9}main{max-width:1120px;margin:auto;padding:18px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}button,select,input{font:inherit}button,select{border:1px solid #a7c0bf;border-radius:7px;background:white;color:var(--ink);padding:9px 13px;cursor:pointer}button:hover,button:focus-visible{background:#dcefeb}button.active,button.primary{background:var(--teal);color:white;border-color:var(--teal)}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #e7a73c;outline-offset:2px}.panel{background:#fff;border:1px solid var(--line);padding:19px;border-radius:11px;box-shadow:0 3px 8px #143b470b}.panel[hidden]{display:none}h2{font-size:22px;margin:0 0 7px}h3{font-size:17px;margin:10px 0 5px}p{margin:6px 0 10px}.muted{color:var(--muted);font-size:14px}.controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(200px,1fr);gap:15px}canvas{display:block;width:100%;height:auto;background:#edf6f9;border:1px solid #b8cccb;border-radius:6px}.aside{border-left:1px solid var(--line);padding-left:14px}.note{background:#eaf5ef;border-left:4px solid var(--teal);padding:11px 14px;margin:12px 0;border-radius:5px}.warn{background:#fff6e3;border-left-color:#bd873b}.legend{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0;font-size:13px}.chip{white-space:nowrap;display:flex;align-items:center;gap:5px;border:1px solid #d6e0df;padding:4px 7px;border-radius:5px}.swatch{width:15px;height:12px;border:1px solid #425262}.steps{list-style:none;padding:0;margin:8px 0;display:grid;gap:5px}.steps li{padding:5px 9px;background:#f4f7f7;border-radius:5px}.steps li.current{background:#d5eee5;font-weight:bold}.steps li.future{color:#819195}.order{list-style:decimal;padding-left:25px;margin:8px 0}.order li{padding:5px 0}.ordrow{display:flex;align-items:center;gap:4px}.ordrow span{flex:1}.ordrow button{padding:4px 8px}.badge{font-size:13px;font-weight:bold;color:#136b61}.corr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:650px;margin:10px auto}.column{border:1px solid #a6b4b4;padding:5px;border-radius:7px}.column h3{text-align:center;margin:3px}.strata{display:flex;flex-direction:column;justify-content:flex-start;gap:0;min-height:250px}.bed{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;padding:5px;border:1px solid #6a7776;font-size:13px;color:#172f37}.ash{min-height:18px;background:#dcd6dd;font-weight:700}.hi{outline:3px solid #147e73;outline-offset:-3px}.rockshale{background:#90b0a6}.rocksand{background:#e6c187}.rocklime{background:#a4bfce}.rockcong{background:#c99d9b}.gapped{border-top:4px dashed #744b38}.fossil{background:#f7f3e9;padding:3px;border-radius:3px}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #cbd8d9;padding:8px;text-align:left}th{background:#edf4f3}.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin:10px 0}.qrow select{width:100%}.footer{font-size:13px;color:#50676b;margin:12px 0}@media(max-width:720px){main{padding:10px}.panel{padding:12px}.layout{grid-template-columns:1fr}.aside{border-left:0;border-top:1px solid var(--line);padding-left:0}.corr{gap:4px}.bed{font-size:11px}.qrow{grid-template-columns:1fr}}
+</style></head><body><header><h1>Reconstructing the Geologic Past</h1><p>Relative dating, unconformities, and stratigraphic correlation</p></header>
+<main><nav aria-label="Investigation modes"><button class="active" data-mode="learn">1 · Learn</button><button data-mode="investigate">2 · Investigate</button><button data-mode="create">3 · Create</button><button data-mode="correlate">4 · Correlate</button></nav>
+<section class="panel" id="learn"><h2>How geologic evidence forms</h2><p>Choose a process sequence. Step through it, observing what changes and what remains. The youngest event is not always the top rock unit.</p><div class="controls"><label for="lesson">Sequence</label><select id="lesson"></select><button id="prev">Previous</button><button class="primary" id="next">Next event</button><button id="restart">Restart</button><span class="badge" id="stepNo"></span></div><div class="layout"><div><canvas id="learnCanvas" width="780" height="450" role="img" aria-label="Geologic cross-section showing the current stage of the selected sequence"></canvas><div id="learnLegend" class="legend"></div></div><div class="aside"><h3>Event history (oldest to youngest)</h3><ol class="steps" id="learnSteps"></ol></div></div><div class="note" id="lessonNote" aria-live="polite"></div></section>
+<section class="panel" id="investigate" hidden><h2>Reconstruct unfamiliar cross-sections</h2><p>Choose a case. Inspect the rock contacts and features. Arrange the events <strong>oldest to youngest</strong> using the arrow buttons. The list includes only the named events; erosion is represented by an unconformity when listed.</p><div class="controls"><label for="case">Case</label><select id="case"></select><button id="shuffle">Reset order</button></div><div class="layout"><div><canvas id="caseCanvas" width="780" height="450" role="img" aria-label="Completed geologic cross-section for interpretation"></canvas><div id="caseLegend" class="legend"></div><div class="note warn">Use the labeled unit contacts as evidence. An eroded or displaced feature must be older than the event that modified it.</div></div><div class="aside"><h3>Order your events</h3><ol class="order" id="order"></ol><button class="primary" id="check">Check order</button><p id="feedback" aria-live="polite"></p></div></div></section>
+<section class="panel" id="create" hidden><h2>Construct a geologic history</h2><p>Add rock units and geologic events in any permitted order. Use Undo to revise your history. Aim for at least 6 events, including deposition, erosion and either faulting or an intrusion.</p><div class="controls"><label for="lith">Sedimentary rock</label><select id="lith"><option>Sandstone</option><option>Shale</option><option>Limestone</option><option>Conglomerate</option></select><button class="primary" id="deposit">Deposit layer</button><button id="tilt">Tilt 12°</button><button id="fault">Fault</button><button id="dike">Intrude dike</button><button id="erode">Erode surface</button><button id="valley">Cut valley</button><button id="undo">Undo</button><button id="reset">Reset</button></div><div class="layout"><div><canvas id="createCanvas" width="780" height="450" role="img" aria-label="Student-created geologic cross-section"></canvas><div id="createLegend" class="legend"></div><p id="createStatus" class="muted" aria-live="polite"></p></div><div class="aside"><h3>Your event history</h3><ol id="createHistory" class="steps"></ol><button id="toggleHistory">Hide history</button></div></div><div class="note">Capture your model and its sequence for your Canvas evidence submission. Explain two specific contacts using two relative dating principles. A realistic history may have events whose exact sequence cannot be resolved from a single view.</div></section>
+<section class="panel" id="correlate" hidden><h2>Correlate three outcrops</h2><p>These fictional outcrops represent different locations in a sedimentary basin. Beds are shown as local stratigraphic columns (not at a common elevation). Youngest is at the top. The ash marker represents a single eruption; fossil ranges below are simplified teaching ranges.</p><div class="corr">
+<div class="column"><h3>Outcrop I</h3><div class="strata"><div class="bed rocksand">I-5 · Sandstone</div><div class="bed ash">I-4 · Ash marker</div><div class="bed rocklime">I-3 · Limestone<br>Fossil X</div><div class="bed gapped rockshale">I-2 · Shale</div><div class="bed rockcong">I-1 · Conglomerate</div></div></div>
+<div class="column"><h3>Outcrop II</h3><div class="strata"><div class="bed rockshale">II-5 · Shale</div><div class="bed ash">II-4 · Ash marker</div><div class="bed rocksand">II-3 · Sandstone<br>Fossils X + Y</div><div class="bed rocklime">II-2 · Limestone</div><div class="bed rockcong">II-1 · Conglomerate</div></div></div>
+<div class="column"><h3>Outcrop III</h3><div class="strata"><div class="bed rocklime">III-4 · Limestone</div><div class="bed ash">III-3 · Ash marker</div><div class="bed rockshale">III-2 · Shale<br>Fossil Y</div><div class="bed rockcong gapped">III-1 · Conglomerate</div></div></div></div>
+<p class="muted">Dashed dark contacts = evidence of erosion or missing time; ash layers are independently identified as products of the same eruption. Rock colors represent lithology, not age.</p>
+<table><thead><tr><th>Fossil</th><th>First appearance</th><th>Last appearance</th></tr></thead><tbody><tr><td>X</td><td>160 Ma</td><td>145 Ma</td></tr><tr><td>Y</td><td>150 Ma</td><td>135 Ma</td></tr></tbody></table>
+<div class="qrow"><label for="cor1">Which unit in Outcrop III is the same eruption as unit I-4?</label><select id="cor1"><option value="">Select…</option><option>III-4</option><option>III-3</option><option>III-2</option><option>III-1</option></select></div>
+<div class="qrow"><label for="cor2">What age range is supported by both fossils in unit II-3?</label><select id="cor2"><option value="">Select…</option><option>160–135 Ma</option><option>160–150 Ma</option><option>150–145 Ma</option><option>145–135 Ma</option></select></div>
+<div class="qrow"><label for="cor3">Can we conclude that I-5 and II-5 are the same age because both sit above the ash?</label><select id="cor3"><option value="">Select…</option><option>Yes, position proves identical age</option><option>No, both are younger than the ash but may differ in age</option></select></div>
+<button id="corrCheck" class="primary">Check correlations</button><p id="corrFeedback" aria-live="polite"></p><div class="note">Correlation is an interpretation. A distinctive ash marker can provide a time horizon across different rock types, while fossils constrain age ranges. Similar lithology alone does not establish identical age.</div></section>
+<p class="footer">Simplified 2D teaching models. Colors and patterns are lithology cues, not ages; patterns do not represent bedding orientation. Rock types and thicknesses are schematic. Fault motion is simplified as dip-slip displacement. No vertical exaggeration or geographic scale is implied.</p></main>
+<script>
+"use strict";
+const W=520,H=295, AIR=0, FAULT=250;
+const colors={Granite:'#c79686',Gneiss:'#a8adb3',Sandstone:'#e6c187',Shale:'#8caf9f',Limestone:'#b1c9d7',Conglomerate:'#c69a8e',Dike:'#536b71',Fault:'#473c3b'};
+const byId=(id)=>document.getElementById(id);
+const E=(type,id,rock,extra={})=>({type,id,rock,...extra});
+const base=E('base','G','Granite');const dep=(id,rock,t=30)=>E('deposit',id,rock,{t});
+const tilt=E('tilt','T',''),erode=E('erode','U',''),valley=E('valley','V',''),fault=E('fault','F','Fault'),dike=E('dike','D','Dike');
+const lessons=[
+ {title:'Superposition and lateral continuity',events:[base,dep('A','Sandstone'),dep('B','Shale'),dep('C','Limestone'),valley],notes:['Exposed granite basement is older than sedimentary cover.','Sediment A accumulates over the eroded basement: a nonconformity at their contact.','Layer B is younger than layer A.','In this undisturbed sequence, C is younger than B and A.','A valley cuts across existing beds. Trace corresponding horizons across the gap; valley incision is younger than the beds it cuts.']},
+ {title:'Cross-cutting and inclusions',events:[base,dep('A','Conglomerate'),dep('B','Shale'),dike,fault,dep('C','Sandstone',24)],notes:['Granite is the source of some rock fragments.','Granite clasts shown in A existed before the conglomerate that encloses them.','Layer B covers A.','A dike cuts G, A and B; the intrusion is younger than all three.','Fault F offsets the dike and beds; the fault is younger than the features it offsets.','C buries the older faulted surface. In this simplified model the younger bed is not offset by F.']},
+ {title:'Angular unconformity',events:[base,dep('A','Shale'),dep('B','Sandstone'),dep('C','Limestone'),tilt,erode,dep('D','Sandstone',30)],notes:['Crystalline basement is exposed.','Sediments are deposited approximately horizontally.','B is deposited on A.','C is deposited on B.','All three beds are tilted after deposition.','Erosion truncates the tilted beds. A gap in the rock record begins.','New horizontal sediment D covers the truncated strata: the contact is an angular unconformity.']},
+ {title:'Disconformity',events:[base,dep('A','Sandstone'),dep('B','Shale'),dep('C','Limestone'),E('erode','U','',{wavy:true}),dep('D','Sandstone')],notes:['Basement forms before the cover.','A is deposited.','B is deposited.','C is deposited.','Erosion cuts into the horizontal sedimentary beds, leaving an irregular surface.','D fills the eroded surface. Beds above and below remain broadly parallel: a disconformity.']},
+ {title:'Nonconformity',events:[E('base','G','Gneiss'),E('erode','U','',{wavy:true}),dep('A','Conglomerate'),dep('B','Limestone')],notes:['Metamorphic basement forms at depth and becomes exposed.','Erosion removes part of the crystalline basement.','Sediment is deposited on the eroded crystalline basement: the contact is a nonconformity.','Additional sediments bury the contact.']}
+];
+const cases=[
+ {title:'Case 1 · Dike and erosion',events:[base,dep('A','Shale'),dep('B','Sandstone'),dike,E('erode','U','',{wavy:true}),dep('C','Limestone')]},
+ {title:'Case 2 · Tilted strata',events:[base,dep('A','Sandstone'),dep('B','Shale'),dep('C','Limestone'),tilt,erode,dep('D','Conglomerate'),E('dike','I','Dike')]},
+ {title:'Case 3 · Fault and intrusion',events:[E('base','G','Gneiss'),dep('A','Sandstone'),dep('B','Limestone'),E('dike','I','Dike'),fault,E('erode','U','',{wavy:true}),dep('C','Shale'),dep('D','Sandstone')]}
+];
+function make(events){
+ let g=new Uint16Array(W*H),units={},edges=[],k=0;
+ const get=(a,x,y)=>{x=Math.max(0,Math.min(W-1,Math.round(x)));y=Math.round(y);return y<0?AIR:y>=H?(a[(H-1)*W+x]||a[(H-1)*W+Math.round(W/2)]):a[y*W+x]};
+ const top=(a,x)=>{for(let y=0;y<H;y++)if(a[y*W+x])return y;return H};
+ for(const ev of events){
+  let old=g.slice();
+  if(['base','deposit','dike','fault'].includes(ev.type)){k++;units[k]={...ev,n:k};}
+  if(ev.type==='base'){for(let y=H-64;y<H;y++)for(let x=0;x<W;x++)g[y*W+x]=k}
+  if(ev.type==='deposit'){
+   let min=H;for(let x=0;x<W;x++)min=Math.min(min,top(old,x));
+   const target=Math.max(16,min-(ev.t||26));
+   for(let x=0;x<W;x++){const s=top(old,x);for(let y=target;y<s;y++)g[y*W+x]=k}
+  }
+  if(ev.type==='tilt'){
+   let ang=(ev.angle||12)*Math.PI/180,cs=Math.cos(ang),sn=Math.sin(ang),cx=W/2,cy=H-10;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){let dx=x-cx,dy=y-cy;g[y*W+x]=get(old,cx+cs*dx+sn*dy,cy-sn*dx+cs*dy)}
+  }
+  if(ev.type==='erode'){
+   const ts=Array.from({length:W},(_,x)=>top(old,x));let level=Math.max(...ts);
+   if(ev.wavy) level=Math.min(H-15,Math.round(ts[W>>1]+8));
+   else level=Math.min(H-15,level+2);
+   for(let x=0;x<W;x++){let cut=Math.min(H-3,level+(ev.wavy?Math.round(5*Math.sin(x/36)+3*Math.cos(x/16)):0));for(let y=0;y<cut;y++)g[y*W+x]=AIR}
+  }
+  if(ev.type==='valley'){
+   for(let x=0;x<W;x++){let t=(x-W*.5)/(W*.22),cut=top(old,x)+Math.round(76*Math.max(0,1-Math.abs(t)));for(let y=0;y<Math.min(H,cut);y++)g[y*W+x]=AIR}
+  }
+  if(ev.type==='dike'){
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const line=(ev.x||W*.565)-(y-H*.5)*.5;if(old[y*W+x]&&Math.abs(x-line)<7)g[y*W+x]=k}
+  }
+  if(ev.type==='fault'){
+   const slope=.45,plane=(y)=>W*.42+slope*(y-H*.5),dy=22,dx=slope*dy;
+   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const r=x-plane(y);let value=r>0?get(old,x-dx,y-dy):old[y*W+x];
+    if(Math.abs(r)<1.7&&value)value=k;
+    g[y*W+x]=value;
+   }
+  }
+ }
+ return {g,units};
+}
+function label(ev){switch(ev.type){case'base':return ev.id+' · '+ev.rock+' basement';case'deposit':return 'Deposit '+ev.id+' · '+ev.rock;case'dike':return 'Intrude dike '+ev.id;case'fault':return 'Fault '+ev.id;case'tilt':return 'Tilt older rocks';case'erode':return 'Erosion / hiatus';case'valley':return 'Valley incision';}}
+const hex=(s)=>[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];
+function draw(canvas,events,legend){
+ const {g,units}=make(events),ctx=canvas.getContext('2d'),tmp=document.createElement('canvas');tmp.width=W;tmp.height=H;let tc=tmp.getContext('2d'),im=tc.createImageData(W,H),a=im.data;
+ const rgb={0:[233,243,247]};Object.entries(units).forEach(([n,u])=>rgb[n]=hex(colors[u.rock]||'#a8ada8'));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const v=g[y*W+x],p=(y*W+x)*4,col=rgb[v]||rgb[0],u=units[v];
+  let dark=0;
+  if(v&&u){let isEdge=(x>0&&g[y*W+x-1]!==v)||(y>0&&g[(y-1)*W+x]!==v);
+   if(isEdge)dark=52;else if(u.rock==='Sandstone'&&((x*13+y*7)%31===0))dark=35;else if(u.rock==='Shale'&&y%7===0)dark=20;else if(u.rock==='Limestone'&&(y%12===0||(x+((y/12|0)%2)*9)%24===0))dark=21;else if(u.rock==='Granite'&&((x*17+y*7)%43===0))dark=35;else if(u.rock==='Gneiss'&&Math.abs(((y+8*Math.sin(x/45))%15))<1.5)dark=30;else if(u.rock==='Conglomerate'&&((x%21-10)**2+(y%18-9)**2<12))dark=43;
+  }
+  a[p]=Math.max(0,col[0]-dark);a[p+1]=Math.max(0,col[1]-dark);a[p+2]=Math.max(0,col[2]-dark);a[p+3]=255;
+ }
+ tc.putImageData(im,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(tmp,0,0,canvas.width,canvas.height);
+ let sx=canvas.width/W,sy=canvas.height/H,used=[];
+ ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ Object.entries(units).forEach(([num,u])=>{
+  let n=+num,best=null,bestScore=-1e9;for(let y=6;y<H-6;y+=4)for(let x=10;x<W-10;x+=4){if(g[y*W+x]!==n)continue;let count=0;for(let dy=-8;dy<=8;dy+=4)for(let dx=-8;dx<=8;dx+=4)if(g[(y+dy)*W+x+dx]===n)count++;
+   let score=count*5-Math.abs(x-W*.34)*.07-Math.abs(y-H*.5)*.014;for(let q of used)if(Math.hypot(q.x-x,q.y-y)<23)score-=120;
+   if(score>bestScore){bestScore=score;best={x,y}}
+  }
+  if(best){used.push(best);let x=best.x*sx,y=best.y*sy;ctx.fillStyle='#fffffff0';ctx.strokeStyle='#42555a';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-12,y-11,24,22,5);ctx.fill();ctx.stroke();ctx.fillStyle='#203239';ctx.fillText(u.id,x,y+.3)}
+ });
+ legend.innerHTML='';Object.values(units).filter(u=>g.includes(u.n)).forEach(u=>{const chip=document.createElement('span');chip.className='chip';const sw=document.createElement('span');sw.className='swatch';sw.style.background=colors[u.rock];chip.append(sw,document.createTextNode(u.id+' · '+u.rock));legend.append(chip)});
+}
+const modeButtons=[...document.querySelectorAll('[data-mode]')];modeButtons.forEach(b=>b.onclick=()=>{modeButtons.forEach(x=>x.classList.toggle('active',x===b));['learn','investigate','create','correlate'].forEach(id=>byId(id).hidden=id!==b.dataset.mode)});
+let li=0,step=0;lessons.forEach((l,i)=>byId('lesson').add(new Option(l.title,i)));
+function renderLearn(){const l=lessons[li];draw(byId('learnCanvas'),l.events.slice(0,step+1),byId('learnLegend'));byId('stepNo').textContent=(step+1)+' / '+l.events.length;byId('lessonNote').textContent=l.notes[step];byId('prev').disabled=step===0;byId('next').disabled=step===l.events.length-1;byId('learnSteps').replaceChildren(...l.events.map((ev,i)=>{let el=document.createElement('li');el.textContent=i>step?'Event '+(i+1)+' — not yet revealed':label(ev);el.className=i===step?'current':i>step?'future':'';return el}))}
+byId('lesson').onchange=e=>{li=+e.target.value;step=0;renderLearn()};byId('prev').onclick=()=>{step--;renderLearn()};byId('next').onclick=()=>{step++;renderLearn()};byId('restart').onclick=()=>{step=0;renderLearn()};
+let ci=0,order=[];cases.forEach((c,i)=>byId('case').add(new Option(c.title,i)));
+function newCase(){const c=cases[ci];order=c.events.map((_,i)=>i);for(let j=order.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[order[j],order[k]]=[order[k],order[j]]}if(order.every((v,i)=>v===i))order.reverse();byId('feedback').textContent='';draw(byId('caseCanvas'),c.events,byId('caseLegend'));renderOrder()}
+function renderOrder(){const c=cases[ci];byId('order').replaceChildren(...order.map((ix,i)=>{let li=document.createElement('li'),row=document.createElement('div'),s=document.createElement('span');row.className='ordrow';s.textContent=label(c.events[ix]);row.append(s);[-1,1].forEach(d=>{let b=document.createElement('button');b.textContent=d<0?'↑':'↓';b.setAttribute('aria-label',(d<0?'Move up ':'Move down ')+s.textContent);b.disabled=i+d<0||i+d>=order.length;b.onclick=()=>{[order[i],order[i+d]]=[order[i+d],order[i]];byId('feedback').textContent='';renderOrder()};row.append(b)});li.append(row);return li}))}
+byId('case').onchange=e=>{ci=+e.target.value;newCase()};byId('shuffle').onclick=newCase;
+byId('check').onclick=()=>{let n=order.filter((v,i)=>v===i).length;byId('feedback').textContent=n===order.length?'Correct! All '+n+' events are in their modeled order. Explain which contacts support your interpretation.':n+' of '+order.length+' positions match the modeled sequence. Reinspect contacts and try again.'};
+let created=[base],historyHidden=false;
+function renderCreate(){draw(byId('createCanvas'),created,byId('createLegend'));byId('createHistory').replaceChildren(...created.map(e=>{let l=document.createElement('li');l.textContent=label(e);return l}));byId('createHistory').hidden=historyHidden;byId('undo').disabled=created.length===1;byId('toggleHistory').textContent=historyHidden?'Show history':'Hide history';byId('createStatus').textContent=created.length+' events including basement. Model is schematic; tectonic and erosional operations may remove earlier evidence.'}
+function addCreate(t){if(created.length>=13){byId('createStatus').textContent='This model is full (13 events). Undo or reset to explore another history.';return}let num=created.filter(e=>e.type==='deposit').length, ev;
+ if(t==='deposit'){if(num>=6){byId('createStatus').textContent='Six sedimentary units maximum. Undo or reset.';return}const {g}=make(created);let highest=H;for(let i=0;i<g.length;i++)if(g[i]){highest=Math.floor(i/W);break}if(highest<25){byId('createStatus').textContent='The model needs space above the land surface. Use erosion or reset.';return}ev=dep(String.fromCharCode(65+num),byId('lith').value,24)}
+ else if(t==='tilt'){if(created.filter(e=>e.type==='tilt').length>=2){byId('createStatus').textContent='Maximum two tilting events; undo or reset.';return}ev={...tilt}}
+ else if(t==='dike'||t==='fault'){let count=created.filter(e=>e.type===t).length;if(count>=1){byId('createStatus').textContent='Use one '+t+' per model for a clear interpretation.';return}ev=t==='dike'?E('dike','I','Dike'):E('fault','F','Fault')}
+ else if(t==='erode')ev=E('erode','U','',{wavy:created.at(-1).type!=='tilt'});else ev={...valley};
+ created.push(ev);renderCreate()
+}
+['deposit','tilt','fault','dike','erode','valley'].forEach(t=>byId(t).onclick=()=>addCreate(t));byId('undo').onclick=()=>{created.pop();renderCreate()};byId('reset').onclick=()=>{created=[base];renderCreate()};byId('toggleHistory').onclick=()=>{historyHidden=!historyHidden;renderCreate()};
+byId('corrCheck').onclick=()=>{let n=[byId('cor1').value==='III-3',byId('cor2').value==='150–145 Ma',byId('cor3').selectedIndex===2].filter(Boolean).length;byId('corrFeedback').textContent=n+'/3 correct. '+(n===3?'Excellent: match the eruption, overlap the fossil ranges, and distinguish relative order from equal age.':'Compare the ash, overlapping fossil ranges and relative ages again.')};
+renderLearn();newCase();renderCreate();
+</script></body></html>
