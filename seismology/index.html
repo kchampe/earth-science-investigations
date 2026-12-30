@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seismology Explorer</title>
+<style>
+:root{--bg:#f3f6f4;--paper:#fff;--ink:#243534;--muted:#60746f;--accent:#236e65;--p:#26669d;--s:#bb6728;--surf:#8565a2;--line:#dce4de;--dark:#184a43;--soft:#eaf3ed;--warning:#98531c;--radius:13px}
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);margin:0;font-size:14px;line-height:1.5}
+header{background:#f9fbf9;border-bottom:1px solid var(--line);padding:24px 24px 19px}header>div,main,footer{max-width:1250px;margin:0 auto}.kicker{color:var(--accent);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.095em}h1{font-size:30px;line-height:1.2;margin:5px 0 4px}header p{margin:0;color:var(--muted);font-size:15px}
+main{padding:0 20px 20px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 20px;padding-top:4px;flex-wrap:wrap}.tabs button{background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;padding:13px 19px;color:var(--muted);font-size:14px;font-weight:650}.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--dark);background:white}
+section[hidden]{display:none!important}.heading{margin-bottom:14px}.heading h2{font-size:23px;margin:0 0 4px;line-height:1.25}.heading p{font-size:14px;color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:282px minmax(0,1fr);gap:14px;align-items:start}.panel,.visual,.note{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:0 2px 8px #1d382b08;min-width:0}.panel{padding:16px}.panel h3,.vishead h3,.note h3{font-size:15px;margin:0;color:var(--dark)}.field{padding:13px 0;border-bottom:1px solid #e9eeea}.field:last-child{border:0}.level{font-weight:650;display:flex;justify-content:space-between;gap:8px;align-items:center}.read{font-weight:750;color:var(--dark);white-space:nowrap}.sub{font-size:12px;color:var(--muted);margin:5px 0 0}.hint{font-size:12px;background:var(--soft);padding:10px;border-radius:7px;margin:12px 0 0}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}.actions{display:flex;gap:7px;flex-wrap:wrap;margin:9px 0}.wide{width:100%}button{font:inherit;font-weight:650;line-height:1.3;border:1px solid #d3ded7;border-radius:7px;background:#fff;padding:8px 12px;color:var(--ink);cursor:pointer;transition:background .1s}button:hover:not(:disabled){background:#edf5ef}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover:not(:disabled){background:#19554e}button.active,button[aria-pressed=true]{border-color:var(--accent);background:#e2f0e8;color:var(--dark)}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #9abfa9;outline-offset:2px}input[type=range]{width:100%;accent-color:var(--accent);margin:9px 0 0}input[type=number]{font:inherit;width:100%;padding:8px;border:1px solid #d3ded7;border-radius:7px;color:var(--ink);background:white}input[type=checkbox]{accent-color:var(--accent)}select{font:inherit;width:100%;padding:6px;color:var(--ink);background:white;border:1px solid #d3ded7;border-radius:6px}
+.visual{overflow:hidden}.vishead{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;gap:8px;border-bottom:1px solid var(--line)}.tag{font-size:11px;font-weight:700;color:var(--accent);background:#e7f1ea;padding:4px 8px;border-radius:5px}.canvaswrap{background:#f5f8f4;position:relative}.canvaswrap canvas{display:block;width:100%;height:365px}.wavewrap canvas{height:330px}.legend{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;background:#fff;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}.legend span{display:flex;gap:5px;align-items:center}.swatch{width:15px;height:4px;border-radius:3px;display:inline-block}.swatch.p{background:var(--p)}.swatch.s{background:var(--s)}.swatch.l{background:var(--surf)}.wave-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:650px){.wave-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;background:#fbfdfb;border-top:1px solid var(--line)}.stat{background:#edf3ee;border-radius:8px;padding:9px 11px;min-width:0}.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{font-size:20px;color:var(--dark);line-height:1.25}.stat small{display:block;color:var(--muted);font-size:11px}.foot{padding:12px 15px;border-top:1px solid var(--line);font-size:13px;color:#415750}.foot strong{color:var(--dark)}.note{padding:15px 18px;margin-top:14px;font-size:13px}.note ul{margin:6px 0 0;padding-left:19px}.note p{margin:6px 0;color:var(--muted)}.note h3{margin-bottom:3px}.motioncards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px;background:#fff;border-top:1px solid var(--line)}.motioncard{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}.motioncard h4{margin:0;font-size:13px}.motioncard canvas{height:96px;width:100%;display:block}.motioncard p{margin:1px 0 3px;font-size:12px;color:var(--muted)}.ptext{color:var(--p)}.stext{color:var(--s)}.ltext{color:var(--surf)}
+.two-input{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two-input label{font-size:12px;font-weight:650}.two-input input{margin-top:4px}.marker{flex:1}.marker.p.active{color:var(--p);border-color:var(--p);background:#e7f0f9}.marker.s.active{color:var(--s);border-color:var(--s);background:#fff0e2}.feedback{background:#edf4ee;color:var(--dark);padding:9px;border-radius:7px;font-size:12px;min-height:35px;margin:7px 0}.feedback.good{background:#e0f1e4;color:#22563d}.feedback.bad{background:#fff0df;color:#864c23}.stationbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.stationbar button{padding:8px 4px}.stationbar button.done:not(.active){background:#e3f1e7;border-color:#9bc6a9}
+.tracewrap canvas{height:260px;cursor:crosshair}.graphwrap canvas{height:310px;cursor:crosshair}.splithead{padding:12px 15px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}.splithead h3{margin:0;color:var(--dark);font-size:14px}.distancecontrol{padding:10px 15px;border-top:1px solid var(--line)}.distancecontrol input{margin:4px 0 9px}.distancecontrol .row{justify-content:space-between}.results{width:100%;border-collapse:collapse;text-align:left;font-size:12px}.results th{color:var(--muted);font-weight:600}.results td,.results th{padding:6px 4px;border-bottom:1px solid #e7ede8}.results th:last-child,.results td:last-child{text-align:right}.results td{font-variant-numeric:tabular-nums}.results td.ok{font-weight:650;color:var(--accent)}
+.mapwrap canvas{height:clamp(420px,54vw,595px);cursor:crosshair}.map-controls label{display:block;margin-bottom:3px;font-size:13px;font-weight:650}.map-key{width:8px;height:8px;border:2px solid var(--accent);border-radius:50%;display:inline-block}.magwrap canvas{height:390px}.ratios{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}.ratios .stat strong{font-size:18px}.small{font-size:12px;color:var(--muted)}
+footer{padding:0 20px 26px;color:var(--muted);font-size:11px}
+@media(max-width:900px){.tabs button{padding:11px 13px}.layout{grid-template-columns:245px minmax(0,1fr)}.motioncards{grid-template-columns:1fr}.motioncard canvas{height:85px}.stat strong{font-size:17px}}@media(max-width:650px){header{padding:17px 15px}h1{font-size:25px}main{padding:0 10px 15px}.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{font-size:12px;padding:10px 5px}.heading h2{font-size:20px}.layout{grid-template-columns:1fr}.panel{padding:13px}.motioncards{grid-template-columns:1fr}.mapwrap canvas{height:460px}.statgrid{gap:5px;padding:8px}.stat{padding:7px}.stat strong{font-size:16px}.stat span{font-size:11px}.wavewrap canvas{height:280px}.vishead{padding:10px}.graphwrap canvas{height:270px}}
+</style>
+</head>
+<body>
+<header><div><div class="kicker">Earth Science • Interactive investigation</div><h1>Seismology Explorer</h1><p>Follow seismic waves, read seismograms, locate an earthquake and compare the shaking at different sites.</p></div></header>
+<main>
+<nav class="tabs" aria-label="Investigation topics">
+<button data-tab="waves" aria-selected="true">Seismic waves</button>
+<button data-tab="records" aria-selected="false">Read seismograms</button>
+<button data-tab="locate" aria-selected="false">Locate the epicenter</button>
+<button data-tab="magnitude" aria-selected="false">Magnitude &amp; shaking</button>
+</nav>
+<section id="waves">
+<div class="heading"><h2>How seismic waves travel</h2><p>In this simplified cross-section, an earthquake starts below the surface. Follow the wavefronts as they move toward a seismic station.</p></div>
+<div class="layout"><aside class="panel">
+<h3>Wave controls</h3>
+<div class="field"><div class="level"><label for="waveT">Time since rupture</label><span id="waveTV" class="read">0 s</span></div><input type="range" id="waveT" min="0" max="120" step=".5" value="0"><div class="row" style="justify-content:space-between"><span class="sub">0 s</span><span class="sub">120 s</span></div><div class="actions"><button class="primary" id="wavePlay" type="button">Play waves</button><button id="waveStep" type="button">+5 s</button><button id="waveReset" type="button">Reset</button></div><p class="sub" id="waveStatus" role="status">If the controls do not load, download this file and open it in a browser.</p></div>
+<div class="field"><div class="level"><label for="waveDist">Station distance</label><span id="waveDistV" class="read">180 km</span></div><input type="range" id="waveDist" min="60" max="300" step="20" value="180"><p class="sub">Distance along the surface from the epicenter.</p></div>
+<div class="field"><div class="level">Wavefronts</div><label class="row"><input type="checkbox" id="showP" checked><span class="ptext">P waves (compressional)</span></label><label class="row"><input type="checkbox" id="showS" checked><span class="stext">S waves (shear)</span></label><label class="row"><input type="checkbox" id="showL" checked><span class="ltext">Surface waves</span></label></div>
+<div class="hint">Try a nearer and a farther station. Watch which wave arrives first and how much time separates the first two arrivals.</div>
+</aside><div class="visual">
+<div class="vishead"><h3>Wave propagation through the Earth</h3><span class="tag">Idealized uniform crust</span></div>
+<div class="canvaswrap wavewrap"><canvas id="waveCanvas" aria-label="Cross section with earthquake focus, epicenter, seismic station and expanding P, S and surface waves"></canvas></div>
+<div class="legend"><span><i class="swatch p"></i>P • 6.0 km/s</span><span><i class="swatch s"></i>S • 3.5 km/s</span><span><i class="swatch l"></i>Surface • 3.0 km/s</span></div>
+<div class="statgrid wave-stats"><div class="stat"><span>P arrival</span><strong id="wP">—</strong><small id="wPs">Not yet arrived</small></div><div class="stat"><span>S arrival</span><strong id="wS">—</strong><small id="wSs">Not yet arrived</small></div><div class="stat"><span>Surface arrival</span><strong id="wL">—</strong><small id="wLs">Not yet arrived</small></div><div class="stat"><span>S − P time</span><strong id="wGap">—</strong><small>Arrival-time difference</small></div></div>
+<div class="motioncards">
+<div class="motioncard"><h4 class="ptext">P wave • parallel motion</h4><canvas id="motionP" aria-label="Particles compress and expand parallel to wave travel"></canvas><p>Particles move back and forth along the direction of travel.</p></div>
+<div class="motioncard"><h4 class="stext">S wave • perpendicular motion</h4><canvas id="motionS" aria-label="Particles move perpendicular to wave travel"></canvas><p>Particles move side to side or up and down across the direction of travel.</p></div>
+<div class="motioncard"><h4 class="ltext">Surface wave • rolling motion</h4><canvas id="motionL" aria-label="Illustrative elliptical Rayleigh-wave particle motion near the surface"></canvas><p>Rayleigh waves involve rolling motion near the surface; Love waves move horizontally.</p></div>
+</div>
+<div class="foot"><strong>Model limits:</strong> The focus is 18 km deep. P and S body waves spread in all directions through a uniform crust. The surface-wave pulses are schematic; real speeds and wave paths depend on the materials and earthquake depth.</div>
+</div></div>
+<div class="note"><h3>Make a prediction</h3><ul><li>Which wave should reach the same station first?</li><li>Move the station farther away. Does the S − P interval increase or decrease?</li></ul></div>
+</section>
+<section id="records" hidden>
+<div class="heading"><h2>Measure seismic-wave arrivals</h2><p>Three instruments recorded the same unknown shallow earthquake. Identify when the first P and S waves arrive at each station, then estimate the station's distance using a travel-time graph.</p></div>
+<div class="layout"><aside class="panel">
+<h3>Station measurements</h3>
+<div class="field"><div class="level">Choose a station <span class="read" id="recordProgress">0/3</span></div><div class="stationbar" id="recButtons"><button data-rec="0" class="active">A</button><button data-rec="1">B</button><button data-rec="2">C</button></div><p class="sub">Find the first consistent increase in oscillations for P, and then the start of the stronger S energy.</p></div>
+<div class="field"><div class="level">Place arrival markers</div><div class="row" style="margin:7px 0"><button id="pickP" class="marker p active" aria-pressed="true">P marker</button><button id="pickS" class="marker s" aria-pressed="false">S marker</button></div><p class="sub">Select a marker, then click the seismogram to place it. Fine-tune the times below if needed.</p><div class="two-input" style="margin-top:7px"><label class="ptext">P arrival (s)<input id="pInput" type="number" min="0" max="140" step=".5" placeholder="—"></label><label class="stext">S arrival (s)<input id="sInput" type="number" min="0" max="140" step=".5" placeholder="—"></label></div><div class="level" style="margin-top:8px">S − P interval <span class="read" id="pickGap">—</span></div><div class="actions"><button class="primary" id="checkPicks">Check arrivals</button><button id="clearPicks">Clear</button></div><div role="status" id="pickFeedback" class="feedback">Pick both arrivals.</div></div>
+<div class="field"><h3>Recorded distances</h3><table class="results" aria-label="Estimated station distances"><thead><tr><th>Station</th><th>S − P (s)</th><th>Distance (km)</th></tr></thead><tbody id="recTable"></tbody></table><button class="wide primary" id="toLocate" style="margin-top:10px">Go to epicenter map</button></div>
+</aside><div class="visual">
+<div class="vishead"><h3>Seismogram — Station <span id="recStation">A</span></h3><span class="tag">Synthetic recording</span></div>
+<div class="canvaswrap tracewrap"><canvas id="traceCanvas" tabindex="0" aria-label="Synthetic seismogram, horizontal axis seconds. Click to place selected arrival marker; alternatively enter times in the sidebar."></canvas></div>
+<div class="legend"><span><i class="swatch p"></i>P marker</span><span><i class="swatch s"></i>S marker</span><span>Time is measured from the start of the record, not the earthquake's origin.</span></div>
+<div class="splithead"><h3>Convert S − P time to distance</h3><span class="tag">Travel-time graph</span></div>
+<div class="canvaswrap graphwrap"><canvas id="graphCanvas" tabindex="0" aria-label="P and S arrival time versus distance. Click along graph to adjust the distance cursor, or use the slider below."></canvas></div>
+<div class="distancecontrol">
+<div class="level"><label for="distCursor">Move the distance cursor until the gap matches your measured S − P interval.</label><span id="distCursorV" class="read">0 km</span></div><input type="range" id="distCursor" min="0" max="420" step="1" value="0">
+<div class="row"><div><span class="small">Separation between curves</span> <strong id="curveGap" class="read">0.0 s</strong></div><button id="recordDistance" class="primary">Check &amp; record distance</button></div>
+<div id="distFeedback" class="feedback" role="status">Check your arrival markers before recording the distance.</div>
+</div>
+<div class="foot"><strong>Assumptions:</strong> The earthquake is very shallow, distances are horizontal on a local map, and the travel-time curves use constant P- and S-wave speeds of 6.0 and 3.5 km/s. Actual travel-time curves are affected by Earth structure. The waveform is simulated, not a real USGS recording.</div>
+</div></div>
+</section>
+<section id="locate" hidden>
+<div class="heading"><h2>Locate an earthquake</h2><p>Draw a circle around each station with a radius equal to its estimated distance. Look for the common intersection of the three circles.</p></div>
+<div class="layout"><aside class="panel map-controls">
+<h3>Distance circles</h3>
+<div class="field"><div class="level">Choose a station <span id="mapProgress" class="read">0/3 checked</span></div><div class="stationbar" id="mapButtons"><button data-map="0" class="active">A</button><button data-map="1">B</button><button data-map="2">C</button></div><div id="mapDistanceHint" class="sub">Measured distance: —</div></div>
+<div class="field"><label for="radiusInput">Circle radius (km)</label><input id="radiusInput" type="number" min="1" max="420" step="1" placeholder="Enter distance"><div class="actions"><button id="useRecorded">Use measured distance</button></div><div class="actions"><button id="plotCircle" class="primary">Draw / update circle</button><button id="removeCircle">Remove</button></div><button id="checkCircle" class="wide">Check this radius</button><div id="circleFeedback" class="feedback" role="status">Measure a distance, then draw its circle.</div></div>
+<div class="field"><h3>Epicenter</h3><p class="sub">After all three circles are checked, click the map near their common intersection. Place a marker, then check your location.</p><div id="epiCoordinates" class="level">Location <span class="read">—</span></div><div class="actions"><button id="checkEpicenter" class="primary wide" disabled>Check epicenter</button><button id="clearEpicenter">Remove marker</button></div><div class="feedback" id="epiFeedback" role="status">Draw and check three circles.</div></div>
+<div class="actions"><button id="resetMap">Clear map</button><button id="backRecords">Back to seismograms</button></div>
+</aside><div class="visual">
+<div class="vishead"><h3>Local seismic-station map</h3><span class="tag" id="mapTag">Unknown epicenter</span></div>
+<div class="canvaswrap mapwrap"><canvas id="locCanvas" tabindex="0" aria-label="Local coordinate map with seismic stations and distance circles. Click to place an epicenter, or use arrow keys to move a selected position."></canvas></div>
+<div class="legend"><span><i class="swatch" style="background:#276b9b"></i>Station A</span><span><i class="swatch" style="background:#ae6333"></i>Station B</span><span><i class="swatch" style="background:#8062a3"></i>Station C</span><span>Grid: 100 km</span></div>
+<div class="foot"><strong>Why three stations?</strong> One distance constrains the earthquake to a circle, not a single point. Two circles can have two intersections. A third circle helps identify the epicenter. Measurements have uncertainty, so use the region where all three circles come closest together. This is a simplified local-map approximation; actual location methods also solve for depth and origin time.</div>
+</div></div>
+</section>
+<section id="magnitude" hidden>
+<div class="heading"><h2>Magnitude and shaking</h2><p>One earthquake has a source magnitude; the shaking observed at different locations can vary because of distance, local geology and other factors.</p></div>
+<div class="layout"><aside class="panel">
+<h3>Earthquake conditions</h3>
+<div class="field"><div class="level"><label for="mag">Magnitude</label><span class="read" id="magV">5.0</span></div><input type="range" id="mag" min="3" max="7" step=".1" value="5"><p class="sub">Change the source magnitude, then compare all three sites.</p><button id="magReset" class="wide" style="margin-top:8px">Reset magnitude</button></div>
+<div class="field"><label class="level" for="siteB">Site B ground type</label><select id="siteB"><option value="2.5" selected>Soft sediment (amplification)</option><option value="1">Competent bedrock</option></select><p class="sub">Sites A and B are equally distant from the earthquake. Site C is farther away.</p></div>
+<div class="hint">Magnitude measures earthquake size. Intensity describes the severity of shaking at a particular location. The amplitudes below illustrate relative motion, not predicted shaking or Modified Mercalli Intensity values.</div>
+</aside><div class="visual">
+<div class="vishead"><h3>Compare ground motion at three sites</h3><span class="tag">Illustrative relative amplitudes</span></div>
+<div class="canvaswrap magwrap"><canvas id="magCanvas" aria-label="Three site locations and comparative relative ground-motion records, with log-compressed amplitude display"></canvas></div>
+<div class="statgrid"><div class="stat"><span>Site A • 40 km</span><strong id="ampA">1.00</strong><small>Bedrock</small></div><div class="stat"><span>Site B • 40 km</span><strong id="ampB">2.50</strong><small id="bGround">Soft sediment</small></div><div class="stat"><span>Site C • 160 km</span><strong id="ampC">0.25</strong><small>Bedrock</small></div></div>
+<div class="ratios"><div class="stat"><span>Amplitude ratio at a reference site vs. M 5.0</span><strong id="ampRatio">1.0×</strong></div><div class="stat"><span>Approx. energy ratio vs. M 5.0</span><strong id="energyRatio">1.0×</strong></div></div>
+<div class="foot"><strong>Model limits:</strong> The relative-amplitude illustration uses a simple tenfold-per-unit magnitude relationship, inverse-distance attenuation and a hypothetical 2.5× sediment amplification. The amplitude comparison is normalized to an M 5.0 reference at site A. Waveform heights are log-compressed to keep a wide range of amplitudes visible; use the numerical values to compare ratios. It is not an earthquake hazard or intensity model. Moment magnitude is derived from seismic moment; the energy comparison is approximate.</div>
+</div></div>
+<div class="note"><h3>Compare the evidence</h3><ul><li>Keep magnitude constant. Which sites experience different shaking, and why?</li><li>Change site B from sediment to bedrock while keeping magnitude constant. What changes?</li><li>Increase the source magnitude from 5.0 to 6.0. Compare the reference amplitude and energy ratios.</li></ul></div>
+</section>
+</main>
+<footer>Educational models • Original schematic visualizations. No external dependencies. Synthetic waveforms and distances are for practice, not real earthquake records.</footer>
+<script>
+window.addEventListener('error', function(event) {
+  var status = document.getElementById('waveStatus');
+  if (status && event.message) {
+    status.textContent = 'The simulator encountered a browser error: ' + event.message;
+    status.style.color = '#98531c';
+  }
+});
+</script>
+<script>
+'use strict';
+(function initSeismology(){
+'use strict';
+const $=id=>document.getElementById(id), $$=q=>Array.from(document.querySelectorAll(q)), clamp=(v,a,b)=>Math.max(a,Math.min(v,b)), rad=v=>v*Math.PI/180;
+const theme={p:'#26669d',s:'#bb6728',l:'#8565a2',ink:'#304742',muted:'#62796d',grid:'#d8e3d9',paper:'#f5f8f4',a:'#276b9b',b:'#ae6333',c:'#8062a3',green:'#236e65'};
+function canvasInfo(id){
+ const el=$(id),r=el.getBoundingClientRect(),w=Math.max(10,r.width),h=Math.max(10,r.height),d=Math.min(window.devicePixelRatio||1,2),ww=Math.round(w*d),hh=Math.round(h*d);
+ if(el.width!==ww||el.height!==hh){el.width=ww;el.height=hh}
+ const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';
+ return {el,c,w,h};
+}
+function line(c,x1,y1,x2,y2,color=theme.ink,width=1.3,dash=[]){c.save();c.beginPath();c.setLineDash(dash);c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=width;c.strokeStyle=color;c.stroke();c.restore()}
+function circle(c,x,y,r,stroke,fill=null,width=1.5,dash=[]){c.save();c.beginPath();c.setLineDash(dash);c.arc(x,y,Math.max(0,r),0,Math.PI*2);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}c.restore()}
+function txt(c,s,x,y,opt={}){c.save();c.font=(opt.bold?'700 ':'')+(opt.size||12)+'px system-ui, sans-serif';c.textAlign=opt.align||'center';c.textBaseline='middle';if(opt.bg){const a=c.measureText(String(s)).width+10;const l=opt.align==='left'?x-5:opt.align==='right'?x-a+5:x-a/2;c.fillStyle=opt.bg;c.beginPath();if(typeof c.roundRect==='function')c.roundRect(l,y-9,a,18,4);else c.rect(l,y-9,a,18);c.fill()}c.fillStyle=opt.color||theme.ink;c.fillText(String(s),x,y);c.restore()}
+function path(c,pts,stroke,width=1.8,dash=[]){if(!pts.length)return;c.save();c.beginPath();c.setLineDash(dash);pts.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.lineWidth=width;c.strokeStyle=stroke;c.stroke();c.restore()}
+function arrow(c,x1,y1,x2,y2,color=theme.ink,width=1.5,head=6){line(c,x1,y1,x2,y2,color,width);const a=Math.atan2(y2-y1,x2-x1);path(c,[[x2-head*Math.cos(a-.5),y2-head*Math.sin(a-.5)],[x2,y2],[x2-head*Math.cos(a+.5),y2-head*Math.sin(a+.5)]],color,width)}
+function star(c,x,y,r,color){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.4:r,xx=x+rr*Math.cos(a),yy=y+rr*Math.sin(a);i?c.lineTo(xx,yy):c.moveTo(xx,yy)}c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#fff';c.lineWidth=1.4;c.stroke()}
+function station(c,x,y,label,color,r=10){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r,y+r*.65);c.lineTo(x-r,y+r*.65);c.closePath();c.fillStyle=color;c.fill();c.strokeStyle='#fff';c.lineWidth=1.6;c.stroke();txt(c,label,x,y-r-11,{bold:true,color,bg:'#fffffff0'})}
+function feedback(id,text,status=''){const el=$(id);el.className='feedback'+(status?' '+status:'');el.textContent=text}
+function numberInput(el){return String(el.value).trim()===''?null:Number(el.value)}
+const vp=6,vs=3.5,vl=3,focusDepth=18,recordOrigin=10;
+let tab='waves',wavePlaying=false,waveTime=0,waveLast=0,waveTimer=null;
+const waveClock=()=>Date.now();
+function showTab(t){tab=t;$$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));for(const id of ['waves','records','locate','magnitude'])$(id).hidden=id!==t;if(t!=='waves')stopWave();render()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function stopWave(message){
+ wavePlaying=false;
+ if(waveTimer!==null){clearInterval(waveTimer);waveTimer=null}
+ $('wavePlay').textContent=waveTime>=120?'Replay waves':'Play waves';
+ $('waveStatus').textContent=message||(waveTime>=120?'Finished. Replay or reset to observe again.':waveTime>0?'Paused. Resume, step forward, or move the time slider.':'Ready. Play the waves or move the time slider.');
+}
+function advanceWave(dt){
+ waveTime=Math.min(120,waveTime+dt);
+ $('waveT').value=String(waveTime);
+ drawWaves();
+ if(waveTime>=120)stopWave();
+}
+function waveTick(){
+ if(!wavePlaying)return;
+ const now=waveClock(),dt=Math.max(0,Math.min(.5,(now-waveLast)/1000));
+ waveLast=now;
+ advanceWave(dt*9);
+}
+$('wavePlay').onclick=()=>{
+ if(wavePlaying){stopWave();return}
+ if(waveTime>=120){waveTime=0;$('waveT').value='0'}
+ wavePlaying=true;waveLast=waveClock();
+ $('wavePlay').textContent='Pause';
+ $('waveStatus').textContent='Playing • 9 seconds of simulated time per real second';
+ // Display the first moving wave immediately. A regular timer also works in viewers
+ // that throttle animation frames, rather than relying on requestAnimationFrame.
+ advanceWave(.5);
+ if(wavePlaying)waveTimer=setInterval(waveTick,40);
+};
+$('waveStep').onclick=()=>{stopWave();if(waveTime>=120)waveTime=0;advanceWave(5);if(waveTime<120)$('waveStatus').textContent='Advanced 5 seconds. Press Play to continue.'};
+$('waveReset').onclick=()=>{waveTime=0;$('waveT').value='0';stopWave();drawWaves()};
+$('waveT').oninput=()=>{waveTime=+$('waveT').value;stopWave();drawWaves()};$('waveDist').oninput=drawWaves;
+for(const id of ['showP','showS','showL'])$(id).onchange=drawWaves;
+function drawMotion(id,type,t){
+ const {c,w,h}=canvasInfo(id),mid=h*.54,left=13,right=w-13,amp=Math.min(12,h*.15),phase=t*.35,points=[];
+ arrow(c,left,11,right,11,theme.muted,1.2,5);txt(c,'wave travels',w/2,11,{size:10,bg:'#fff',color:theme.muted});
+ const n=Math.max(8,Math.floor((right-left)/12));
+ if(type==='P'){
+  for(let j=0;j<3;j++)for(let i=0;i<n;i++){const x=left+(right-left)*i/(n-1),y=mid+(j-1)*15;const phaseI=(i/n)*Math.PI*4-phase;circle(c,x+amp*.65*Math.sin(phaseI),y,3.1,null,theme.p)}
+  arrow(c,w/2-22,h-8,w/2+22,h-8,theme.p,1.7,5);arrow(c,w/2+22,h-8,w/2-22,h-8,theme.p,1.7,5);
+ }else if(type==='S'){
+  for(let i=0;i<n;i++){const x=left+(right-left)*i/(n-1),y=mid+amp*Math.sin(i/n*Math.PI*4-phase);points.push([x,y]);line(c,x,mid-18,x,mid+18,'#dce5e0',.7);circle(c,x,y,3.5,null,theme.s)}path(c,points,theme.s,1.5);arrow(c,right-8,mid+17,right-8,mid-17,theme.s,1.4,5);arrow(c,right-8,mid-17,right-8,mid+17,theme.s,1.4,5)
+ }else{
+  for(let i=0;i<n;i++){const x=left+(right-left)*i/(n-1),ph=i/n*Math.PI*5-phase;const y=mid+amp*Math.sin(ph);points.push([x+amp*.43*Math.cos(ph),y]);circle(c,x+amp*.43*Math.cos(ph),y,3.2,null,theme.l)}
+  path(c,points,theme.l,1.5);const x=w/2,y=mid+19;c.beginPath();c.ellipse(x,y,7,11,0,0,Math.PI*2);c.strokeStyle=theme.l;c.lineWidth=1.2;c.stroke();circle(c,x+7*Math.cos(phase),y+11*Math.sin(phase),2.5,null,theme.l);
+ }
+}
+function drawWaves(){if(tab!=='waves')return;
+ const t=waveTime,d=+$('waveDist').value,body=Math.hypot(d,focusDepth),pt=body/vp,st=body/vs,lt=focusDepth/vp+d/vl;
+ $('waveTV').textContent=t.toFixed(1).replace(/\.0$/,'')+' s';$('waveDistV').textContent=d+' km';
+ for(const [id,arr] of [['wP',pt],['wS',st],['wL',lt]]){$(id).textContent=t>=arr?arr.toFixed(1)+' s':'—';$(id+'s').textContent=t>=arr?'Arrived':'Not yet arrived'}
+ $('wGap').textContent=t>=st?(st-pt).toFixed(1)+' s':'—';
+ const {c,w,h}=canvasInfo('waveCanvas'),left=36,right=w-25,top=55,bottom=h-38,k=Math.min((right-left)/680,(bottom-top)/200),cx=(left+right)/2,ground=top,fx=cx,fy=ground+focusDepth*k,sx=cx+d*k,sy=ground;
+ c.fillStyle='#d7e3d7';c.fillRect(left,ground,right-left,bottom-ground);
+ for(let depth=0;depth<=200;depth+=50){const y=ground+depth*k;if(y>bottom)break;line(c,left,y,right,y,depth===0?'#778e7d':'#becfbe',depth===0?2:1,[4,4]);txt(c,depth+' km',left-4,y,{size:10,align:'right',color:theme.muted})}
+ // Body wave fronts are clipped at the Earth surface and the displayed crustal section.
+ c.save();c.beginPath();c.rect(left,ground,right-left,bottom-ground);c.clip();
+ for(const [show,v,col] of [['showP',vp,theme.p],['showS',vs,theme.s]]){
+   if(!$(show).checked||t<=0)continue;
+   for(let j=0;j<3;j++){const R=(t*v-j*7)*k;if(R<=0)continue;circle(c,fx,fy,R,col,null,j===0?2.7:1.1,j===0?[]:[6,5])}
+ }
+ c.restore();
+ const surfaceR=Math.max(0,t-focusDepth/vp)*vl;
+ if($('showL').checked&&surfaceR>0){for(const sign of [-1,1]){const x=cx+sign*surfaceR*k;if(x>left+5&&x<right-5){path(c,Array.from({length:45},(_,i)=>{const q=i/44,xx=x-sign*q*50;return [clamp(xx,left,right),ground-7*Math.sin(q*Math.PI*4)*(1-q)]}),theme.l,2.6);circle(c,x,ground,4,theme.l,'#fff')}}}
+ line(c,cx,ground,cx,fy,'#526c59',1.4,[3,3]);circle(c,cx,ground,3.5,theme.ink,'#fff');
+ star(c,fx,fy,10,'#a6502a');txt(c,'Focus',fx-17,fy+14,{align:'right',bold:true,bg:'#fffef2',size:11,color:'#824623'});
+ txt(c,'Epicenter',cx,ground-17,{bold:true,bg:'#fff',size:11});
+ station(c,sx,sy,'Seismic station',theme.green,9);
+ line(c,cx,ground-37,sx,ground-37,theme.muted,1,[3,3]);line(c,cx,ground-41,cx,ground-33,theme.muted);line(c,sx,ground-41,sx,ground-33,theme.muted);
+ txt(c,d+' km',(cx+sx)/2,ground-37,{size:11,bg:'#fff',color:theme.muted});
+ const pArr=t>=pt,sArr=t>=st,lArr=t>=lt;
+ txt(c,[pArr?'P ✓':'P —',sArr?'S ✓':'S —',lArr?'Surface ✓':'Surface —'].join('   •   '),w/2,bottom+20,{bold:true,size:11,color:theme.green});
+ txt(c,'Surface',left+7,ground-12,{align:'left',size:11,color:theme.muted});txt(c,'Depth below surface',left+7,bottom-10,{align:'left',size:10,color:theme.muted});
+ drawMotion('motionP','P',t);drawMotion('motionS','S',t);drawMotion('motionL','L',t);
+}
+// Unknown event geometry, expressed in a synthetic local Cartesian coordinate system.
+const epicenter={x:520,y:530};
+const stations=[{id:'A',x:268,y:530,color:theme.a},{id:'B',x:520,y:740,color:theme.b},{id:'C',x:772,y:341,color:theme.c}].map(s=>{
+ const d=Math.hypot(s.x-epicenter.x,s.y-epicenter.y);return {...s,d,p:recordOrigin+d/vp,s:recordOrigin+d/vs,l:recordOrigin+d/vl}
+});
+const records=stations.map(()=>({p:null,s:null,picksOK:false,cursor:0,distance:null,pickMsg:'Pick both arrivals.',distMsg:'Check your arrival markers before recording the distance.',pickStatus:'',distStatus:''}));
+let recIndex=0,pickKind='p',traceGeom=null,graphGeom=null;
+const fmt=v=>v===null?'—':Number(v).toFixed(1).replace(/\.0$/,'');
+function recordGap(r){return r.p!==null&&r.s!==null&&r.s>r.p?r.s-r.p:null}
+function formPicks(){const r=records[recIndex];$('pInput').value=r.p??'';$('sInput').value=r.s??'';$('distCursor').value=r.cursor}
+function chooseRecord(i){recIndex=i;pickKind='p';formPicks();drawRecords()}
+$$('[data-rec]').forEach(b=>b.onclick=()=>chooseRecord(+b.dataset.rec));
+$('pickP').onclick=()=>{pickKind='p';drawRecords()};$('pickS').onclick=()=>{pickKind='s';drawRecords()};
+function invalidatePicks(r){r.picksOK=false;r.distance=null;r.pickStatus='';r.pickMsg='Check both arrival markers.';r.distStatus='';r.distMsg='Check the updated arrivals before recording a distance.'}
+function updateMarker(kind,v){const r=records[recIndex],n=v===null?null:Math.round(clamp(v,0,140)*2)/2;if(r[kind]!==n){r[kind]=n;invalidatePicks(r)}formPicks();drawRecords()}
+$('pInput').onchange=()=>updateMarker('p',numberInput($('pInput')));$('sInput').onchange=()=>updateMarker('s',numberInput($('sInput')));
+function checkArrivals(){const r=records[recIndex],s=stations[recIndex];if(r.p===null||r.s===null||r.s<=r.p){r.pickMsg='Place P first and S later in the record.';r.pickStatus='bad';r.picksOK=false;drawRecords();return}
+ const pOk=Math.abs(r.p-s.p)<=1.5,sOk=Math.abs(r.s-s.s)<=1.5;
+ r.picksOK=pOk&&sOk;r.pickStatus=r.picksOK?'good':'bad';
+ r.pickMsg=r.picksOK?'Good picks! Now match your S − P interval on the travel-time graph.':(!pOk&&!sOk?'Recheck both onsets. Look for P first, then the larger S oscillations.':!pOk?'Recheck the first P-wave onset.':'Recheck where S-wave energy first increases.');
+ if(!r.picksOK){r.distance=null;r.distMsg='Check the arrivals again.';r.distStatus=''}
+ drawRecords()
+}
+$('checkPicks').onclick=checkArrivals;
+$('clearPicks').onclick=()=>{records[recIndex]={p:null,s:null,picksOK:false,cursor:0,distance:null,pickMsg:'Pick both arrivals.',distMsg:'Check your arrival markers before recording the distance.',pickStatus:'',distStatus:''};formPicks();drawRecords()};
+function setCursor(v){const r=records[recIndex];r.cursor=Math.round(clamp(v,0,420));$('distCursor').value=r.cursor;drawRecords()}
+$('distCursor').oninput=()=>setCursor(+$('distCursor').value);
+$('recordDistance').onclick=()=>{const r=records[recIndex],s=stations[recIndex];if(!r.picksOK){r.distMsg='Check your P and S arrival markers first.';r.distStatus='bad'}else{const gap=r.cursor*(1/vs-1/vp);if(Math.abs(gap-recordGap(r))>1.2){r.distMsg='Adjust the cursor until the two curves are separated by your measured S − P interval.';r.distStatus='bad'}else if(Math.abs(r.cursor-s.d)>15){r.distMsg='The gap is close to your measurements, but the distance is outside the model tolerance. Refine your arrival markers and try again.';r.distStatus='bad'}else{r.distance=r.cursor;r.distStatus='good';r.distMsg='Distance recorded for station '+s.id+'. '+(records.every(x=>x.distance!==null)?'All three distances are recorded. Go to the epicenter map.':'Choose another station and repeat.')}}
+ drawRecords()};
+$('toLocate').onclick=()=>showTab('locate');$('backRecords').onclick=()=>showTab('records');
+function waveform(t,s){
+ const noise=.017*Math.sin(2*Math.PI*2.11*t+.6)+.014*Math.sin(2*Math.PI*3.31*t+1.2)+.011*Math.sin(2*Math.PI*.74*t);
+ function phase(start,amp,f,rise,decay){const q=t-start;if(q<0)return 0;const env=Math.min(1,q/rise)*Math.exp(-q/decay);return amp*env*(Math.sin(2*Math.PI*f*q)+.28*Math.sin(2*Math.PI*f*1.71*q+.5))}
+ return noise+phase(s.p,.23,1.32,.65,23)+phase(s.s,.68,.81,.75,27)+phase(s.l,1.02,.31,1.2,22);
+}
+function rectPlot(w,h){return {l:48,r:w-24,t:26,b:h-39}}
+function drawTrace(s,r){
+ const {c,w,h}=canvasInfo('traceCanvas'),g=rectPlot(w,h),X=t=>g.l+t/140*(g.r-g.l),mid=(g.t+g.b)/2,A=(g.b-g.t)*.38;
+ traceGeom={...g,w,h};
+ for(let t=0;t<=140;t+=10){line(c,X(t),g.t,X(t),g.b,theme.grid,.8);if(w>=440||t%20===0)txt(c,t,X(t),g.b+13,{size:10,color:theme.muted})}
+ for(let j=-2;j<=2;j++)line(c,g.l,mid+j*A*.5,g.r,mid+j*A*.5,theme.grid,.7);
+ line(c,g.l,mid,g.r,mid,'#b8c9bf',1);line(c,g.l,g.t,g.l,g.b,theme.muted,1.1);line(c,g.l,g.b,g.r,g.b,theme.muted,1.1);
+ txt(c,'Record time (s)',(g.l+g.r)/2,h-7,{size:11,color:theme.muted});c.save();c.translate(13,mid);c.rotate(-Math.PI/2);txt(c,'Relative ground motion',0,0,{size:10,color:theme.muted});c.restore();
+ const pts=[];for(let i=0;i<=2100;i++){const t=i/2100*140;pts.push([X(t),mid-waveform(t,s)*A])}
+ c.save();c.beginPath();c.rect(g.l,g.t,g.r-g.l,g.b-g.t);c.clip();path(c,pts,'#233d39',1.25);c.restore();
+ if(recordGap(r)!==null){c.fillStyle='#b9cfc142';c.fillRect(X(r.p),g.t,X(r.s)-X(r.p),g.b-g.t)}
+ for(const [key,col] of [['p',theme.p],['s',theme.s]]){if(r[key]===null)continue;const x=X(r[key]);line(c,x,g.t,x,g.b,col,2.2,[5,3]);txt(c,key.toUpperCase()+' '+fmt(r[key])+' s',clamp(x,g.l+25,g.r-25),g.t-10,{bold:true,size:11,color:col,bg:'#fff'})}
+ if(recordGap(r)!==null)txt(c,'S − P = '+fmt(recordGap(r))+' s',(X(r.p)+X(r.s))/2,g.b-12,{size:11,bold:true,bg:'#fff',color:theme.green});
+}
+function drawGraph(r){
+ const {c,w,h}=canvasInfo('graphCanvas'),g={l:48,r:w-27,t:21,b:h-39},X=d=>g.l+d/420*(g.r-g.l),Y=t=>g.b-t/125*(g.b-g.t);
+ graphGeom={...g,w,h};
+ for(let t=0;t<=125;t+=25){line(c,g.l,Y(t),g.r,Y(t),theme.grid,.8);txt(c,t,g.l-7,Y(t),{size:10,align:'right',color:theme.muted})}
+ for(let d=0;d<=420;d+=60){line(c,X(d),g.t,X(d),g.b,theme.grid,.8);txt(c,d,X(d),g.b+13,{size:10,color:theme.muted})}
+ line(c,g.l,g.t,g.l,g.b,theme.muted,1.2);line(c,g.l,g.b,g.r,g.b,theme.muted,1.2);txt(c,'Distance from epicenter (km)',(g.l+g.r)/2,h-8,{size:11,color:theme.muted});c.save();c.translate(14,(g.t+g.b)/2);c.rotate(-Math.PI/2);txt(c,'Travel time (s)',0,0,{size:10,color:theme.muted});c.restore();
+ line(c,X(0),Y(0),X(420),Y(420/vp),theme.p,2.8);line(c,X(0),Y(0),X(420),Y(420/vs),theme.s,2.8);
+ txt(c,'P waves',X(385),Y(385/vp)-11,{bold:true,color:theme.p,bg:'#fff',size:11});txt(c,'S waves',X(385),Y(385/vs)+12,{bold:true,color:theme.s,bg:'#fff',size:11});
+ const x=X(r.cursor),yp=Y(r.cursor/vp),ys=Y(r.cursor/vs),gap=r.cursor*(1/vs-1/vp);
+ line(c,x,g.b,x,g.t,theme.green,1.4,[5,4]);circle(c,x,yp,4,theme.p,'#fff',2);circle(c,x,ys,4,theme.s,'#fff',2);
+ if(r.cursor>0){const bx=clamp(x+11,g.l+10,g.r-10);line(c,bx,ys,bx,yp,theme.green,2);line(c,bx-4,ys,bx+4,ys,theme.green,2);line(c,bx-4,yp,bx+4,yp,theme.green,2);const align=bx>g.r-90?'right':'left';txt(c,gap.toFixed(1)+' s',bx+(align==='right'?-7:7),(ys+yp)/2,{bold:true,size:11,color:theme.green,bg:'#fff',align})}
+}
+function drawRecords(){if(tab!=='records')return;const r=records[recIndex];$('recStation').textContent=stations[recIndex].id;
+ $('recordProgress').textContent=records.filter(x=>x.distance!==null).length+'/3';
+ $$('[data-rec]').forEach(b=>{const i=+b.dataset.rec;b.classList.toggle('active',i===recIndex);b.classList.toggle('done',records[i].distance!==null);b.textContent=stations[i].id+(records[i].distance!==null?' ✓':'');b.setAttribute('aria-pressed',String(i===recIndex))});
+ for(const [id,k] of [['pickP','p'],['pickS','s']]){$(id).classList.toggle('active',k===pickKind);$(id).setAttribute('aria-pressed',String(k===pickKind))}
+ const gap=recordGap(r);$('pickGap').textContent=gap===null?'—':fmt(gap)+' s';$('checkPicks').disabled=gap===null;
+ feedback('pickFeedback',r.pickMsg,r.pickStatus);feedback('distFeedback',r.distMsg,r.distStatus);
+ $('distCursorV').textContent=r.cursor+' km';$('curveGap').textContent=(r.cursor*(1/vs-1/vp)).toFixed(1)+' s';
+ $('recordDistance').disabled=!r.picksOK;
+ $('recTable').innerHTML=records.map((x,i)=>'<tr><td>Station '+stations[i].id+'</td><td>'+fmt(recordGap(x))+'</td><td class="'+(x.distance!==null?'ok':'')+'">'+(x.distance===null?'—':x.distance+' ✓')+'</td></tr>').join('');
+ drawTrace(stations[recIndex],r);drawGraph(r)
+}
+function relativePoint(el,e){const b=el.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+$('traceCanvas').onclick=e=>{const g=traceGeom;if(!g)return;const [x,y]=relativePoint($('traceCanvas'),e);if(x<g.l||x>g.r||y<g.t-12||y>g.b)return;updateMarker(pickKind,(x-g.l)/(g.r-g.l)*140);if(pickKind==='p'&&records[recIndex].s===null){pickKind='s';drawRecords()}};
+$('graphCanvas').onclick=e=>{const g=graphGeom;if(!g)return;const [x,y]=relativePoint($('graphCanvas'),e);if(x<g.l||x>g.r||y<g.t||y>g.b)return;setCursor((x-g.l)/(g.r-g.l)*420)};
+// Triangulation is kept separate from the recorded measurements so students actively draw their circles.
+let mapIndex=0,circles=stations.map(()=>({radius:null,checked:false,msg:'Measure a distance, then draw its circle.',status:''})),mapGeom=null,location=null,solved=false,epiMsg='Draw and check three circles.',epiStatus='';
+function allChecked(){return circles.every(x=>x.checked&&x.radius!==null)}
+function mapForm(){const item=circles[mapIndex];$('radiusInput').value=item.radius??''}
+function chooseMap(i){mapIndex=i;mapForm();drawMap()}
+$$('[data-map]').forEach(b=>b.onclick=()=>chooseMap(+b.dataset.map));
+function radiusValue(){const v=numberInput($('radiusInput'));return v!==null&&Number.isFinite(v)&&v>=1&&v<=420&&Number.isInteger(v)?v:null}
+function mapChanged(){location=null;solved=false;epiStatus='';epiMsg=allChecked()?'Click near the intersection of the three circles.':'Draw and check three circles.'}
+function mapControls(){const d=records[mapIndex].distance,m=circles[mapIndex],v=radiusValue();$('mapProgress').textContent=circles.filter(x=>x.checked).length+'/3 checked';$('mapDistanceHint').textContent=d===null?'Measured distance: — (read seismograms first)':'Measured distance: '+d+' km';
+ $('useRecorded').disabled=d===null;
+ $('plotCircle').disabled=v===null;$('removeCircle').disabled=m.radius===null;$('checkCircle').disabled=m.radius===null||v!==m.radius;$('checkEpicenter').disabled=!allChecked()||location===null||solved;$('clearEpicenter').disabled=location===null;
+ for(const b of $$('[data-map]')){const i=+b.dataset.map;b.textContent=stations[i].id+(circles[i].checked?' ✓':'');b.classList.toggle('active',i===mapIndex);b.classList.toggle('done',circles[i].checked);b.setAttribute('aria-pressed',String(i===mapIndex))}
+ feedback('circleFeedback',m.radius!==null&&v!==m.radius?'Update this circle before checking the edited radius.':m.msg,m.radius!==null&&v!==m.radius?'':m.status);
+ feedback('epiFeedback',epiMsg,epiStatus);
+ $('epiCoordinates').innerHTML='Location <span class="read">'+(location?Math.round(location.x)+' E, '+Math.round(location.y)+' N':'—')+'</span>'; $('mapTag').textContent=solved?'Epicenter located':'Unknown epicenter';
+}
+$('radiusInput').oninput=()=>mapControls();
+$('useRecorded').onclick=()=>{const d=records[mapIndex].distance;if(d!==null){$('radiusInput').value=d;mapControls()}};
+$('plotCircle').onclick=()=>{const v=radiusValue();if(v===null)return;const m=circles[mapIndex];if(v!==m.radius){m.radius=v;m.checked=false;m.msg='Circle plotted. Check this radius before moving on.';m.status='';mapChanged()}drawMap()};
+$('removeCircle').onclick=()=>{circles[mapIndex]={radius:null,checked:false,msg:'Circle removed.',status:''};mapForm();mapChanged();drawMap()};
+$('checkCircle').onclick=()=>{const m=circles[mapIndex];if(m.radius===null||m.radius!==radiusValue())return;const s=stations[mapIndex];m.checked=Math.abs(m.radius-s.d)<=15;m.status=m.checked?'good':'bad';m.msg=m.checked?'Radius is within tolerance. '+(allChecked()?'All three circles are ready. Locate the epicenter.':'Choose the next station.'):'Check your station’s S − P measurement and travel-time graph. Revise the radius.';mapChanged();drawMap()};
+$('clearEpicenter').onclick=()=>{mapChanged();drawMap()};
+$('resetMap').onclick=()=>{circles=stations.map(()=>({radius:null,checked:false,msg:'Measure a distance, then draw its circle.',status:''}));mapIndex=0;mapForm();mapChanged();drawMap()};
+function chooseEpicenter(x,y){if(!allChecked()){epiMsg='Check all three distance circles first.';epiStatus='bad';drawMap();return}location={x:clamp(x,0,1120),y:clamp(y,0,980)};solved=false;epiMsg='Marker placed. Check your epicenter.';epiStatus='';drawMap()}
+$('checkEpicenter').onclick=()=>{if(!location||!allChecked())return;const error=Math.hypot(location.x-epicenter.x,location.y-epicenter.y);solved=error<=25;epiStatus=solved?'good':'bad';epiMsg=solved?'Correct! Your marker is within '+Math.round(error)+' km of the model epicenter. The star marks the actual source.':'Not quite. Look for the small region where all three circles meet or come closest. Move your marker and check again.';drawMap()};
+$('locCanvas').onclick=e=>{const g=mapGeom;if(!g)return;const [x,y]=relativePoint($('locCanvas'),e);if(x<g.l||x>g.r||y<g.t||y>g.b)return;chooseEpicenter((x-g.l)/g.k,(g.b-y)/g.k)};
+$('locCanvas').onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter'].includes(e.key))return;e.preventDefault();if(e.key==='Enter'){if(location&&!$('checkEpicenter').disabled)$('checkEpicenter').onclick();return}const m=location||{x:560,y:490},step=e.shiftKey?5:20;chooseEpicenter(m.x+(e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0),m.y+(e.key==='ArrowUp'?step:e.key==='ArrowDown'?-step:0))};
+function drawMap(){if(tab!=='locate')return;mapControls();const {c,w,h}=canvasInfo('locCanvas'),k=Math.min((w-82)/1120,(h-70)/980),l=(w-1120*k)/2,t=(h-980*k)/2-3,r=l+1120*k,b=t+980*k,X=x=>l+k*x,Y=y=>b-k*y;mapGeom={l,t,r,b,k};
+ c.fillStyle='#edf3ec';c.fillRect(l,t,r-l,b-t);
+ for(let x=0;x<=1100;x+=100){line(c,X(x),t,X(x),b,'#d1ded2',.9);if(x%200===0)txt(c,x,X(x),b+11,{size:10,color:theme.muted})}
+ for(let y=0;y<=900;y+=100){line(c,l,Y(y),r,Y(y),'#d1ded2',.9);if(y%200===0)txt(c,y,l-7,Y(y),{align:'right',size:10,color:theme.muted})}
+ c.strokeStyle='#9aafa0';c.lineWidth=1.2;c.strokeRect(l,t,r-l,b-t);
+ c.save();c.beginPath();c.rect(l,t,r-l,b-t);c.clip();
+ for(let i=0;i<stations.length;i++){const s=stations[i],q=circles[i];if(q.radius!==null){circle(c,X(s.x),Y(s.y),q.radius*k,s.color,null,i===mapIndex?3:2.3,q.checked?[]:[7,5]);if(i===mapIndex){const a=rad(36);line(c,X(s.x),Y(s.y),X(s.x+Math.cos(a)*q.radius),Y(s.y+Math.sin(a)*q.radius),s.color,1.3,[5,4]);txt(c,q.radius+' km',X(s.x+Math.cos(a)*q.radius*.52),Y(s.y+Math.sin(a)*q.radius*.52)-10,{color:s.color,bg:'#fff',bold:true,size:11})}}}
+ c.restore();
+ for(let i=0;i<stations.length;i++){const s=stations[i];circle(c,X(s.x),Y(s.y),i===mapIndex?14:11,'#fff','#fff8',1);station(c,X(s.x),Y(s.y),s.id,s.color,10)}
+ if(location){const x=X(location.x),y=Y(location.y);circle(c,x,y,10,'#1b624e','#ffffffa0',2.5);line(c,x-13,y,x+13,y,'#1b624e',1.5);line(c,x,y-13,x,y+13,'#1b624e',1.5);txt(c,'Your location',clamp(x+15,l+8,r-80),y+22,{size:11,align:'left',color:'#1b624e',bold:true,bg:'#fff'})}
+ if(solved){star(c,X(epicenter.x),Y(epicenter.y),12,'#a64f24');txt(c,'Model epicenter',X(epicenter.x),Y(epicenter.y)-24,{bold:true,color:'#934621',bg:'#fff',size:11})}
+ txt(c,'Local easting (km)',(l+r)/2,b+26,{size:11,color:theme.muted});c.save();c.translate(l-34,(t+b)/2);c.rotate(-Math.PI/2);txt(c,'Local northing (km)',0,0,{size:10,color:theme.muted});c.restore();
+ arrow(c,r-20,t+38,r-20,t+13,theme.green,1.6,6);txt(c,'N',r-20,t+6,{bold:true,color:theme.green,size:10});
+}
+function formatAmp(v){return v>=100?v.toFixed(0):v>=10?v.toFixed(1):v>=1?v.toFixed(2):v>=.01?v.toFixed(3):v.toExponential(2)}
+function magnitudeValues(){const m=+$('mag').value,fac=+$('siteB').value,ratio=Math.pow(10,m-5);return{m,fac,ratio,energy:Math.pow(10,1.5*(m-5)),amps:[ratio,ratio*fac,ratio*.25]}}
+$('mag').oninput=drawMagnitude;$('siteB').onchange=drawMagnitude;$('magReset').onclick=()=>{$('mag').value=5;$('siteB').value=2.5;drawMagnitude()};
+function drawMagnitude(){if(tab!=='magnitude')return;const {m,fac,ratio,energy,amps}=magnitudeValues();$('magV').textContent=m.toFixed(1);for(const [i,id] of ['ampA','ampB','ampC'].entries())$(id).textContent=formatAmp(amps[i]);$('ampRatio').textContent=formatAmp(ratio)+'×';$('energyRatio').textContent=formatAmp(energy)+'×';$('bGround').textContent=fac>1?'Soft sediment':'Bedrock';
+ const {c,w,h}=canvasInfo('magCanvas'),l=24,r=w-24,top=56,bottom=122,extent=r-l;const sx=d=>l+extent*.10+extent*.80*(d+40)/200;
+ c.fillStyle='#c7d6c7';c.fillRect(l,top,r-l,bottom-top);line(c,l,top,r,top,'#809a86',2);
+ const x0=sx(0),xa=sx(-40),xb=sx(40),xc=sx(160);
+ star(c,x0,top+14,10,'#a6502a');txt(c,'M '+m.toFixed(1),x0,top-14,{bold:true,bg:'#fff'});
+ // A and B are equally distant from the source, on opposite sides, so their different ground types are visible.
+ const patchW=Math.min(45,w*.08);if(fac>1){c.fillStyle='#e0bf8b';c.fillRect(xb-patchW/2,top+2,patchW,bottom-top-3);for(let j=0;j<4;j++)line(c,xb-patchW/2,top+15+j*12,xb+patchW/2,top+15+j*12,'#c19c66',.8)}
+ station(c,xa,top,'A',theme.a,9);station(c,xb,top,'B',theme.b,9);station(c,xc,top,'C',theme.c,9);
+ txt(c,'40 km',xa,top+29,{bold:true,size:11,bg:'#fff'});txt(c,'40 km',xb,top+29,{bold:true,size:11,bg:'#fff'});txt(c,'160 km',xc,top+29,{bold:true,size:11,bg:'#fff'});
+ txt(c,'Sites A and B have the same distance; compare their ground types below.',w/2,bottom+10,{size:11,color:theme.muted});
+ const start=bottom+31,available=h-start-16,row=available/3,xL=Math.min(105,w*.23),xR=w-26;
+ for(let i=0;i<3;i++){const y=start+row*(i+.5),label=['A · rock','B · '+(fac>1?'sediment':'rock'),'C · rock'][i],A=(row*.42)*Math.log1p(8*amps[i])/Math.log1p(8*250),col=[theme.a,theme.b,theme.c][i];line(c,xL,y,xR,y,'#cbd8cf',1);txt(c,label,xL-8,y,{align:'right',size:11,bold:true,color:col});const ps=[];for(let j=0;j<=400;j++){const t=j/400,env=Math.exp(-Math.pow((t-.5)/.27,2));ps.push([xL+t*(xR-xL),y-A*env*(.75*Math.sin(t*92)+.25*Math.sin(t*181+.5))])}path(c,ps,col,1.7);txt(c,formatAmp(amps[i])+' rel. units',xR-4,y-row*.36,{align:'right',color:col,bg:'#fff',bold:true,size:10})}
+}
+function render(){if(tab==='waves')drawWaves();else if(tab==='records'){formPicks();drawRecords()}else if(tab==='locate'){mapForm();drawMap()}else drawMagnitude()}
+window.addEventListener('resize',render);formPicks();mapForm();render();stopWave();
+
+})();
+</script>
+</body>
+</html>
