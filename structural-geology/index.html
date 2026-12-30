@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Structural Geology Explorer</title>
+<style>
+:root{color-scheme:light;--ink:#202e31;--muted:#617275;--line:#dbe3df;--teal:#1a6966;--dark:#174744;--bg:#f4f6f3;--card:#fff;--amber:#a4712a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);line-height:1.5}button,select,input{font:inherit}button,input,select{accent-color:var(--teal)}button,select{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:7px;padding:8px 11px;cursor:pointer}button:hover,select:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #58a9a1;outline-offset:2px}button.active,.primary{background:var(--teal);color:white;border-color:var(--teal)}button[disabled]{opacity:.55;cursor:not-allowed}input[type=range]{width:100%;cursor:pointer}header{background:#173f3e;color:#fff;padding:25px 24px 23px}header .inner{max-width:1260px;margin:auto}.kicker{color:#b9d9d3;font-size:12px;font-weight:650;letter-spacing:1.5px;text-transform:uppercase}h1{font-size:clamp(25px,4vw,36px);margin:4px 0 3px;line-height:1.15}header p{margin:5px 0 0;color:#d4e5e2;max-width:820px;font-size:15px}main{max-width:1260px;margin:auto;padding:16px 22px 28px}.tabs{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}.tabs button{border:0;border-radius:8px 8px 0 0;background:transparent;padding:12px 16px;font-weight:650;color:#526565}.tabs button[aria-selected=true]{background:#fff;color:var(--dark);box-shadow:inset 0 -3px var(--teal)}section[hidden]{display:none!important}.heading{margin-bottom:14px}.heading h2{font-size:23px;margin:0 0 3px}.heading p{margin:0;color:var(--muted);max-width:900px}.layout{display:grid;grid-template-columns:minmax(252px,315px) minmax(0,1fr);gap:16px;align-items:start}.panel,.visual,.note{border:1px solid var(--line);background:var(--card);border-radius:13px;box-shadow:0 2px 10px #163c3910}.panel{padding:17px}.panel h3{margin:0 0 12px;font-size:16px}.field{padding:12px 0;border-top:1px solid #e8eeeb}.field:first-of-type{border-top:0;padding-top:0}.level{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:650}.sub{font-size:12px;color:var(--muted);line-height:1.4}.read{font-variant-numeric:tabular-nums;color:var(--teal);font-weight:700}.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{flex-shrink:0}.wide{width:100%}.fill{flex:1}.visual{overflow:hidden}.vishead{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}.vishead h3{font-size:16px;margin:0}.canvaswrap{background:radial-gradient(ellipse at 50% 35%,#fbfcfa,#e9efec);position:relative;min-width:0}.canvaswrap canvas{display:block;width:100%;height:clamp(300px,43vw,470px);touch-action:none}.canvaswrap.drag canvas{cursor:grab}.canvaswrap.drag canvas:active{cursor:grabbing}.legend{display:flex;gap:10px 16px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line);font-size:12px;color:#526265}.legend span{display:inline-flex;align-items:center;gap:5px}.swatch{width:15px;height:12px;display:inline-block;border:1px solid #3333;border-radius:2px}.visfoot{padding:13px 16px;border-top:1px solid var(--line);display:grid;gap:5px;background:#fff;font-size:14px}.visfoot strong{color:var(--dark)}.note{padding:14px 16px;margin-top:15px;font-size:14px;line-height:1.5}.note p{margin:5px 0}.note h3{font-size:15px;margin:0 0 5px;color:var(--dark)}.note ul{padding-left:19px;margin:5px 0}.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px 16px;border-top:1px solid var(--line)}.stat{border-radius:8px;background:#f0f5f1;padding:10px}.stat span{font-size:12px;color:var(--muted);display:block}.stat strong{font-size:18px;color:var(--dark);font-variant-numeric:tabular-nums;line-height:1.2}.mode{display:grid;grid-template-columns:1fr 1fr;gap:5px}.mode button{font-size:13px;padding:8px 4px}.check{display:flex;gap:8px;align-items:center;font-size:14px}.hint{font-size:13px;color:var(--muted)}.badge{display:inline-block;background:#e9f2eb;color:#30654f;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700}.graphwrap{padding:6px 16px 14px;border-top:1px solid var(--line)}.graphwrap canvas{width:100%;height:175px;display:block}.split{display:grid;grid-template-columns:1.45fr 1fr;gap:0}.split .canvaswrap+ .canvaswrap{border-left:1px solid var(--line)}.split canvas{height:360px}.maptitle{padding:9px 12px 0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted)}footer{max-width:1260px;margin:0 auto;padding:0 22px 24px;color:#71817e;font-size:12px}.feedback{padding:8px 10px;margin-top:8px;border-radius:7px;background:#edf5ef;color:#285e48;font-size:13px}.feedback.warn{background:#fff4de;color:#805c20}.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:790px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.panel h3,.panel>.wide,.panel>.row,.panel>.feedback,.panel>.hint{grid-column:1/-1}.field:first-of-type{padding-top:12px;border-top:1px solid #e8eeeb}.tabs button{font-size:13px;padding:10px 9px}.split canvas{height:290px}}@media(max-width:480px){.panel{display:block}.split{grid-template-columns:1fr}.split .canvaswrap+.canvaswrap{border-left:0;border-top:1px solid var(--line)}.statgrid{grid-template-columns:1fr}.stat{display:flex;align-items:center;justify-content:space-between}.vishead .row button{font-size:12px}.tabs{display:grid;grid-template-columns:1fr 1fr 1fr}.tabs button{padding:10px 4px}.canvaswrap canvas{height:310px}}
+
+/* Strike and dip: separate views of the same rock layer. */
+.att-views{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);background:#f2f5f1}
+.att-main,.att-side{min-width:0}.att-main{display:flex;flex-direction:column}
+.att-side{border-left:1px solid var(--line);display:flex;flex-direction:column;background:#f5f7f4}
+.att-profile{border-top:1px solid var(--line)}
+.att-viewhead{padding:12px 14px 0}.att-viewhead h4{font-size:14px;color:var(--dark);margin:0}.att-viewhead span{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:3px}
+.att-main canvas{height:clamp(290px,32vw,400px);flex:1;min-height:290px}
+.att-map canvas{height:214px}.att-profile canvas{height:174px}
+.att-legend{padding:7px 14px 12px;display:flex;gap:8px 14px;flex-wrap:wrap;background:#f9fbf8;border-top:1px solid var(--line);font-size:12px;line-height:1.4}
+.att-legend>span{display:flex;gap:4px;align-items:center}.att-line{display:inline-block;width:23px;height:4px;border-radius:5px;margin-right:2px;flex:none}.strike-key{background:#245b98}.dip-key{background:#ad5628}
+.att-legend .att-small{font-size:11px;color:var(--muted);display:block;width:100%}
+.att-caption{font-size:11px;color:var(--muted);line-height:1.3;padding:0 13px 10px}
+@media(max-width:540px){.att-views{grid-template-columns:1fr}.att-side{border-left:0;border-top:1px solid var(--line)}.att-main canvas{height:320px;flex:initial}.att-map canvas{height:235px}.att-profile canvas{height:190px}}
+
+.mapping-mode{grid-template-columns:1fr 1fr 1.18fr}.mapping-mode button{font-size:12px;line-height:1.25;padding:8px 4px}
+#mapStations[hidden],#mapExercise[hidden],#proFeedback[hidden]{display:none!important}
+.station-buttons button{min-width:32px;padding:5px 8px}.station-buttons button.plotted:not(.active){background:#f1ead8;border-color:#d5be86}.station-buttons button.correct:not(.active){background:#e0ede4;border-color:#8fb59d}.station-buttons button.retry:not(.active){background:#f5e5dc;border-color:#d4a688}.map-feedback{display:block;margin:0;padding:8px 10px;border-radius:6px;background:#f0f4f1;color:#405d52;font-size:13px;min-height:34px}.map-feedback.correct{background:#e2f0e6;color:#25583d}.map-feedback.retry{background:#fff0df;color:#88501d}
+.map-exercise{border-top:1px solid var(--line);background:#fff}.map-tools-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.map-tools-head h3{font-size:15px;margin:0;color:var(--dark)}.map-tools{display:grid;grid-template-columns:1fr 1fr}.map-tools>div{padding:12px 14px;min-width:0}.map-plot{border-left:1px solid var(--line)}.map-tools h4{font-size:14px;margin:0 0 4px;color:var(--dark)}.map-tools p{margin:5px 0 10px}.map-quick{gap:4px}.map-quick button{font-size:11px;padding:4px 7px}.map-tools canvas{display:block;width:100%;height:150px;margin:8px 0;background:#f4f7f3;border:1px solid var(--line);border-radius:7px}.map-tools #plotPreview{height:112px;margin:8px 0}.map-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 5px}.map-inputs label{font-size:12px;font-weight:650}.map-inputs input,#proAnswer{display:block;width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);font:inherit;margin-top:4px}.map-tools button{font-size:12px}.measurement-readout{font-size:13px;color:var(--dark);font-weight:650;background:#edf5ef;padding:6px 8px;border-radius:6px}.map-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}.map-actions button{font-size:12px}.map-actions #mapFeedback{flex:1;min-width:140px}.pro-wrap canvas{cursor:grab;height:clamp(350px,40vw,490px)}.pro-wrap canvas:active{cursor:grabbing}
+@media(max-width:540px){.tabs{grid-template-columns:1fr 1fr}.map-tools{grid-template-columns:1fr}.map-plot{border-left:0;border-top:1px solid var(--line)}}
+</style></head>
+<body>
+<header><div class="inner"><div class="kicker">Earth Science • Interactive investigation</div><h1>Structural Geology Explorer</h1><p>Deform rock, examine three-dimensional structures, and interpret what their exposed layers reveal about Earth's crust.</p></div></header>
+<main>
+<nav class="tabs" aria-label="Investigation topics"><button aria-selected="true" data-tab="deform">Stress &amp; strain</button><button aria-selected="false" data-tab="structure">Structure explorer</button><button aria-selected="false" data-tab="protractor">Protractor practice</button><button aria-selected="false" data-tab="attitude">Strike &amp; dip</button></nav>
+<section id="deform"><div class="heading"><h2>Stress and strain</h2><p>Change the conditions and stress a layered rock sample. Then release the stress and observe whether the rock returns to its original shape.</p></div>
+<div class="layout"><aside class="panel"><h3>Experimental controls</h3>
+<div class="field"><label class="level" for="stressType">Type of stress</label><select class="wide" id="stressType"><option value="compression">Compression</option><option value="tension">Tension</option><option value="shear">Shear</option></select></div>
+<div class="field"><div class="level"><label for="temp">Temperature</label><span class="read" id="tempV"></span></div><input type="range" id="temp" min="0" max="100" value="24"><div class="row" style="justify-content:space-between"><span class="sub">Cool</span><span class="sub">Hot</span></div></div>
+<div class="field"><div class="level"><label for="pressure">Confining pressure</label><span class="read" id="pressureV"></span></div><input type="range" id="pressure" min="0" max="100" value="20"><div class="row" style="justify-content:space-between"><span class="sub">Low</span><span class="sub">High</span></div></div>
+<div class="field"><div class="level"><label for="rate">Deformation rate</label><span class="read" id="rateV"></span></div><input type="range" id="rate" min="0" max="100" value="70"><div class="row" style="justify-content:space-between"><span class="sub">Slow</span><span class="sub">Fast</span></div></div>
+<div class="field"><div class="level"><label for="load">Applied stress</label><span class="read" id="loadV">0%</span></div><input type="range" id="load" min="0" max="100" value="0" step="1"><div class="row" style="justify-content:space-between"><span class="sub">None</span><span class="sub">Maximum</span></div></div>
+<div class="row"><button class="primary fill" id="release">Release stress</button><button id="dreset">Reset sample</button></div><p class="hint">Changing the rock conditions starts a fresh sample. Increase applied stress gradually; use Release stress to test recovery.</p></aside>
+<div class="visual"><div class="vishead"><h3>Rock sample</h3><span class="badge" id="stateBadge" aria-live="polite">Undeformed</span></div><div class="canvaswrap"><canvas id="deformCanvas" aria-label="Layered rock sample responding to the applied stress"></canvas></div><div class="statgrid"><div class="stat"><span>Current stress</span><strong id="stressStat">0%</strong></div><div class="stat"><span>Relative strain</span><strong id="strainStat">0%</strong></div><div class="stat"><span>Permanent strain</span><strong id="permStat">0%</strong></div></div><div class="graphwrap"><div class="level">Stress–strain record <span class="sub">Conceptual, relative values</span></div><canvas id="graphCanvas" aria-label="Graph of stress against strain showing the loading and unloading path"></canvas></div><div class="visfoot"><strong id="dSummary"></strong><span id="dExplanation"></span></div></div></div>
+<div class="note"><h3>Compare experiments</h3><ul><li>Keep the stress type and maximum load constant. Compare a cool, shallow, rapidly deformed sample with a hot, confined, slowly deformed sample.</li><li>Release the stress after each trial. What evidence distinguishes elastic, ductile and brittle deformation?</li></ul><p class="sub">This is a qualitative teaching model. Stress is force per unit area; strain is a change in shape or size. Relative percentages are not calibrated laboratory measurements. Rock composition, pore pressure and other factors also affect deformation.</p></div></section>
+<section id="structure" hidden><div class="heading"><h2>Structure explorer</h2><p>Rotate the block, examine the cross-section, then lower the horizontal erosion surface to see how the pattern of exposed rock units changes.</p></div><div class="layout">
+<aside class="panel"><h3>Block controls</h3><div class="field"><div class="level">Mode</div><div class="mode mapping-mode"><button id="learnMode" class="active">Explore</button><button id="mysteryMode">Mystery blocks</button><button id="mappingMode">Mapping practice</button></div></div>
+<div class="field"><label class="level" for="structureSelect" id="structureLabel">Geologic structure</label><select class="wide" id="structureSelect"></select></div>
+<div class="field" id="mapStations" hidden><div class="level">Field stations <span class="read" id="mapProgress">0/3 checked</span></div><div class="row station-buttons"><button data-station="0">A</button><button data-station="1">B</button><button data-station="2">C</button></div><p class="sub">Choose a station or click its map marker. Measure, plot, and check your symbol before moving on. A check mark means the station is correct.</p></div><div class="field"><div class="level"><label for="erosion">Erosion depth</label><span class="read" id="erosionV"></span></div><input type="range" id="erosion" min="0" max="100" value="45"><div class="row" style="justify-content:space-between"><span class="sub">High surface</span><span class="sub">Deep cut</span></div><p class="sub">Erosion removes material above a flat horizontal plane; it does not deform the remaining strata.</p></div>
+<div class="field"><div class="level">View</div><div class="row"><button data-view="block" class="active">3D block</button><button data-view="map">Map</button><button data-view="section">Cross-section</button></div></div>
+<div class="field"><label class="check"><input type="checkbox" id="sLabels" checked> Show structure annotations</label><label class="check"><input type="checkbox" id="sLegend" checked> Show rock units</label></div>
+<div class="row"><button class="wide" id="sreset">Reset viewpoint and erosion</button></div>
+<div class="hint">Drag the block to rotate it. In map view, north is at the top. Use the view buttons to return to standard orientations.</div></aside>
+<div class="visual"><div class="vishead"><h3 id="sTitle">Anticline</h3><span class="badge" id="viewBadge">3D perspective</span></div><div class="canvaswrap drag"><canvas id="structureCanvas" tabindex="0" aria-label="Rotatable structural geology block; arrow keys rotate it"></canvas></div><div class="legend" id="rockLegend"></div>
+<div id="mapExercise" class="map-exercise" hidden><div class="map-tools-head"><h3>Station <span id="mapStationName">A</span> — measure and plot</h3><span class="sub">Virtual bedding measurement</span></div>
+<div class="map-tools"><div class="map-measure"><h4>1. Measure the bed</h4><p class="sub">Rotate the transect until the bedding is level (strike). Then turn 90° toward the downhill side to measure true dip. If two perpendicular transects are both level, the bed is horizontal.</p><label class="level" for="mapBearing">Transect bearing <span id="mapBearingV" class="read">000° N</span></label><input id="mapBearing" type="range" min="0" max="359" value="0" step="1"><div class="row map-quick"><button data-bearing="0">N</button><button data-bearing="90">E</button><button data-bearing="180">S</button><button data-bearing="270">W</button><button id="bearing90">+90°</button></div><canvas id="mapProfile" aria-label="Vertical section through the selected station along the chosen bearing"></canvas><div id="mapMeasurement" class="measurement-readout" aria-live="polite"></div></div>
+<div class="map-plot"><h4>2. Plot your symbol</h4><p class="sub">Enter the right-hand-rule strike and true dip, using whole degrees. For a horizontal bed (0° dip), leave strike blank.</p><div class="map-inputs"><label>Strike (°)<input type="number" id="plotStrike" min="0" max="359" step="1" placeholder="0–359"></label><label>Dip (°)<input type="number" id="plotDip" min="0" max="90" step="1" placeholder="0–90"></label></div><div class="sub" id="plotDirection">Dip direction: —</div><canvas id="plotPreview" aria-label="Preview of your strike and dip map symbol"></canvas><div class="row"><button id="placeSymbol" class="primary">Place / update symbol</button><button id="removeSymbol">Remove</button></div><p class="sub">Blue line marks strike; orange tick marks dip direction. The number is dip. Check tolerance: ±10° strike, ±5° dip (horizontal beds must be 0°).</p></div></div>
+<div class="map-actions"><button id="checkMap" class="primary">Check this symbol</button><button id="nextStation">Next station</button><button id="clearMap">Clear symbols</button><span id="mapFeedback" class="map-feedback" role="status"></span></div></div><div class="visfoot"><strong id="sSummary"></strong><span id="sExplanation"></span></div></div>
+</div><div class="note"><h3>Read the evidence</h3><ul><li>Compare the center of a fold in map view with the surrounding rock units. Is the exposed rock in the center older or younger?</li><li>Compare successive erosion levels. Does the outcrop pattern change even though the structure does not?</li><li>On a faulted block, identify the same colored bed on each side and trace its offset. For a strike-slip fault, use the surface stream marker instead of vertical bed offset.</li></ul><p class="sub">The layer geometry and fault displacement are schematic and not to scale. Natural landscapes have uneven erosion, so a map pattern alone may not uniquely identify a structure. The model assumes original stratigraphic order is preserved.</p></div></section>
+<section id="protractor" hidden><div class="heading"><h2>Measure an angle with a protractor</h2><p>Practice placing and reading a protractor before measuring the dip of rock layers.</p></div>
+<div class="layout"><aside class="panel"><h3>Protractor controls</h3>
+<div class="field"><label class="level" for="proCase">Practice angle</label><select class="wide" id="proCase"><option value="0">A — Basic acute angle</option><option value="1">B — Tilted reference</option><option value="2">C — Obtuse angle</option><option value="3">D — Dip to the right</option><option value="4">E — Dip to the left</option><option value="5">F — Steep dip</option></select></div>
+<div class="field"><div class="level"><label for="proRotate">Rotate protractor</label><span class="read" id="proRotateV">0°</span></div><input type="range" id="proRotate" min="-180" max="180" value="0" step="1"><p class="sub">Align the straight edge with the blue reference ray.</p></div>
+<div class="field"><label class="check"><input id="proFlip" type="checkbox"> Flip below the straight edge</label><div class="row"><button id="proCenter">Center on vertex</button><button id="proReset">Reset tool</button></div><p class="sub">Drag the protractor to move it. The center mark belongs on the vertex.</p></div>
+<div class="field"><label class="level" for="proAnswer">Your angle measurement</label><div class="row"><input id="proAnswer" type="number" min="0" max="180" step="1" placeholder="Angle (°)" style="width:130px"><button id="proCheck" class="primary">Check</button></div><div id="proFeedback" class="feedback" role="status" hidden></div></div>
+</aside><div class="visual"><div class="vishead"><h3>Practice workspace</h3><span class="badge" id="proBadge">Angle A</span></div><div class="canvaswrap pro-wrap"><canvas id="proCanvas" tabindex="0" aria-label="Interactive draggable and rotatable semicircular protractor with two rays; arrow keys move the protractor"></canvas></div><div class="legend"><span><i class="att-line strike-key"></i> Blue = reference ray</span><span><i class="att-line dip-key"></i> Orange = ray to measure</span></div><div class="visfoot"><strong>How to measure</strong><span>1. Place the center mark at the vertex. 2. Align the straight edge and a 0° mark with the blue ray. 3. Follow that same numbered scale until it crosses the orange ray. Enter the angle you read.</span></div></div></div>
+<div class="note"><h3>Connect this to geology</h3><p>In the dip examples, the blue ray represents horizontal and the orange ray represents an inclined rock layer. The true dip of a bed is measured downward from horizontal, from 0° to 90°.</p></div></section>
+<section id="attitude" hidden><div class="heading"><h2>Strike and dip</h2><p>Explore the orientation of an inclined rock layer and the symbol geologists use to record it on a map.</p></div>
+<div class="layout"><aside class="panel"><h3>Orientation controls</h3><div class="field"><div class="level"><label for="strike">Strike (azimuth)</label><span class="read" id="strikeV"></span></div><input type="range" id="strike" min="0" max="359" value="35"><span class="sub">Clockwise from geographic north. Uses the right-hand rule.</span></div>
+<div class="field"><div class="level"><label for="dip">Dip angle</label><span class="read" id="dipV"></span></div><input type="range" id="dip" min="0" max="90" value="40"><div class="row" style="justify-content:space-between"><span class="sub">Horizontal</span><span class="sub">Vertical</span></div></div>
+<div class="field"><label class="check"><input id="aLabels" type="checkbox" checked> Show orientation annotations</label></div><div class="field"><div class="level">Practice examples</div><div class="row"><button data-att="a">A</button><button data-att="b">B</button><button data-att="c">C</button><button data-att="d">D</button></div><p class="sub">Load a fixed example; use the compass and profile to interpret the rock attitude.</p></div><div class="row"><button class="wide" id="areset">Reset orientation</button></div></aside>
+<div class="visual"><div class="vishead"><h3>Rock attitude</h3><span id="attBadge" class="badge">Interactive orientation</span></div><div class="att-views">
+<div class="att-main canvaswrap"><div class="att-viewhead"><h4>3D tilted rock layer</h4><span>Imagine walking across and then straight down this slope.</span></div><canvas id="attCanvas" aria-label="Three-dimensional tilted sedimentary rock slab passing through a level ground surface; the faded portion continues underground. Blue marks the horizontal intersection and orange marks the direction of steepest descent."></canvas>
+<div class="att-legend"><span><i class="att-line strike-key"></i><b>Strike:</b> where the bed meets level ground</span><span><i class="att-line dip-key"></i><b>Dip:</b> steepest downhill path</span><span><i class="att-line" style="height:0;border-top:2px dashed #ad936c;background:none"></i> Faded bed: below ground</span><span class="att-small">The camera follows the slope when you rotate strike, keeping the dip easy to see. As strike changes, the compass turns in the 3D view and the bed turns on the north-up map.</span></div></div>
+<div class="att-side"><div class="canvaswrap att-map"><div class="att-viewhead"><h4>Map view (from above)</h4><span>North is always up.</span></div><canvas id="symbolCanvas" aria-label="North-up map view of the strike and dip symbol"></canvas><div class="att-caption">Long blue line = strike; short orange tick = dip direction.</div></div>
+<div class="canvaswrap att-profile"><div class="att-viewhead"><h4>Side view (true dip)</h4><span>Look along the strike line.</span></div><canvas id="profileCanvas" aria-label="Side profile of the dipping bed and its angle measured downward from horizontal"></canvas><div class="att-caption">Measure dip downward from the horizontal ground surface. The bed crosses that surface.</div></div></div></div><div class="statgrid"><div class="stat"><span>Strike bearing</span><strong id="aStrike"></strong></div><div class="stat"><span>Dip angle</span><strong id="aDip"></strong></div><div class="stat"><span>Dip direction</span><strong id="aDir"></strong></div></div><div class="visfoot"><strong id="aSummary"></strong><span>A person following the blue strike line stays at the same elevation. A ball released on the slope would roll straight down the orange dip path. True dip is the angle between that path and horizontal. Under the right-hand rule, the dip direction is 90° clockwise from the strike bearing. If your strike points the opposite way, turn it 180° so the dip is on its right.</span></div></div></div>
+<div class="note"><h3>Test your interpretation</h3><ul><li>Rotate the strike while keeping dip constant. What changes on the map symbol?</li><li>Increase dip from 0° to 90° while holding strike constant. What changes in the 3D plane?</li><li>Describe how you would recognize a horizontal bed and a vertical bed on a geologic map.</li><li>Return to the Structure explorer and choose Mapping practice to apply strike and dip to a real model structure.</li></ul></div></section>
+</main><footer>Educational models • Original schematic visualizations aligned with Chapter 9, <em>Crustal Deformation and Earthquakes</em>, OpenGeology / LibreTexts. No live data or external dependencies.</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), $$=sel=>[...document.querySelectorAll(sel)], clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), rad=a=>a*Math.PI/180;
+const colors=['#507c80','#a2c1be','#d8c6a0','#bd8758','#a85c54','#d9a4a1','#e1dbcb'];
+const units=['A','B','C','D','E','F','G'];
+const boundaries=[-.05,.20,.45,.70,.95,1.20];
+const palette=['#507c80','#a2c1be','#d8c6a0','#bd8758','#a85c54','#d9a4a1','#e1dbcb'];
+function canvasInfo(el){const r=el.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);let w=Math.max(10,r.width),h=Math.max(10,r.height);let a=Math.round(w*d),b=Math.round(h*d);if(el.width!==a||el.height!==b){el.width=a;el.height=b}const c=el.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);c.lineJoin='round';c.lineCap='round';return {c,w,h}}
+function path(c,pts,close=false){if(!pts.length)return;c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);if(close)c.closePath()}
+function poly(c,pts,fill,stroke,lw=1){c.beginPath();path(c,pts,true);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}}
+function line(c,a,b,stroke='#374c4a',lw=1.5,dash=[]){c.save();c.beginPath();c.setLineDash(dash);path(c,[a,b]);c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();c.restore()}
+function arrow(c,a,b,col='#213f3c',lw=2.5,head=8){let ang=Math.atan2(b[1]-a[1],b[0]-a[0]);line(c,a,b,col,lw);poly(c,[b,[b[0]-head*Math.cos(ang-.52),b[1]-head*Math.sin(ang-.52)],[b[0]-head*Math.cos(ang+.52),b[1]-head*Math.sin(ang+.52)]],col)}
+function label(c,s,x,y,opt={}){c.save();c.font=(opt.bold?'bold ':'')+(opt.size||12)+'px Arial, sans-serif';c.textAlign=opt.align||'center';c.textBaseline='middle';if(opt.bg){let m=c.measureText(s).width,p=6,xx=opt.align==='left'?x-p:opt.align==='right'?x-m-p:x-m/2-p;c.fillStyle=opt.bg;c.beginPath();c.roundRect(xx,y-10,m+2*p,20,4);c.fill()}c.fillStyle=opt.color||'#263b3b';c.fillText(s,x,y);c.restore()}
+function lerp(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function clip(pts,fn,keep){let out=[];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],fa=fn(a),fb=fn(b),ia=keep?fa>=-1e-8:fa<=1e-8,ib=keep?fb>=-1e-8:fb<=1e-8;if(ia)out.push(a);if(ia!==ib)out.push(lerp(a,b,fa/(fa-fb)))}return out}
+function camera(w,h,yaw,elev,zCenter,span=3.35,vertical=2.62){const ca=Math.cos(yaw),sa=Math.sin(yaw),ce=Math.cos(elev),se=Math.sin(elev),k=Math.min((w-54)/span,(h-55)/vertical);return {p:([x,y,z])=>[w/2+k*(ca*x+sa*y),h/2-k*(-sa*se*x+ca*se*y+ce*(z-zCenter))],v:[sa*ce,-ca*ce,se],k}}
+const names={flat:'Undeformed beds',anticline:'Anticline',syncline:'Syncline',monocline:'Monocline',plunging:'Plunging anticline',dome:'Dome',basin:'Basin',normal:'Normal fault',reverse:'Reverse fault',thrust:'Thrust fault',dextral:'Right-lateral strike-slip fault',sinistral:'Left-lateral strike-slip fault'};
+const modelInfo={
+flat:['Undeformed horizontal beds','In this simplified model, a horizontal erosion surface exposes only one rock unit.'],
+anticline:['Beds arch upward.','On an eroded anticline, the oldest exposed beds tend to be in the center; limbs dip away from the axis.'],
+syncline:['Beds bend into a trough.','The youngest exposed beds tend to be in the center; limbs dip toward the axis.'],
+monocline:['A step-like fold.','The beds change elevation through a steeply dipping limb between gentler limbs.'],
+plunging:['The axis tilts downward toward north.','A plunging fold often makes a curved or V-shaped map pattern where an erosion surface intersects the layers.'],
+dome:['Beds arch upward in multiple directions.','The oldest exposed units occupy the center of the eroded dome; dips point outward.'],
+basin:['Beds bend down in multiple directions.','The youngest exposed units occupy the center of this structural basin; dips point inward.'],
+normal:['The hanging wall moved down relative to the footwall.','Normal displacement is commonly associated with extension. Compare equivalent beds on opposite sides of the fault.'],
+reverse:['The hanging wall moved up relative to the footwall.','Reverse displacement is commonly associated with compression. The hanging wall is the block above the dipping fault plane.'],
+thrust:['A low-angle reverse fault.','The fault plane dips less than 45° in this model. Compression moves the hanging wall upward relative to the footwall.'],
+dextral:['Right-lateral displacement.','Stand on either side and look across the fault. The opposite side has shifted to your right. The surface stream is a marker, not a rock contact.'],
+sinistral:['Left-lateral displacement.','Stand on either side and look across the fault. The opposite side has shifted to your left. The surface stream is a marker, not a rock contact.']};
+const mysteries={A:'syncline',B:'normal',C:'dome',D:'dextral',E:'plunging',F:'thrust',G:'basin',H:'monocline',I:'sinistral',J:'anticline'};
+let mode='learn',view='block',yaw=rad(30),elev=rad(30),activeTab='deform';
+const mapModels=['anticline','syncline','dome','basin','plunging','monocline','flat'];
+const stations=[{id:'A',x:-.53,y:.37},{id:'B',x:.53,y:.37},{id:'C',x:0,y:-.45}];
+const mapRecords={};let mapHit=[];
+function mapRecord(){return mapRecords[model()]??=( {selected:0,placed:{},bearings:{},checks:{},drafts:{},feedback:{}} )}
+function options(){const sel=$('structureSelect');sel.innerHTML='';
+ if(mode==='learn'){Object.entries(names).forEach(([v,n])=>sel.add(new Option(n,v)));sel.value='anticline'}
+ else if(mode==='mapping'){mapModels.forEach(v=>sel.add(new Option(names[v],v)));sel.value='anticline'}
+ else{Object.keys(mysteries).forEach(k=>sel.add(new Option('Mystery '+k,k)));sel.value='A'}
+ $('structureLabel').textContent=mode==='mystery'?'Specimen':'Geologic structure';$('learnMode').classList.toggle('active',mode==='learn');$('mysteryMode').classList.toggle('active',mode==='mystery');$('mappingMode').classList.toggle('active',mode==='mapping');$('sLabels').checked=mode==='learn';$('sLabels').disabled=mode==='mystery'||mode==='mapping';$('mapStations').hidden=mode!=='mapping';$('mapExercise').hidden=mode!=='mapping';
+}
+function model(){return mode==='mystery'?mysteries[$('structureSelect').value]:$('structureSelect').value}
+
+function shift(m,x,y){switch(m){case'anticline':return .60*Math.exp(-2.15*x*x)-.15;case'syncline':return -.60*Math.exp(-2.15*x*x)+.28;case'monocline':return .29*Math.tanh(-4*x);case'plunging':return .58*Math.exp(-2.3*x*x)-.31*y-.02;case'dome':return .72*Math.exp(-2.4*(x*x+y*y))-.18;case'basin':return -.72*Math.exp(-2.4*(x*x+y*y))+.32;default:return 0}}
+function isFault(m){return ['normal','reverse','thrust','dextral','sinistral'].includes(m)}
+function strikeSlip(m){return m==='dextral'||m==='sinistral'}
+function faultOffset(m){return m==='normal'?-.43:m==='reverse'||m==='thrust'?.43:0}
+function faultField(m,p){const slope=m==='thrust'?1.60:strikeSlip(m)?0:.60;return p[0]+slope*(p[2]-.72)}
+function strata(m,p,side){return p[2]-shift(m,p[0],p[1])-(side?faultOffset(m):0)}
+function bandIndex(v){return boundaries.filter(b=>v>=b).length}
+function drawSurface(c,P,pts,rows,cols,m,shade){
+ const buckets=Array.from({length:7},()=>[]), traces=[]; const fault=isFault(m);
+ const at=(i,j)=>lerp(lerp(pts[0],pts[1],i/cols),lerp(pts[3],pts[2],i/cols),j/rows);
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+  const p0=at(i,j),p1=at(i+1,j),p2=at(i+1,j+1),p3=at(i,j+1);
+  for(const tri of [[p0,p1,p2],[p0,p2,p3]]){
+   if(fault){let crosses=[];for(let k=0;k<3;k++){let a=tri[k],b=tri[(k+1)%3],fa=faultField(m,a),fb=faultField(m,b);if((fa<0&&fb>=0)||(fa>=0&&fb<0))crosses.push(lerp(a,b,fa/(fa-fb)))}if(crosses.length===2)traces.push(crosses.map(P))}
+   for(let side=0;side<(fault?2:1);side++){
+    let sub=fault?clip(tri,p=>faultField(m,p),!!side):tri;if(sub.length<3)continue;
+    // Interpolated bed coordinate at vertices makes the clipped contact continuous across a cell.
+    let z=sub.map(p=>[...p,strata(m,p,side)]);let min=bandIndex(Math.min(...z.map(p=>p[3]))),max=bandIndex(Math.max(...z.map(p=>p[3])));
+    for(let k=min;k<=max;k++){let s=z;if(k>0)s=clip(s,p=>p[3]-boundaries[k-1],true);if(k<6)s=clip(s,p=>p[3]-boundaries[k],false);if(s.length>=3)buckets[k].push(s.map(P))}
+   }
+  }
+ }
+ const outline=pts.map(P);poly(c,outline,'#7b908a');
+ buckets.forEach((ps,k)=>{if(!ps.length)return;c.beginPath();ps.forEach(s=>path(c,s,true));c.fillStyle=colors[k];c.fill();c.strokeStyle=colors[k];c.lineWidth=.55;c.stroke()});
+ if(shade)poly(c,outline,'rgba(16,39,36,'+shade+')');
+ if(traces.length){c.beginPath();traces.forEach(s=>path(c,s));c.strokeStyle='#303c3b';c.lineWidth=2.1;c.stroke()}
+ poly(c,outline,null,'#3d5350',1.2);
+}
+function drawStructure(){if(activeTab!=='structure')return;const {c,w,h}=canvasInfo($('structureCanvas'));const m=model(),eros=+$('erosion').value,z=1.52-.98*eros/100,labels=$('sLabels').checked&&mode==='learn';$('erosionV').textContent=eros+'%';$('sTitle').textContent=mode!=='mystery'?names[m]:'Mystery block '+$('structureSelect').value;$('sSummary').textContent=mode==='mapping'?'Map the bedding attitudes at three stations.':mode==='learn'?modelInfo[m][0]:'Interpret the exposed evidence.';$('sExplanation').textContent=mode==='mapping'?'Measure, place and check each symbol. Switch to the 3D block and rotate it to see the plotted symbols on the top surface. In an edge-on cross-section the top symbols are hidden.':mode==='learn'?modelInfo[m][1]:'Compare different viewpoints and erosion depths; describe the ages and orientations of layers, or the direction of offset.';$('viewBadge').textContent=view==='map'?'Plan view • north up':view==='section'?'W–E section • looking north':'3D block';$('rockLegend').hidden=!$('sLegend').checked;$('rockLegend').style.display=$('sLegend').checked?'flex':'none';
+ const {p:P,v,k}=camera(w,h,yaw,elev,z/2,view==='map'?2.65:view==='section'?2.8:3.51,view==='map'?1.95:view==='section'?Math.max(z+.24,1.12):2.62);
+ const X=1.16,Y=.86;
+ const faces=[
+  {n:[0,-1,0],pts:[[-X,-Y,0],[X,-Y,0],[X,-Y,z],[-X,-Y,z]],shade:.05,side:'south'},
+  {n:[1,0,0],pts:[[X,-Y,0],[X,Y,0],[X,Y,z],[X,-Y,z]],shade:.18,side:'east'},
+  {n:[0,1,0],pts:[[X,Y,0],[-X,Y,0],[-X,Y,z],[X,Y,z]],shade:.12,side:'north'},
+  {n:[-1,0,0],pts:[[-X,Y,0],[-X,-Y,0],[-X,-Y,z],[-X,Y,z]],shade:.16,side:'west'},
+  {n:[0,0,1],pts:[[-X,-Y,z],[X,-Y,z],[X,Y,z],[-X,Y,z]],shade:0,side:'top'}];
+ // The orthographic projection shows only outward-facing sides.
+ faces.filter(f=>f.n.reduce((s,n,i)=>s+n*v[i],0)>.001).forEach(f=>drawSurface(c,P,f.pts,f.side==='top'?32:25,40,m,f.shade));
+ const topVisible=v[2]>.01;if(mode==='mapping'){mapHit=[];if(topVisible)drawMapStations(c,P,m,z,w,h,k);drawMapTools();}
+ if(strikeSlip(m)&&topVisible){const off=m==='dextral'?-.29:.29;const y0=.05;const left=[[-X,y0-.13,z],[-.82,y0+.025,z],[-.4,y0-.045,z],[0,y0,z]],right=[[0,y0+off,z],[.35,y0+off+.08,z],[.78,y0+off-.05,z],[X,y0+off+.06,z]];for(const s of [left,right]){c.beginPath();path(c,s.map(P));c.lineWidth=6;c.strokeStyle='#f8faf7';c.stroke();c.lineWidth=3.3;c.strokeStyle='#256d9e';c.stroke()}if(labels){const a=P([-.58,y0,z]),b=P([.53,y0+off,z]);label(c,'Stream',a[0],a[1]-16,{bg:'#ffffffde',size:11});label(c,'Offset stream',b[0],b[1]+17,{bg:'#ffffffde',size:11})}}
+ if(topVisible&&labels&&!isFault(m)&&m!=='flat'){
+  const a=P([0,-Y,z]),b=P([0,Y,z]);if(['anticline','syncline','plunging','monocline'].includes(m)){line(c,a,b,'#1e3836',1.8,[6,5]);const t=P([0,.45,z]);label(c,m==='monocline'?'Fold limb':'Fold axis',t[0],t[1]-14,{bg:'#ffffffdf',size:11})}
+  if(m==='dome'||m==='basin'){const t=P([0,0,z]);c.beginPath();c.arc(t[0],t[1],4,0,2*Math.PI);c.fillStyle='#314440';c.fill();label(c,'Center',t[0],t[1]-17,{bg:'#ffffffdf',size:11})}
+ }
+ if(labels&&isFault(m)&&!strikeSlip(m)&&v[1]<-.25){
+   let hx=.54,fx=-.68,zz=z*.52;const fa=P([fx,-Y,zz]),ha=P([hx,-Y,zz]);label(c,'Footwall',fa[0],fa[1]+12,{bg:'#ffffffdf',size:11});label(c,'Hanging wall',ha[0],ha[1]-12,{bg:'#ffffffdf',size:11});const direction=faultOffset(m)>0?1:-1;const slope=m==='thrust'?1.60:.60;const za=zz-.14*direction,zb=zz+.14*direction;const aa=P([-slope*(za-.72)+.27,-Y,za]),bb=P([-slope*(zb-.72)+.27,-Y,zb]);arrow(c,aa,bb,'#283b38',2.3,8);
+ }
+ if(view==='map'){const n=[w-24,32];arrow(c,[n[0],n[1]+28],n,'#294f4c',2,8);label(c,'N',n[0],n[1]-10,{bold:true});label(c,'West',Math.max(32,w/2-k*X-26),h/2,{size:11});label(c,'East',Math.min(w-28,w/2+k*X+26),h/2,{size:11})}
+ else if(view==='section'){label(c,'W',w/2-k*X-18,h/2,{bold:true});label(c,'E',w/2+k*X+18,h/2,{bold:true})}
+ if(view==='block'){const base=[40,h-40];for(const [d,txt] of [[[0,1,0],'N'],[[1,0,0],'E'],[[0,0,1],'Up']]){const q=P(d),o=P([0,0,0]),norm=Math.hypot(q[0]-o[0],q[1]-o[1])||1,end=[base[0]+(q[0]-o[0])/norm*23,base[1]+(q[1]-o[1])/norm*23];arrow(c,base,end,'#4e6a66',1.5,5);label(c,txt,end[0]+(end[0]-base[0])*.3,end[1]+(end[1]-base[1])*.3,{size:10,bold:true})}}
+ label(c,'Schematic • not to scale',w-13,h-13,{align:'right',size:11,color:'#637571'});
+}
+function setView(v){view=v;if(v==='map'){yaw=0;elev=Math.PI/2}else if(v==='section'){yaw=0;elev=0}else{yaw=rad(30);elev=rad(30)}$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));drawStructure()}
+$('rockLegend').innerHTML=colors.map((col,i)=>'<span><i class="swatch" style="background:'+col+'"></i>Unit '+units[i]+(i===0?' • oldest':i===6?' • youngest':'')+'</span>').join('')+'<span><i class="swatch" style="background:#33403e;height:3px"></i>Fault trace</span>';
+function bedGradient(m,x,y){const h=.0001;return [(shift(m,x+h,y)-shift(m,x-h,y))/(2*h),(shift(m,x,y+h)-shift(m,x,y-h))/(2*h)]}
+const wrapBearing=n=>((n%360)+360)%360;
+function trueAttitude(m,i){const st=stations[i],[e,n]=bedGradient(m,st.x,st.y),dip=Math.atan(Math.hypot(e,n))*180/Math.PI;const dir=wrapBearing(Math.atan2(-e,-n)*180/Math.PI);return {dip,dir,strike:wrapBearing(dir-90)}}
+function apparentDip(m,i,b){const st=stations[i],[e,n]=bedGradient(m,st.x,st.y);return -Math.atan(e*Math.sin(rad(b))+n*Math.cos(rad(b)))*180/Math.PI}
+const angleDiff=(a,b)=>Math.abs(((a-b+540)%360)-180);
+function plotSymbol(c,pt,strike,dip,scale=1){
+ const blue='#245b98',orange='#ad5628',z=rad(strike),a=[Math.sin(z),-Math.cos(z)],b=[Math.cos(z),Math.sin(z)],l=20*scale,t=12*scale;
+ const q=(v,n)=>[pt[0]+v[0]*n,pt[1]+v[1]*n];
+ if(dip===0){c.beginPath();c.arc(pt[0],pt[1],7*scale,0,2*Math.PI);c.fillStyle='#fffdf6';c.fill();c.strokeStyle=blue;c.lineWidth=2;c.stroke();line(c,[pt[0]-7*scale,pt[1]],[pt[0]+7*scale,pt[1]],blue,1.8);line(c,[pt[0],pt[1]-7*scale],[pt[0],pt[1]+7*scale],blue,1.8);return}
+ line(c,q(a,-l),q(a,l),'#fffdf6',6*scale);line(c,q(a,-l),q(a,l),blue,3.2*scale);
+ line(c,pt,q(b,t),'#fffdf6',6*scale);line(c,pt,q(b,t),orange,3.2*scale);
+ if(dip===90)line(c,pt,q(b,-t),orange,3.2*scale);
+ const v=q(b,t+11*scale);label(c,dip+'°',v[0],v[1],{bold:true,color:orange,size:Math.max(10,12*scale),bg:'#fffffff0'});
+}
+function projectedMapSymbol(c,P,st,z,sym,k){
+ const strike=rad(sym.strike),a=[Math.sin(strike),Math.cos(strike)],b=[Math.cos(strike),-Math.sin(strike)],blue='#245b98',orange='#ad5628';
+ const p=(v,n)=>P([st.x+v[0]*n,st.y+v[1]*n,z]),pt=P([st.x,st.y,z]);
+ const l=Math.max(.115,17/k),t=l*.63;
+ const stroke=(a,b,color)=>{line(c,a,b,'#fffdf6',5);line(c,a,b,color,2.8)};
+ if(sym.dip===0){
+  const radius=l*.4,ring=Array.from({length:33},(_,i)=>p([Math.cos(i*Math.PI/16),Math.sin(i*Math.PI/16)],radius));
+  poly(c,ring,'#fffdf6',blue,1.8);
+  stroke(p([1,0],-radius),p([1,0],radius),blue);stroke(p([0,1],-radius),p([0,1],radius),blue);
+  return {name:[pt[0]-20,pt[1]-16],angle:null};
+ }
+ stroke(p(a,-l),p(a,l),blue);stroke(pt,p(b,t),orange);
+ if(sym.dip===90)stroke(pt,p(b,-t),orange);
+ const end=p(b,t),dx=end[0]-pt[0],dy=end[1]-pt[1],norm=Math.hypot(dx,dy)||1;
+ // Keep the numeric annotation readable, but the actual line and tick lie on the projected map.
+ const ux=dx/norm,uy=dy/norm;
+ const dist=Math.abs(uy)>.6?14:19;
+ const angle=[end[0]+ux*dist,end[1]+uy*dist];
+ const name=[pt[0]-ux*27,pt[1]-uy*24];
+ return {name,angle};
+}
+function drawMapStations(c,P,m,z,w,h,k){
+ const r=mapRecord(),isMap=view==='map',selected=r.selected;mapHit=stations.map(st=>P([st.x,st.y,z]));
+ if(isMap){const p=mapHit[selected],bearing=+($('mapBearing').value||0),dx=Math.sin(rad(bearing)),dy=-Math.cos(rad(bearing));line(c,[p[0]-dx*45,p[1]-dy*45],[p[0]+dx*45,p[1]+dy*45],'#435c53',1.5,[5,4]);arrow(c,[p[0]+dx*34,p[1]+dy*34],[p[0]+dx*46,p[1]+dy*46],'#435c53',1.5,6)}
+ const annotations=[];
+ for(let i=0;i<stations.length;i++){
+  const pt=mapHit[i],sym=r.placed[i],correct=r.checks[i]==='correct',name=stations[i].id+(correct?' ✓':'');
+  if(sym){
+   const pos=projectedMapSymbol(c,P,stations[i],z,sym,k);
+   annotations.push(()=>{if(pos.angle)label(c,sym.dip+'°',...pos.angle,{bold:true,color:'#ad5628',size:11,bg:'#fffffff0'});label(c,name,...pos.name,{color:'#244b43',bg:i===selected?'#d4ece2':'#fffffff0',bold:true,size:11})});
+  }else{
+   c.beginPath();c.arc(pt[0],pt[1],i===selected?11:9,0,2*Math.PI);c.fillStyle=i===selected?'#235e55':'#fffffff2';c.fill();c.strokeStyle=i===selected?'white':'#345a50';c.lineWidth=1.5;c.stroke();annotations.push(()=>label(c,name,pt[0],pt[1],{color:i===selected?'white':'#244a3f',bold:true,size:11}));
+  }
+ }
+ annotations.forEach(fn=>fn());
+ if(isMap)label(c,'Dashed arrow: measurement transect',w/2,15,{size:11,color:'#405d52',bg:'#ffffffe0'});
+ else label(c,'Plotted symbols on the top surface',w/2,15,{size:11,color:'#405d52',bg:'#ffffffe0'});
+}
+function loadMapStation(){const r=mapRecord(),sym=r.placed[r.selected],draft=r.drafts[r.selected];$('mapBearing').value=r.bearings[r.selected]??0;$('plotStrike').value=draft?draft.strike:sym&&sym.dip!==0?sym.strike:'';$('plotDip').value=draft?draft.dip:sym?sym.dip:'';}
+function chooseMapStation(i){if(mode!=='mapping'||i<0||i>=stations.length)return;mapRecord().selected=i;loadMapStation();drawStructure()}
+function nextUnchecked(r){for(let offset=1;offset<stations.length;offset++){const i=(r.selected+offset)%stations.length;if(r.checks[i]!=='correct')return i;}return -1;}
+function syncMapActions(){
+ const r=mapRecord(),i=r.selected,p=r.placed[i],draft=readPlot(),matches=!!(p&&draft&&p.strike===draft.strike&&p.dip===draft.dip),checked=Object.values(r.checks).filter(v=>v==='correct').length;
+ $('mapProgress').textContent=checked+'/'+stations.length+' checked';
+ $('checkMap').disabled=!matches;
+ $('removeSymbol').disabled=!p;
+ $('nextStation').disabled=!matches||r.checks[i]!=='correct'||nextUnchecked(r)<0;
+ $('mapFeedback').textContent=!matches&&p?'Place or update your edited symbol before checking.':r.feedback[i]||(p?'Check this symbol to verify your measurement.':'Measure the bed, enter whole degrees, then place your symbol.');
+ $('mapFeedback').className='map-feedback'+(matches&&r.checks[i]?' '+r.checks[i]:'');
+ $$('[data-station]').forEach(el=>{const j=+el.dataset.station,ok=r.checks[j]==='correct';el.textContent=stations[j].id+(ok?' ✓':'');el.classList.toggle('active',j===i);el.classList.toggle('plotted',!!r.placed[j]);el.classList.toggle('correct',ok);el.classList.toggle('retry',r.checks[j]==='retry');el.setAttribute('aria-pressed',String(j===i));el.setAttribute('aria-label','Station '+stations[j].id+(ok?', correct':r.checks[j]==='retry'?', try again':r.placed[j]?', plotted, not checked':''));});
+}
+function updateMapBearing(){const r=mapRecord();r.bearings[r.selected]=+$('mapBearing').value;drawStructure()}
+function readPlot(){const sv=String($('plotStrike').value).trim(),dv=String($('plotDip').value).trim(),strike=Number(sv),dip=Number(dv);if(dv===''||!Number.isInteger(dip)||dip<0||dip>90)return null;if(dip!==0&&(sv===''||!Number.isInteger(strike)||strike<0||strike>359))return null;return {strike:dip===0?0:strike,dip}}
+function drawPlotPreview(){
+ const {c,w,h}=canvasInfo($('plotPreview')),sym=readPlot(),cx=w/2,cy=h/2;
+ c.beginPath();c.arc(cx,cy,Math.min(43,h*.40),0,Math.PI*2);c.strokeStyle='#b5c4bc';c.stroke();label(c,'N',cx,9,{size:10,bold:true});label(c,'E',cx+51,cy,{size:10});label(c,'S',cx,h-9,{size:10});label(c,'W',cx-51,cy,{size:10});
+ if(sym){plotSymbol(c,[cx,cy],sym.strike,sym.dip,.93);const dir=wrapBearing(sym.strike+90);$('plotDirection').textContent=sym.dip===0?'Dip direction: none (horizontal)':sym.dip===90?'Dip direction: either side (vertical)':'Dip direction: '+formatAngle(dir)+' '+card(dir);}
+ else{$('plotDirection').textContent='Dip direction: —';label(c,'Enter strike and dip',cx,cy,{size:11,color:'#687e72',bg:'#f4f7f3'})}
+ $('placeSymbol').disabled=!sym;syncMapActions();
+}
+function drawMapTools(){if(mode!=='mapping')return;const r=mapRecord(),idx=r.selected,b=+$('mapBearing').value,m=model(),ap=apparentDip(m,idx,b),op=wrapBearing(b+180);
+ $('mapStationName').textContent=stations[idx].id;$('mapBearingV').textContent=formatAngle(b)+' '+card(b);
+ const {c,w,h}=canvasInfo($('mapProfile')),cx=w/2,cy=h*.49,L=Math.min(w*.34,(h-46)*.47/Math.max(.30,Math.abs(Math.sin(rad(ap))))),slope=rad(ap),a=[cx-L*Math.cos(slope),cy-L*Math.sin(slope)],z=[cx+L*Math.cos(slope),cy+L*Math.sin(slope)];
+ line(c,[Math.max(10,cx-L-10),cy],[Math.min(w-10,cx+L+10),cy],'#829a8b',1.5,[4,4]);poly(c,[a,z,[z[0],z[1]+8],[a[0],a[1]+8]],'#d8b17e','#947a57',.8);line(c,a,z,'#ad5628',2.8);
+ label(c,formatAngle(op)+' '+card(op),10,h-12,{size:10,align:'left',color:'#486557'});label(c,formatAngle(b)+' '+card(b),w-10,h-12,{size:10,align:'right',color:'#486557'});label(c,'Level reference',w/2,11,{color:'#61796b',size:10});
+ const rounded=Math.round(Math.abs(ap));if(rounded>0){const R=25;c.beginPath();c.arc(cx,cy,R,Math.min(0,slope),Math.max(0,slope));c.strokeStyle='#ad5628';c.lineWidth=1.7;c.stroke();label(c,rounded+'°',cx+44,cy+(ap<0?-15:17),{bold:true,size:12,color:'#ad5628',bg:'#fffffff0'})}
+ $('mapMeasurement').textContent=rounded===0?'0° — level or nearly level along this transect':rounded+'° down toward '+formatAngle(ap>0?b:op)+' '+card(ap>0?b:op);
+ drawPlotPreview();
+}
+$$('[data-station]').forEach(el=>el.onclick=()=>chooseMapStation(+el.dataset.station));
+$$('[data-bearing]').forEach(el=>el.onclick=()=>{$('mapBearing').value=el.dataset.bearing;updateMapBearing()});
+$('mapBearing').oninput=updateMapBearing;$('bearing90').onclick=()=>{$('mapBearing').value=wrapBearing(+$('mapBearing').value+90);updateMapBearing()};
+$('plotStrike').oninput=$('plotDip').oninput=()=>{const r=mapRecord();r.drafts[r.selected]={strike:$('plotStrike').value,dip:$('plotDip').value};drawPlotPreview()};
+$('placeSymbol').onclick=()=>{const v=readPlot();if(!v)return;const r=mapRecord(),i=r.selected,old=r.placed[i];if(!old||old.strike!==v.strike||old.dip!==v.dip){delete r.checks[i];r.feedback[i]='Symbol placed at station '+stations[i].id+'. Check your symbol now.';}r.placed[i]=v;delete r.drafts[i];drawStructure()};
+$('removeSymbol').onclick=()=>{const r=mapRecord(),i=r.selected;delete r.placed[i];delete r.checks[i];delete r.drafts[i];r.feedback[i]='Symbol removed. Measure and plot again.';loadMapStation();drawStructure()};
+$('clearMap').onclick=()=>{const r=mapRecord();r.placed={};r.checks={};r.drafts={};r.feedback={};loadMapStation();drawStructure()};
+$('checkMap').onclick=()=>{
+ const r=mapRecord(),i=r.selected,p=r.placed[i],v=readPlot();if(!p||!v||p.strike!==v.strike||p.dip!==v.dip)return;
+ const t=trueAttitude(model(),i),target=Math.round(t.dip),dipOK=target===0?p.dip===0:p.dip>0&&Math.abs(p.dip-target)<=5,strikeOK=target===0||p.dip>0&&angleDiff(p.strike,t.strike)<=10;
+ const ok=dipOK&&strikeOK;r.checks[i]=ok?'correct':'retry';
+ if(ok){const all=stations.every((_,j)=>r.checks[j]==='correct');r.feedback[i]='Correct! '+(all?'All three stations are correct. Rotate the 3D block to compare dip directions.':'Your strike and dip are within tolerance. Move to the next station.');}
+ else{r.feedback[i]='Not quite. '+(target===0?'Check whether the bed is level in two perpendicular directions.':(!strikeOK?'Recheck the strike and right-hand-rule dip direction. ':'')+(!dipOK?'Recheck the true dip on a transect perpendicular to strike.':''))+' Update the symbol and check again.';}
+ drawStructure();
+};
+$('nextStation').onclick=()=>{const r=mapRecord(),i=nextUnchecked(r);if(r.checks[r.selected]==='correct'&&i>=0)chooseMapStation(i)};
+
+
+options();$('learnMode').onclick=()=>{mode='learn';options();drawStructure()};$('mysteryMode').onclick=()=>{mode='mystery';options();drawStructure()};$('mappingMode').onclick=()=>{mode='mapping';options();loadMapStation();setView('map')};$('structureSelect').onchange=()=>{if(mode==='mapping')loadMapStation();drawStructure()};$('erosion').oninput=drawStructure;$('sLabels').onchange=$('sLegend').onchange=drawStructure;$$('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$('sreset').onclick=()=>{$('erosion').value=45;setView(mode==='mapping'?'map':'block')};
+let drag=null,queued=false;const sc=$('structureCanvas');sc.onpointerdown=e=>{if(mode==='mapping'&&view==='map'){const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const hit=mapHit.map((p,i)=>({i,d:Math.hypot(p[0]-x,p[1]-y)})).sort((a,b)=>a.d-b.d)[0];if(hit&&hit.d<30)chooseMapStation(hit.i);return;}drag={x:e.clientX,y:e.clientY};sc.setPointerCapture(e.pointerId)};sc.onpointermove=e=>{if(!drag)return;if(view!=='block'){view='block';if(elev>1.3)elev=1.15;$$('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view==='block'))}yaw+=(e.clientX-drag.x)*.009;elev=clamp(elev-(e.clientY-drag.y)*.008,.06,1.34);drag={x:e.clientX,y:e.clientY};if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;drawStructure()})}};sc.onpointerup=sc.onpointercancel=()=>drag=null;sc.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();if(view!=='block')setView('block');yaw+=(e.key==='ArrowRight'?.14:e.key==='ArrowLeft'?-.14:0);elev=clamp(elev+(e.key==='ArrowUp'?.12:e.key==='ArrowDown'?-.12:0),.06,1.34);drawStructure()};
+let D={load:0,max:0,perm:0,elastic:0,broken:false,history:[[0,0]],released:false};
+const pct=v=>Math.round(v)+'%';
+function regime(){let score=.42*+$('temp').value+.30*+$('pressure').value+.28*(100-+$('rate').value);return {ductile:score>=52,yield:score>=52?34+Math.round(12*(score-52)/48):42,fail:score>=52?101:Math.round(50+score*.47)}}
+function rangeWord(v){return v<34?'Low':v<67?'Moderate':'High'}
+function conditions(){for(const id of ['temp','pressure','rate'])$(id+'V').textContent=id==='temp'?(+$('temp').value<34?'Cool':+$('temp').value<67?'Warm':'Hot'):id==='rate'?(+$('rate').value<34?'Slow':+$('rate').value<67?'Moderate':'Fast'):rangeWord(+$('pressure').value)}
+function resetDeform(defaults=false){if(defaults){$('stressType').value='compression';$('temp').value=24;$('pressure').value=20;$('rate').value=70}D={load:0,max:0,perm:0,elastic:0,broken:false,history:[[0,0]],released:false};$('load').value=0;drawDeform()}
+function updateLoad(n){let r=regime(),old=D.load;D.load=n;D.released=n===0;if(n>old){for(let s=old+1;s<=n;s++){if(r.ductile&&s>r.yield){D.perm=Math.max(D.perm,(s-r.yield)*.75)}if(!r.ductile&&s>=r.fail){D.broken=true;D.perm=Math.max(D.perm,22+(s-r.fail)*.62)}D.elastic=s*.24;D.history.push([D.perm+D.elastic,s])}}else{for(let s=old-1;s>=n;s--){D.elastic=s*.24;D.history.push([D.perm+D.elastic,s])}}D.max=Math.max(D.max,n);if(D.history.length>2500)D.history=D.history.slice(-2500);drawDeform()}
+function drawDeform(){if(activeTab!=='deform')return;conditions();const {c,w,h}=canvasInfo($('deformCanvas'));const st=$('stressType').value,r=regime(),n=D.load,e=D.perm+D.elastic,perm=D.perm;let state=D.broken?'Brittle failure':perm>0?'Ductile deformation':n>0?'Elastic deformation':'Undeformed';$('stateBadge').textContent=state;$('loadV').textContent=pct(n);$('stressStat').textContent=pct(n);$('strainStat').textContent=pct(e);$('permStat').textContent=pct(perm);$('dSummary').textContent=D.broken?'Rock has fractured.':perm>0?'The rock has permanently changed shape.':n>0?'The rock is temporarily strained.':'The rock is undeformed.';$('dExplanation').textContent=D.broken?'The layers are displaced along a fracture. Removing applied stress recovers the elastic part but leaves the permanent offset.':perm>0?'Permanent strain remains even if the applied stress is released. The elastic part is recoverable.':n>0?'Release the stress to see whether the sample returns to its original configuration.':'Increase the stress to observe how deformation develops.';$('release').disabled=n===0;
+ const sx=Math.min(w*.25,178),sy=Math.min(h*.20,91),cx=w/2,cy=h*.48;
+ const raw=([x,z])=>[cx+x*sx,cy-z*sy];const cstrain=e/100,pm=perm/100;
+ let tr;
+ if(st==='compression'){tr=([x,z])=>[x*(1-.56*cstrain),z*(1+.22*cstrain)+(perm>0&&!D.broken?pm*1.02*Math.cos(x*Math.PI*.92):0)]}
+ else if(st==='tension'){tr=([x,z])=>[x*(1+.70*cstrain),z*(1-.57*cstrain)]}
+ else{tr=([x,z])=>[x+z*.88*cstrain,z]}
+ const verts=Array.from({length:6},(_,i)=>-1+i*.4);
+ c.save();c.setLineDash([6,5]);c.strokeStyle='#869792';c.lineWidth=1.5;c.strokeRect(cx-sx,cy-sy,sx*2,sy*2);c.restore();
+ if(D.broken){
+  const slope=st==='shear'?0:.68,sideFn=p=>st==='shear'?p[1]:p[0]+slope*p[1];let rightShift=st==='shear'?[pm*.88,0]:st==='compression'?[-pm*.73*.68,pm*.73]:[pm*.73*.68,-pm*.73];
+  const shear=st==='shear';for(let side=0;side<2;side++){for(let j=0;j<5;j++){const low=verts[j],high=verts[j+1];let ring=[[-1,low],[1,low],[1,high],[-1,high]];if(shear)ring=[[low,-1],[high,-1],[high,1],[low,1]];let shape=clip(ring,sideFn,!!side);if(shape.length<3)continue;const projected=shape.map(p=>{let [x,z]=p;let sig=side?1:-1;return raw([x+sig*rightShift[0],z+sig*rightShift[1]])});poly(c,projected,colors[j+1],'#455451',1.05)}
+  if(shear){const a=raw([(side?1:-1)*rightShift[0],side?0:-1]),b=raw([(side?1:-1)*rightShift[0],side?1:0]);line(c,a,b,'#f6f7f2',6);line(c,a,b,'#256d9e',3)}} 
+  const pt=raw([0,.10]);if(st==='shear')label(c,'Fault',pt[0]+9,pt[1]-14,{bg:'#ffffffdd',align:'left'});else label(c,'Fracture / offset',cx,cy+sy+45,{bg:'#ffffffdd'});
+ }else{
+  for(let j=0;j<5;j++){let a=[],b=[];for(let k=0;k<=40;k++){let x=-1+2*k/40;if(st==='shear'){a.push(tr([verts[j],x]));b.push(tr([verts[j+1],x]))}else{a.push(tr([x,verts[j]]));b.push(tr([x,verts[j+1]]))}}poly(c,[...a,...b.reverse()].map(raw),colors[j+1],'#455451',1)}
+  if(st==='shear'){const pts=Array.from({length:30},(_,i)=>raw(tr([.12,-1+2*i/29])));c.beginPath();path(c,pts);c.strokeStyle='#fafbf5';c.lineWidth=6;c.stroke();c.strokeStyle='#256d9e';c.lineWidth=3;c.stroke()}
+ }
+ const margin=15,amp=n/100;let arr=26+36*amp;let edge=sx*(st==='tension'?1+.7*cstrain:1);if(n>0){if(st==='compression'||st==='tension'){let l=[cx-edge-margin,cy],rr=[cx+edge+margin,cy],lb=[Math.max(16,l[0]-arr),cy],rb=[Math.min(w-16,rr[0]+arr),cy];if(st==='compression'){arrow(c,lb,l,'#a75b37',3.5,12);arrow(c,rb,rr,'#a75b37',3.5,12)}else{arrow(c,l,lb,'#a75b37',3.5,12);arrow(c,rr,rb,'#a75b37',3.5,12)}}else{arrow(c,[cx-arr*.6,cy-sy-24],[cx+arr*.6,cy-sy-24],'#a75b37',3.2,12);arrow(c,[cx+arr*.6,cy+sy+24],[cx-arr*.6,cy+sy+24],'#a75b37',3.2,12)}}
+ label(c,st==='shear'?'Map view of the sample':'Cross-section of the sample',w/2,25,{bold:true,size:13});
+ label(c,st==='shear'?'Dashed: original shape • blue line: surface marker':'Dashed outline: original shape',w/2,h-23,{size:12,color:'#5b6c68'});
+ drawGraph();
+}
+function drawGraph(){const {c,w,h}=canvasInfo($('graphCanvas')),l=48,b=h-29,t=18,r=w-13;const X=v=>l+(r-l)*v/100,Y=v=>b-(b-t)*v/100;for(let v=0;v<=100;v+=25){line(c,[X(v),t],[X(v),b],'#dfe8e3',1);line(c,[l,Y(v)],[r,Y(v)],'#dfe8e3',1);label(c,String(v),X(v),b+11,{size:10});label(c,String(v),l-7,Y(v),{align:'right',size:10})}
+ line(c,[l,t],[l,b],'#778b85');line(c,[l,b],[r,b],'#778b85');label(c,'Relative strain',w/2,h-5,{size:11});c.save();c.translate(10,(t+b)/2);c.rotate(-Math.PI/2);label(c,'Relative stress',0,0,{size:11});c.restore();c.beginPath();path(c,D.history.map(([x,y])=>[X(x),Y(y)]));c.strokeStyle='#277c72';c.lineWidth=2.5;c.stroke();c.beginPath();c.arc(X(D.elastic+D.perm),Y(D.load),4.5,0,2*Math.PI);c.fillStyle='#b66037';c.fill()}
+$('load').oninput=()=>updateLoad(+$('load').value);$('release').onclick=()=>{$('load').value=0;updateLoad(0)};$('dreset').onclick=()=>resetDeform();for(const id of ['temp','pressure','rate','stressType'])$(id).oninput=()=>resetDeform();
+let attExample=null;
+const card=a=>['N','NE','E','SE','S','SW','W','NW'][Math.round(a/45)%8];
+const formatAngle=a=>String(a).padStart(3,'0')+'°';
+
+function drawAttitude(){if(activeTab!=='attitude')return;const a=+$('strike').value,d=+$('dip').value,b=(a+90)%360,show=$('aLabels').checked,ar=rad(a),dr=rad(d);
+ $('strikeV').textContent=formatAngle(a);$('dipV').textContent=d+'°';$('aStrike').textContent=d===0?'Undefined':formatAngle(a);$('aDip').textContent=d+'°';$('aDir').textContent=d===0?'None':d===90?'Either side':formatAngle(b)+' '+card(b);$('attBadge').textContent=attExample?'Example '+attExample.toUpperCase():'Interactive orientation';$('aSummary').textContent=d===0?'Horizontal bed: no unique strike or dip direction.':d===90?'Vertical bed: dip is 90°; either side may be used.':'The bed strikes '+formatAngle(a)+' and dips '+d+'° toward '+card(b)+'.';
+ const blue='#245b98',orange='#ad5628',ink='#334841',bed='#d8b17e',edge='#8a704e';
+ const {c,w,h}=canvasInfo($('attCanvas'));
+ // Slope-relative view: x is along strike, local y is uphill.  The camera
+ // follows the strike, so changes of compass bearing cannot distort the apparent dip.
+ const k=Math.min((w-42)/3.72,(h-50)/3.13),yaw=rad(30),elev=rad(23),cx=w/2,cy=h*.49;
+ const P=([x,y,z])=>[cx+k*(Math.cos(yaw)*x+Math.sin(yaw)*y),cy-k*(-Math.sin(yaw)*Math.sin(elev)*x+Math.cos(yaw)*Math.sin(elev)*y+Math.cos(elev)*(z-.39))];
+ const L=1.02,H=1.04,C=Math.cos(dr),S=Math.sin(dr),contact=H*.50;
+ // Same tilted bed geometry in both views: 3/4 extends above the ground
+ // intersection and 1/4 continues below it. At 0° the top is horizontal.
+ const pos=(x,u,t=0)=>[x,-u*C+t*S,(contact-u)*S-t*C];
+ const q=(x,u,t=0)=>P(pos(x,u,t));
+ const g=(x,y,z=0)=>P([x,y,z]);
+ // Solid ground block with a schematic see-through cutaway of the buried bed.
+ const baseX=1.39,baseY=1.35,depth=.58;
+ const ground=[g(-baseX,-baseY),g(baseX,-baseY),g(baseX,baseY),g(-baseX,baseY)];
+ poly(c,[g(-baseX,-baseY,-depth),g(baseX,-baseY,-depth),ground[1],ground[0]],'#c8d4c7','#899d8b',.9);
+ poly(c,[g(baseX,-baseY,-depth),g(baseX,baseY,-depth),ground[2],ground[1]],'#a8b9a9','#899d8b',.9);
+ poly(c,ground,'#e2e9de','#a1b3a2',1.1);
+ for(let i=-1;i<=1;i+=.5){line(c,g(i,-baseY),g(i,baseY),'#bdcbbd',.8);line(c,g(-baseX,i),g(baseX,i),'#bdcbbd',.8)}
+ // Clip every bedding surface at the level ground plane. The hidden parts
+ // are drawn in subdued colours and dashed outline as a cutaway.
+ const steps=[0,.075,.16],sideColors=['#b48b60','#977451'],faces=[];
+ for(let i=0;i<2;i++){let t=steps[i],v=steps[i+1];
+  faces.push({p:[pos(-L,H,t),pos(L,H,t),pos(L,H,v),pos(-L,H,v)],color:sideColors[i]});
+  faces.push({p:[pos(L,-H,t),pos(L,H,t),pos(L,H,v),pos(L,-H,v)],color:i===0?'#c49c70':'#a7825d'});
+ }
+ const topFace={p:[pos(-L,-H),pos(L,-H),pos(L,H),pos(-L,H)],color:bed};faces.push(topFace);
+ if(d>0){for(const f of faces){const p=clip(f.p,v=>v[2],false);if(p.length>2){c.save();c.setLineDash([4,4]);poly(c,p.map(P),'#ddc49b99','#a48e69',1);c.restore()}}}
+ for(const f of faces){const p=clip(f.p,v=>v[2],true);if(p.length>2)poly(c,p.map(P),f.color,edge,1.15)}
+ for(const u of [-.70,-.35,0,.35,.70])line(c,q(-L,u),q(L,u),u>contact?'#a8946e':'#b08961',.8,[3,3]);
+ if(d>0){
+  // In this simplified flat-landscape model the line of intersection
+  // of the bedding plane with the horizontal land surface is a strike line.
+  const A=q(-L,contact),B=q(L,contact);
+  line(c,A,B,'#fff8e9',5.8);line(c,A,B,blue,3.4);
+  const x=-.17,top=q(x,-H*.74),cross=q(x,contact);
+  const before=q(x,contact-.08),below=q(x,H*.96);
+  line(c,cross,below,orange,1.9,[4,4]);
+  arrow(c,top,before,'#fff7e8',6,13);arrow(c,top,before,orange,3.6,12);
+  if(show){
+   const st=q(-L*.68,contact);label(c,'Strike at ground surface',Math.max(82,st[0]+9),st[1]-14,{bg:'#fffffff5',color:blue,bold:true,size:11});
+   const dd=q(x,-.15);label(c,d===90?'Straight down':'Down dip',Math.min(w-45,dd[0]+39),dd[1]+2,{bg:'#fffffff5',color:orange,bold:true,size:11});
+   const hi=q(.52,-H);label(c,'Exposed bed',hi[0],hi[1]-14,{bg:'#fffffff0',size:11});
+   if(d>=15){const low=q(.55,H);label(c,'Below ground',Math.min(w-45,low[0]+22),low[1]+15,{bg:'#fffffff0',color:'#826b49',size:11});}
+  }
+ }else if(show){const m=q(0,0);label(c,'Flat bed — no downhill direction',m[0],m[1]-10,{bg:'#fffffff4',size:11,bold:true})}
+ if(show){const gpt=g(-baseX,-baseY,-depth*.30);label(c,'Level ground',Math.max(48,gpt[0]+29),gpt[1]+15,{color:'#52685b',bg:'#fffffff0',size:11})}
+ // Compass in the local view.  North and east are projected onto the same
+ // horizontal plane as the ground, so the compass changes with strike.
+ const base=[w-43,h-45],O=P([0,0,0]);
+ const compass=(v,txt)=>{const B=P(v),dx=B[0]-O[0],dy=B[1]-O[1],len=Math.hypot(dx,dy)||1;const end=[base[0]+dx/len*23,base[1]+dy/len*23];arrow(c,base,end,'#42665a',1.8,5);label(c,txt,base[0]+dx/len*32,base[1]+dy/len*32,{bold:true,size:10,color:'#355348'})};
+ compass([Math.cos(ar),Math.sin(ar),0],'N');compass([Math.sin(ar),-Math.cos(ar),0],'E');
+ // North-up overhead view: projected bedding footprint and map symbol.
+ const M=canvasInfo($('symbolCanvas')),mc=M.c,mw=M.w,mh=M.h,mx=mw/2,my=mh/2,R=Math.min(mw*.35,(mh-42)/2);
+ mc.beginPath();mc.arc(mx,my,R,0,2*Math.PI);mc.fillStyle='#fcfdfa';mc.fill();mc.strokeStyle='#a0b2aa';mc.lineWidth=1.2;mc.stroke();
+ for(let t=0;t<360;t+=15){const rr=rad(t),x=Math.sin(rr),y=-Math.cos(rr);line(mc,[mx+x*R,my+y*R],[mx+x*(R-(t%45===0?7:3.5)),my+y*(R-(t%45===0?7:3.5))],'#92a99d',1);if(t%90===0)label(mc,card(t),mx+x*(R+13),my+y*(R+13),{bold:true,size:12,color:ink})}
+ const axis=[Math.sin(ar),-Math.cos(ar)],down=[Math.sin(rad(b)),-Math.cos(rad(b))],mpt=(x,y)=>[mx+axis[0]*x+down[0]*y,my+axis[1]*x+down[1]*y];
+ if(d===0){mc.beginPath();mc.arc(mx,my,12,0,2*Math.PI);mc.strokeStyle=ink;mc.lineWidth=2;mc.stroke();line(mc,[mx-12,my],[mx+12,my],ink,1.8);line(mc,[mx,my-12],[mx,my+12],ink,1.8)}
+ else{
+  const mxl=R*.72,myl=Math.max(1.1,R*.50*C);
+  poly(mc,[mpt(-mxl,-myl),mpt(mxl,-myl),mpt(mxl,myl),mpt(-mxl,myl)],'#ead8b8','#c8aa81',.9);
+  line(mc,mpt(-R*.62,0),mpt(R*.62,0),blue,4);
+  line(mc,[mx,my],mpt(0,R*.32),orange,3.8);
+  if(d===90)line(mc,[mx,my],mpt(0,-R*.32),orange,3.8);
+  const t=mpt(0,R*.49);label(mc,d+'°',t[0],t[1],{color:orange,bold:true,size:14,bg:'#fffffff0'});
+ }
+ // True-dip view.  This is an orthographic section looking along strike;
+ // horizontal and vertical scales are equal, so the arc is the true dip.
+ const T=canvasInfo($('profileCanvas')),pc=T.c,pw=T.w,ph=T.h;
+ const length=Math.min(pw*.55,ph*.70),px=pw*.50+length*C*.25,py=ph*.65,thickness=8,n=[-S,C];
+ const start=[px-length*.75*C,py-length*.75*S],end=[px+length*.25*C,py+length*.25*S],cross=[px,py];
+ // Matching ground intersection in the side view. The bed continues a
+ // short way below the horizontal surface, with equal x/y scale.
+ pc.fillStyle='#e1e8de';pc.fillRect(0,py,pw,ph-py);
+ const slab=[start,end,[end[0]+n[0]*thickness,end[1]+n[1]*thickness],[start[0]+n[0]*thickness,start[1]+n[1]*thickness]];
+ if(d>0){const below=clip(slab,v=>v[1]-py,true);if(below.length>2){pc.save();pc.setLineDash([3,3]);poly(pc,below,'#e6d3af','#ae9875',1);pc.restore()}}
+ const above=clip(slab,v=>py-v[1],true);if(above.length>2)poly(pc,above,bed,edge,1);
+ line(pc,[8,py],[pw-8,py],'#778e7a',1.5,[5,3]);
+ if(d>0){
+  line(pc,start,cross,orange,3.1);line(pc,cross,end,orange,2.4,[4,3]);
+  pc.beginPath();pc.arc(cross[0],cross[1],3.4,0,Math.PI*2);pc.fillStyle=blue;pc.fill();
+  const arcR=Math.min(24,length*.23),angle=dr;
+  pc.beginPath();pc.arc(px,py,arcR,0,angle);pc.strokeStyle=orange;pc.lineWidth=2;pc.stroke();
+  const th=angle/2,lr=arcR+17;
+  label(pc,d+'°',Math.min(pw-20,px+Math.cos(th)*lr),py+(d<15?-15:Math.sin(th)*lr+5),{size:14,color:orange,bold:true,bg:'#ffffffec'});
+  if(show){label(pc,'Ground surface',9,py+13,{align:'left',color:'#52695d',size:10});label(pc,'Exposed bed',clamp(start[0]-7,44,pw-44),Math.max(9,start[1]-12),{color:'#785d3e',size:10,bg:'#fffffff0'});}
+ }else{line(pc,start,end,blue,3);label(pc,'0° — horizontal',pw/2,py-17,{bold:true,size:13,color:blue});if(show)label(pc,'Ground surface',9,py+13,{align:'left',color:'#52695d',size:10})}
+
+}
+
+for(const id of ['strike','dip'])$(id).oninput=()=>{attExample=null;drawAttitude()};$('aLabels').onchange=drawAttitude;const atts={a:[30,45],b:[125,25],c:[270,65],d:[180,90]};$$('[data-att]').forEach(b=>b.onclick=()=>{attExample=b.dataset.att;let [s,d]=atts[attExample];$('strike').value=s;$('dip').value=d;drawAttitude()});$('areset').onclick=()=>{attExample=null;$('strike').value=35;$('dip').value=40;$('aLabels').checked=true;drawAttitude()};
+const proCases=[{base:0,angle:35,sense:1},{base:22,angle:53,sense:1},{base:0,angle:118,sense:1},{base:0,angle:42,sense:-1},{base:180,angle:25,sense:1},{base:0,angle:70,sense:-1}];
+let proPos={x:.38,y:.60},proDrag=null;
+const proEl=$('proCanvas');
+function proCase(){return proCases[Number($('proCase').value)||0]}
+function proGeometry(w,h){return {vertex:[w*.53,h*.49],radius:Math.min(w*.32,h*.42,196),center:[proPos.x*w,proPos.y*h]}}
+function drawProtractor(){
+ if(activeTab!=='protractor')return;const {c,w,h}=canvasInfo(proEl),p=proCase(),g=proGeometry(w,h),{vertex:v,radius:R,center:O}=g,rot=+$('proRotate').value,sense=$('proFlip').checked?-1:1;
+ $('proRotateV').textContent=rot+'°';$('proBadge').textContent='Angle '+String.fromCharCode(65+(Number($('proCase').value)||0));
+ // Pale workspace guides and the two rays to be measured.
+ const ray=(ang,len)=>[v[0]+Math.cos(rad(ang))*len,v[1]-Math.sin(rad(ang))*len],a=ray(p.base,R*1.16),b=ray(p.base+p.angle*p.sense,R*1.16);
+ c.beginPath();path(c,Array.from({length:Math.round(p.angle)+1},(_,i)=>ray(p.base+p.sense*i,R*.23)));c.strokeStyle='#a2aa9e';c.lineWidth=1.3;c.stroke();
+ arrow(c,v,a,'#245b98',3.1,10);arrow(c,v,b,'#ad5628',3.1,10);
+ c.beginPath();c.arc(v[0],v[1],4,0,Math.PI*2);c.fillStyle='#233c36';c.fill();
+ 
+ // Protractor has a transparent physical body, two degree scales, and a center hole.
+ const point=(ang,r)=>[O[0]+r*Math.cos(rad(rot+sense*ang)),O[1]-r*Math.sin(rad(rot+sense*ang))];
+ const rim=Array.from({length:181},(_,i)=>point(i,R));
+ poly(c,rim,'rgba(220,239,231,.66)','#28766d',1.7);
+ const ring=rr=>{c.beginPath();path(c,Array.from({length:181},(_,i)=>point(i,rr)));c.strokeStyle='#73a69b';c.lineWidth=.8;c.stroke()};
+ ring(R-13);ring(R-36);
+ for(let i=0;i<=180;i++){const t=(i%10===0)?15:(i%5===0)?9:4;line(c,point(i,R),point(i,R-t),i%10===0?'#2a6b62':'#6d9f94',i%10===0?1.5:.65)}
+ const font=R<125?8:10,spacing=R<110?20:10;
+ for(let i=0;i<=180;i+=spacing){const at=i===0?3:i===180?177:i;let a=point(at,R-23),b=point(at,R-46);label(c,String(i),a[0],a[1],{size:font,bold:true,color:'#1a6055'});label(c,String(180-i),b[0],b[1],{size:font,color:'#596d66'})}
+ line(c,point(0,R),point(180,R),'#2f7a6d',1.8);
+ c.beginPath();c.arc(O[0],O[1],6,0,2*Math.PI);c.strokeStyle='#1b6a60';c.lineWidth=1.7;c.stroke();line(c,[O[0]-10,O[1]],[O[0]+10,O[1]],'#1b6a60',1.3);line(c,[O[0],O[1]-10],[O[0],O[1]+10],'#1b6a60',1.3);
+ // Redraw thin rays atop the translucent tool, with tick labels still legible.
+ line(c,v,a,'#245b98',1.8);line(c,v,b,'#ad5628',1.8);c.beginPath();c.arc(v[0],v[1],3,0,2*Math.PI);c.fillStyle='#263f37';c.fill();if(Math.hypot(O[0]-v[0],O[1]-v[1])>14){label(c,'Vertex',v[0]+9,v[1]+14,{align:'left',size:10,color:'#3e5b50',bg:'#fffffff0'});label(c,'Center mark',O[0],O[1]+15,{size:10,color:'#1b6a60',bg:'#ffffffeb'})}else{label(c,'Center / vertex',O[0],O[1]+15,{size:10,color:'#1b6a60',bg:'#ffffffeb'})}
+}
+function resetPro(){proPos={x:.38,y:.60};$('proRotate').value=0;$('proFlip').checked=false;$('proAnswer').value='';$('proFeedback').hidden=true;drawProtractor()}
+$('proCase').onchange=resetPro;$('proRotate').oninput=drawProtractor;$('proFlip').onchange=drawProtractor;
+$('proCenter').onclick=()=>{proPos={x:.53,y:.49};drawProtractor()};$('proReset').onclick=resetPro;
+$('proCheck').onclick=()=>{const raw=String($('proAnswer').value).trim(),v=Number(raw),f=$('proFeedback');f.hidden=false;if(raw===''||!Number.isFinite(v)||v<0||v>180){f.classList.toggle('warn',true);f.textContent='Enter an angle between 0° and 180°.';return}
+ const p=proCase(),ok=Math.abs(v-p.angle)<=2;f.classList.toggle('warn',!ok);if(ok){const centered=Math.hypot(proPos.x-.53,proPos.y-.49)<.035,rot=+$('proRotate').value,aligned=Math.min(angleDiff(rot,p.base),angleDiff(rot,p.base+180))<3;const openSide=$('proFlip').checked?-1:1,theta=wrapBearing((p.base+p.angle*p.sense-rot)*openSide),onSide=theta<=180;f.textContent=centered&&aligned&&onSide?'Correct! Your angle is within 2°. Try another example.':'Correct angle! Also practice aligning the center and 0° end of the protractor with the correct side of the reference ray.';}
+ else{f.textContent='Not quite. Check the center, reference ray, and the scale that begins at 0° along the blue ray.';}};
+proEl.onpointerdown=e=>{const r=proEl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,g=proGeometry(r.width,r.height);if(Math.hypot(x-g.center[0],y-g.center[1])<=g.radius+10){proDrag={dx:x-g.center[0],dy:y-g.center[1]};proEl.setPointerCapture(e.pointerId)}};
+proEl.onpointermove=e=>{if(!proDrag)return;const r=proEl.getBoundingClientRect();proPos={x:clamp((e.clientX-r.left-proDrag.dx)/r.width,.05,.95),y:clamp((e.clientY-r.top-proDrag.dy)/r.height,.05,.95)};drawProtractor()};
+proEl.onpointerup=proEl.onpointercancel=()=>proDrag=null;
+proEl.onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();proPos={x:clamp(proPos.x+(e.key==='ArrowRight'?.008:e.key==='ArrowLeft'?-.008:0),.05,.95),y:clamp(proPos.y+(e.key==='ArrowDown'?.008:e.key==='ArrowUp'?-.008:0),.05,.95)};drawProtractor()};
+
+function render(){if(activeTab==='deform')drawDeform();else if(activeTab==='structure')drawStructure();else if(activeTab==='protractor')drawProtractor();else drawAttitude()}
+$$('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;$$('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));for(const id of ['deform','structure','protractor','attitude'])$(id).hidden=id!==activeTab;render()});let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(render,80)});render();
+</script></body></html>
