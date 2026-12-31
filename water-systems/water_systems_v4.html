@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water as a Dynamic System</title>
+<style>
+:root{--ink:#183447;--muted:#526b7a;--blue:#087fae;--navy:#145774;--line:#c7dae3;--pale:#f0f6f8;--white:#fff;--warm:#fff3dc;--danger:#a94821;color:var(--ink);background:var(--pale);font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1150px;margin:0 auto;padding:24px}h1{font-size:clamp(25px,4vw,32px);margin:0 0 8px}h2{font-size:23px;margin:0 0 7px}h3{font-size:17px;margin:0 0 12px}p{line-height:1.5;margin:6px 0 12px}.muted{color:var(--muted);font-size:14px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}.tabs button{flex:1;font-weight:700;min-width:170px;color:var(--navy);text-align:center}.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+button,select{font:inherit;border:1px solid #94b4c4;background:white;color:var(--ink);border-radius:7px;padding:9px 12px;cursor:pointer}button:hover{background:#eaf4f8}button:disabled{opacity:.5;cursor:not-allowed}button.primary{color:white;background:var(--navy);border-color:var(--navy);font-weight:700}button.primary:hover{background:#0f4560}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e7a43e;outline-offset:2px}
+.card{border:1px solid var(--line);border-radius:13px;background:white;padding:18px;margin:12px 0}.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(275px,1fr);gap:14px;align-items:start}.visual{border:1px solid var(--line);border-radius:9px;background:linear-gradient(#f9fcfd,#fff);overflow:hidden;padding:4px}svg{display:block;width:100%;height:auto}.controls{padding:5px 0}.range{margin:0 0 15px}.range label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;gap:10px;margin-bottom:5px}.range label strong{white-space:nowrap;color:var(--navy)}.range-track{display:grid;grid-template-columns:32px 1fr 32px;gap:7px;align-items:center}.range-track button{padding:4px 0}.range-track input{width:100%;accent-color:var(--navy)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.actions .primary{grid-column:1/-1}.status{padding:11px 13px;background:#eef6fa;border:1px solid #bdd7e3;border-radius:8px;min-height:50px;line-height:1.45;font-size:14px}.status.end{background:var(--warm);border-color:#e7bd80;color:#87421d;font-weight:bold}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}.metric{padding:10px;background:var(--pale);border-radius:7px;min-width:0}.metric span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.metric b{display:block;font-size:clamp(17px,2.4vw,23px);line-height:1.1;color:var(--navy)}.readout{font-size:13px;margin:10px 0}.readout div{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #edf1f3;gap:10px}.readout strong{text-align:right}
+.tasks{padding-left:21px;margin:8px 0}.tasks li{padding:4px 0;line-height:1.45}.grapharea{display:grid;grid-template-columns:minmax(0,1fr) 195px;gap:14px;align-items:center}.grapharea aside{border-left:1px solid var(--line);padding:10px 0 10px 15px}.grapharea aside p{font-size:13px}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}.legend span::before{content:"";display:inline-block;width:15px;height:3px;vertical-align:middle;margin-right:5px;background:var(--blue)}.legend span.tracer::before{background:#b45336}
+.gw-options label{display:block;font-weight:bold;font-size:14px;margin:12px 0 5px}.gw-options select{width:100%}.well-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.well-buttons button{flex:1;font-size:13px;white-space:nowrap}.well-buttons button[aria-pressed="true"]{background:#deeff7;border-color:#2384ae}.well-box{background:#f2f7fa;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px}.well-box b{color:var(--navy)}table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #dce6eb}th{color:var(--muted)}.select-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:bold;margin:0 0 14px}.select-row select{max-width:56%;padding:6px 7px}.svg-label{font-size:15px;font-weight:700;fill:#183447;paint-order:stroke;stroke:#f5fbfd;stroke-width:3px;stroke-linejoin:round}.flowing{stroke-dasharray:13 8;animation:flow 1s linear infinite}.flowing.reverse{animation-direction:reverse}@keyframes flow{to{stroke-dashoffset:-42}}.paused .flowing{animation-play-state:paused}.hidden{display:none!important}.case-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.case-prompt{padding:14px 16px;background:#f0f6f8;border:1px solid #c7dae3;border-radius:8px}.case-prompt p{margin:7px 0}.case-prompt h3{margin-bottom:6px}@media(max-width:680px){.case-layout{grid-template-columns:1fr}}
+@media(max-width:780px){main{padding:12px}.layout,.grapharea{grid-template-columns:1fr}.grapharea aside{border-left:0;border-top:1px solid var(--line);padding:12px 0 0}.tabs button{min-width:140px}.card{padding:12px}}@media(prefers-reduced-motion:reduce){.flowing{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Water as a Dynamic System</h1>
+<p>Investigate water storage and flow, then use groundwater measurements to predict where a contaminant will travel.</p>
+<nav class="tabs" aria-label="Investigations" role="tablist">
+<button role="tab" aria-selected="true" id="tab0">1. Dynamic equilibrium</button>
+<button role="tab" aria-selected="false" id="tab1">2. Lake water balance</button>
+<button role="tab" aria-selected="false" id="tab2">3. Groundwater pollution</button>
+</nav>
+<section class="card" id="lab" role="tabpanel" aria-labelledby="tab0">
+<h2 id="heading"></h2>
+<p id="intro"></p>
+<div class="layout">
+<div><div class="visual paused" id="visual"></div><div class="metrics" id="metrics"></div></div>
+<div class="controls" id="controls"></div>
+</div>
+</section>
+<section class="card">
+<h3 id="graphTitle">Storage through time</h3>
+<div class="grapharea" id="graphArea">
+<div><svg id="graph" viewBox="0 0 740 275" role="img" aria-label="Time series graph"></svg><div id="legend" class="legend"></div></div>
+<aside><p id="graphNote"></p><button id="csv">Export data (CSV)</button></aside>
+</div>
+<div id="mysteryPanel" class="hidden"></div>
+</section>
+<section class="card">
+<h3>Investigate</h3>
+<ol class="tasks" id="tasks"></ol>
+<p class="muted" id="modelNote"></p>
+</section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),fmt=(x,n=1)=>Number(x.toFixed(n)).toLocaleString("en-US"),signed=x=>(x>0?"+":"")+fmt(x);
+const bucketSVG=`<svg id="scene" viewBox="0 0 680 590" role="img" aria-label="Interactive bucket with faucet, water, outlet pipe,">
+        <!-- faucet raised above bucket -->
+        <path d="M145 55 H270 V95 H235" fill="none" stroke="#555" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="120" y="27" width="50" height="12" rx="3" fill="#555"/>
+        <rect x="138" y="14" width="14" height="38" rx="3" fill="#555"/>
+        <text x="205" y="32" font-size="17" text-anchor="middle">Water IN</text>
+
+        <!-- incoming stream -->
+
+
+        <!-- bucket body -->
+        <path d="M150 245 L180 530 Q185 555 215 558 H455 Q485 555 490 530 L520 245" fill="#f9f9f9" stroke="#333" stroke-width="7"/>
+        <path d="M150 245 H520" stroke="#333" stroke-width="7"/>
+
+        <!-- water clipped visually by rectangular region; top wave path is updated each frame -->
+        <clipPath id="bucketClip"><path d="M156 251 L185 527 Q189 550 216 552 H454 Q481 550 485 527 L514 251 Z"/></clipPath>
+        <g clip-path="url(#bucketClip)">
+          <rect id="waterFill" x="150" y="400" width="370" height="152" fill="#9dd9f5"/>
+          <path id="waterWave" d="M160 530 H520" fill="none" stroke="#3aa7df" stroke-width="5"/>
+        </g>
+
+        <rect id="inStream" x="225" y="100" width="20" height="430" rx="8" fill="#69bff2" opacity="0"/>
+        <path id="inMotion" d="M235 100V400" stroke="#e6f8ff" stroke-width="3" stroke-linecap="round" fill="none" class="flowing" opacity="0"/>
+        <!-- outlet pipe near bottom -->
+        <rect x="472" y="514" width="115" height="36" rx="7" fill="#777" stroke="#333" stroke-width="4"/>
+        <rect x="477" y="522" width="110" height="20" rx="5" fill="#d9edf7"/>
+        <text x="545" y="502" font-size="17" text-anchor="middle">Water OUT</text>
+
+        <!-- outgoing stream -->
+        <path id="outStream" d="M587 532 C620 532 625 554 648 568" fill="none" stroke="#69bff2" stroke-width="16" stroke-linecap="round" opacity=".85"/>
+
+        <path id="outMotion" d="M587 532 C620 532 625 554 648 568" stroke="#e6f8ff" stroke-width="3" stroke-linecap="round" fill="none" class="flowing" opacity="0"/>
+        <!-- overflow streams -->
+        <path id="overflowL" d="M153 255 C128 275 132 330 120 370" fill="none" stroke="#69bff2" stroke-width="13" stroke-linecap="round" opacity="0"/>
+        <path id="overflowR" d="M517 255 C542 275 538 330 550 370" fill="none" stroke="#69bff2" stroke-width="13" stroke-linecap="round" opacity="0"/>
+
+        <text id="levelLabel" x="335" y="340" font-size="23" font-weight="700" text-anchor="middle">0% stored</text>
+      </svg>`;
+const lakeSVG=`<svg id="scene" viewBox="0 0 680 590" role="img" aria-label="Lake receiving water from rivers and precipitation, losing water by evaporation and discharge">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#eaf7fd"/><stop offset="1" stop-color="#f7fbfc"/></linearGradient>
+<linearGradient id="earth" x2="0" y2="1"><stop stop-color="#9fb68a"/><stop offset="1" stop-color="#b99c77"/></linearGradient>
+<clipPath id="lakeClip"><path d="M155 265 L200 395 Q225 510 335 515 Q445 510 480 395 L535 265Z"/></clipPath>
+<marker id="lakeArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#2c88ae"/></marker>
+<pattern id="ripple" width="42" height="20" patternUnits="userSpaceOnUse"><path d="M0 10Q10 5 20 10T42 10" fill="none" stroke="#d5effc" stroke-width="1.3" opacity=".55"/></pattern>
+</defs>
+<rect width="680" height="590" fill="url(#sky)"/>
+<path d="M0 201L78 120L153 197L205 152L290 235 L405 231L486 149L560 185L630 110L680 153V280H0Z" fill="#b5cbd1"/>
+<path d="M0 244 L70 214 L155 265L200 395Q225 510 335 515Q445 510 480 395L535 265L605 259L680 270V590H0Z" fill="url(#earth)"/>
+<path d="M0 244 L70 214 155 265 200 395 Q225 510 335 515Q445 510 480 395L535 265L605 259L680 270" fill="none" stroke="#758c65" stroke-width="5"/>
+<g clip-path="url(#lakeClip)"><rect id="lakeFill" x="150" y="389" width="390" height="126" fill="#75bee9"/><rect id="lakeRipple" x="150" y="389" width="390" height="126" fill="url(#ripple)"/><path id="lakeWave" d="M150 389H540" fill="none" stroke="#2d9bd0" stroke-width="5"/></g>
+<!-- River and stream entering the lake -->
+<path d="M0 245Q43 225 70 222L152 265" fill="none" stroke="#aacdd7" stroke-width="28" stroke-linecap="round"/>
+<path id="riverStream" d="M0 245Q43 225 70 222L152 265" fill="none" stroke="#4ca9df" stroke-width="14" stroke-linecap="round"/>
+<path id="incomingCascade" d="M152 265 L220 392" fill="none" stroke="#4ca9df" stroke-width="8" stroke-linecap="round"/>
+<path id="riverMotion" d="M0 245Q43 225 70 222L152 265" stroke="#e8f8ff" stroke-width="3" fill="none" class="flowing" opacity="0"/><path id="riverDir" d="M25 226L106 242" fill="none" stroke="#2c88ae" stroke-width="2.5" marker-end="url(#lakeArrow)"/>
+<text x="65" y="192" text-anchor="middle" class="svg-label">River inflow</text>
+<!-- Cloud, rain -->
+<g fill="#fdfefe" stroke="#a3b9c2" stroke-width="2"><path d="M198 104C185 93 193 75 210 74C211 55 234 47 248 58C263 41 291 51 293 70C315 68 326 90 312 104Z"/></g>
+<text x="254" y="34" text-anchor="middle" class="svg-label">Precipitation</text>
+<g id="rainDrops" stroke="#279ad3" stroke-width="4" stroke-linecap="round"></g>
+<!-- Sun and upward evaporation -->
+<g stroke="#d9a33c" stroke-width="3"><circle cx="435" cy="77" r="25" fill="#ffe49b"/><path d="M435 39V29 M435 115V125 M397 77H387 M473 77H483 M408 50L400 42 M462 104L470 112 M462 50L470 42 M408 104L400 112"/></g>
+<text x="435" y="34" text-anchor="middle" class="svg-label">Evaporation</text>
+<g id="evapArrows" stroke="#2c88ae" stroke-width="3" stroke-linecap="round" fill="none"></g>
+<!-- Draw-off outlet near the base, leading to downstream channel -->
+<path d="M378 503H567L615 514" fill="none" stroke="#44545b" stroke-width="26" stroke-linejoin="round"/>
+<path d="M378 503H567L615 514" fill="none" stroke="#d5e6eb" stroke-width="16" stroke-linejoin="round"/>
+<path id="lakeDischarge" d="M378 503H567L615 514C642 519 648 532 680 540" fill="none" stroke="#4ca9df" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>
+<path id="dischargeMotion" d="M378 503H567L615 514C642 519 648 532 680 540" stroke="#e8f8ff" stroke-width="3" fill="none" class="flowing" opacity="0"/><text x="574" y="479" class="svg-label" text-anchor="middle">Discharge</text>
+<path d="M620 540L680 557" fill="none" stroke="#93c9e1" stroke-width="23" stroke-linecap="round"/>
+<path id="downstream" d="M620 540L680 557" fill="none" stroke="#54aee0" stroke-width="16" stroke-linecap="round"/>
+<path id="lakeSpill" d="M535 265L580 269Q617 280 626 320T670 353" stroke="#48a9e1" fill="none" stroke-width="14" stroke-linecap="round" opacity="0"/>
+<g id="spillLabel" opacity="0"><rect x="533" y="294" width="123" height="29" rx="6" fill="#fff1d5" stroke="#e3b979"/><text x="594" y="313" text-anchor="middle" font-size="15" font-weight="700" fill="#80451d">Overflow!</text></g>
+<rect x="245" y="418" width="190" height="52" rx="8" fill="#f2fbff" opacity=".88" stroke="#63a6c5"/>
+<text id="lakeLevelLabel" x="340" y="440" font-size="20" font-weight="700" fill="#183447" text-anchor="middle">100 million m³</text>
+<text id="lakePercent" x="340" y="459" font-size="14" text-anchor="middle" fill="#335b70">50% capacity</text>
+<text x="340" y="562" font-size="14" text-anchor="middle" fill="#38586a">Simplified basin cross-section • not to scale</text>
+</svg>`;
+const configs=[
+{title:"Dynamic equilibrium",intro:"Use the familiar bucket to investigate the relationship between input, output and storage. The bucket has a capacity of 100 L; the outlet is near its base.",capacity:100,initial:50,units:"L",period:"s",axis:"Time (s)",limit:60,interval:240,dt:1,controls:[["Water IN",0,10,5],["Water OUT (requested)",0,10,5]],tasks:["Start at 50 L with the default rates. Predict and then observe the storage after 10 seconds.","Create a different dynamic equilibrium at the same storage. Record the two matching flow rates.","Reset. Choose rates that fill the bucket until it first overflows. In a second trial, choose rates that empty the bucket. Record the elapsed times."],note:"Adapted from the original Farmer John dynamic equilibrium bucket. The base outlet permits complete drainage; select a starting storage to begin at different levels. Requested outflow is limited by the water available; any excess above capacity spills."},
+{title:"Lake water balance",intro:"Follow four water flows in and out of a lake. The maximum storage is 200 million m³; the starting storage is 100 million m³.",capacity:200,initial:100,units:"million m³",period:"month",axis:"Time (months)",limit:36,interval:750,dt:1,controls:[["River inflow",0,20,8],["Precipitation",0,15,4],["Evaporation (requested)",0,15,5],["Discharge (requested)",0,20,7]],tasks:["Run the lake at its default rates for 6 months. Compare the total inputs and outputs.","Reset. Reduce river inflow to 2 and precipitation to 1; keep the original loss rates. Record the lake's storage after 6 months.","Restore the original input rates and observe what happens. What additional change is needed to restore the original storage?","Reset and design a very wet scenario that causes overflow. Identify the first month that the lake spills."],note:"The volume rates represent the entire lake, in million m³ per month. This conceptual basin has constant capacity; precipitation and evaporation are controlled volume rates, not depth measurements."}
+];
+let active=0,store=0,time=0,rates=[],history=[],timer=null,lastFlow=null,endReason="",started=false,gw=null;
+function stop(){if(timer!==null)clearInterval(timer);timer=null;}
+function updateRun(){const b=$("run");if(!b)return;b.textContent=timer?"Pause":endReason?"Experiment complete":started?"Resume":active===2?"Release tracer":active===0?"Turn on water":"Start simulation";b.disabled=!!endReason;$("step").disabled=!!endReason;$("visual").classList.toggle("paused",!timer);}
+function createRange(label,min,max,val,i){return `<div class="range"><label for="rate${i}"><span>${label}</span><strong id="value${i}">${val}</strong></label><div class="range-track"><button data-bump="${i}" data-dir="-1" aria-label="Decrease ${label}">−</button><input id="rate${i}" type="range" min="${min}" max="${max}" step="1" value="${val}"><button data-bump="${i}" data-dir="1" aria-label="Increase ${label}">+</button></div></div>`;}
+function renderControls(){
+ const c=configs[active];
+ $("controls").innerHTML=`<div class="select-row"><label for="initial">Starting storage</label><select id="initial"><option value="0">Empty</option><option value="${c.capacity*.25}">25% full</option><option value="${c.capacity*.5}" selected>50% full</option><option value="${c.capacity*.75}">75% full</option></select></div><p class="muted">Rates: ${c.units} per ${active===0?"second":"month"}. Changes apply on the next simulation step.</p>`+c.controls.map((a,i)=>createRange(...a,i)).join("")+`<div class="actions"><button class="primary" id="run">Start</button><button id="step">Advance 1 ${active===0?"second":"month"}</button><button id="reset">Reset</button></div><div class="readout" id="flowReadout"></div><div class="status" id="status" aria-live="polite"></div>`;
+ $("initial").onchange=()=>resetBalance(false);$("reset").onclick=()=>resetBalance(true);
+ c.controls.forEach((a,i)=>{$("rate"+i).oninput=()=>{rates[i]=+$("rate"+i).value;$("value"+i).textContent=rates[i];if(!started)drawBalance();};});
+ document.querySelectorAll("[data-bump]").forEach(b=>b.onclick=()=>{const r=$("rate"+b.dataset.bump);r.value=clamp(+r.value+Number(b.dataset.dir),+r.min,+r.max);r.dispatchEvent(new Event("input"));});
+ }
+function resetBalance(defaults=true){
+ stop();const c=configs[active];if(defaults){rates=c.controls.map(a=>a[3]);c.controls.forEach((a,i)=>{$("rate"+i).value=a[3];$("value"+i).textContent=a[3];});$("initial").value=c.initial;}
+ store=+$("initial").value;time=0;started=false;endReason="";lastFlow=null;history=[{t:0,s:store,in:0,out:0,spill:0,parts:rates.slice()}];drawBalance();updateRun();
+}
+function stepBalance(){
+ if(endReason)return;started=true;const c=configs[active],before=store,ins=active===0?rates[0]:rates[0]+rates[1],reqs=active===0?[rates[1]]:[rates[2],rates[3]],req=reqs.reduce((a,b)=>a+b,0),actual=Math.min(req,before/c.dt+ins),losses=req?reqs.map(x=>x*actual/req):reqs,raw=before+(ins-actual)*c.dt,spill=Math.max(0,raw-c.capacity);
+ store=clamp(raw,0,c.capacity);time+=c.dt;lastFlow={in:ins,out:actual,spill:spill/c.dt,parts:rates.slice(),losses,net:(store-before)/c.dt};
+ history.push({t:time,s:store,...lastFlow});
+ if(spill>1e-8){endReason=`Overflow at ${time} ${active===0?"s":"months"}. ${fmt(spill,2)} ${c.units} spilled during the last step.`;}
+ else if(store<=1e-8 && ins<req){endReason=`Drained completely at ${time} ${active===0?"s":"months"}. No water remains in storage.`;}
+ else if(time>=c.limit){endReason=`Time limit reached (${c.limit} ${active===0?"seconds":"months"}).`;}
+ if(endReason)stop();drawBalance();updateRun();
+}
+function wave(id,y,x0,x1){let n=10,d=`M${x0} ${y}`;for(let i=1;i<=n;i++){const x=x0+(x1-x0)*i/n,m=x-(x1-x0)/(2*n),dy=Math.sin(i*1.9+time*.8)*3;d+=` Q${m} ${y+dy} ${x} ${y}`;}$(id).setAttribute("d",d);}
+function set(id,attrs){const el=$(id);if(!el)return;for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);}
+function drawBalance(){
+ const c=configs[active],percent=100*store/c.capacity,f=lastFlow,p=f?f.parts:rates,ins=f?.in??0,out=f?.out??0,spill=f?.spill??0,net=f?.net??0,show=started;
+ if(active===0){
+  const top=552-store/c.capacity*301;set("waterFill",{y:top,height:Math.max(0,552-top)});wave("waterWave",top,156,514);set("waterWave",{opacity:store>0?1:0});
+  const w=ins?8+ins*2.2:0;set("inStream",{x:235-w/2,width:w,height:Math.max(0,top-100),opacity:show&&ins>0?.85:0});set("outStream",{"stroke-width":out?5+out*2.2:0,opacity:show&&out>0?.85:0});
+  set("inMotion",{d:`M235 100V${top}`,opacity:show&&ins>0?.85:0});set("outMotion",{opacity:show&&out>0?.85:0});set("overflowL",{opacity:spill>0?.85:0});set("overflowR",{opacity:spill>0?.85:0});$("levelLabel").textContent=fmt(percent,0)+"% stored";
+ }else{
+  const top=515-store/c.capacity*250;
+  set("lakeFill",{y:top,height:515-top});set("lakeRipple",{y:top,height:515-top});wave("lakeWave",top,150,540);set("lakeWave",{opacity:store>0?1:0});
+  const river=show?p[0]:0,rain=show?p[1]:0,evap=show?(f?.losses[0]??0):0,dis=show?(f?.losses[1]??0):0;
+  set("riverStream",{"stroke-width":river?4+river*.8:0,opacity:river?.95:0});set("riverDir",{opacity:river?1:0});set("riverMotion",{opacity:river?1:0});
+  // follow the left bank to the lake's current water surface
+  const bankX=top<=395?155+(top-265)*45/130:200+(top-395)*.9;
+  set("incomingCascade",{d:`M152 265L${bankX} ${top}`,"stroke-width":river?3+river*.55:0,opacity:river?.88:0});
+  let drops="";for(let i=0;i<Math.min(8,Math.ceil(rain*.55));i++){let x=220+i*11,ex=clamp(x,bankX+3,340);drops+=`<path class="flowing" d="M${x} 115L${ex} ${Math.max(125,top-8)}" opacity=".82" marker-end="url(#lakeArrow)"/>`;}
+  $("rainDrops").innerHTML=drops;
+  let arrows="";for(let i=0;i<Math.min(6,Math.ceil(evap*.65));i++){let x=367+i*13,sx=clamp(x,340,Math.max(340,680-bankX-3));arrows+=`<path class="flowing" d="M${sx} ${Math.max(160,top-7)}Q${x-8} ${(top+134)/2} ${x} 134" marker-end="url(#lakeArrow)" opacity=".78"/>`;}
+  $("evapArrows").innerHTML=arrows;
+  for(const id of ["lakeDischarge","downstream"])set(id,{"stroke-width":dis?4+dis*.7:0,opacity:dis?.95:0});
+  set("dischargeMotion",{opacity:dis?1:0});set("lakeSpill",{opacity:spill>0?1:0});set("spillLabel",{opacity:spill>0?1:0});
+  $("lakeLevelLabel").textContent=fmt(store)+" million m³";$("lakePercent").textContent=fmt(percent,0)+"% capacity";
+ }
+ $("metrics").innerHTML=`<div class="metric"><span>Storage (${c.units})</span><b>${fmt(store)}</b></div><div class="metric"><span>Capacity used</span><b>${fmt(percent,0)}%</b></div><div class="metric"><span>Elapsed time (${active===0?"s":"months"})</span><b>${time}</b></div>`;
+ const units=c.units+"/"+(active===0?"s":"month");
+ $("flowReadout").innerHTML=`<div><span>Total input</span><strong>${fmt(ins)} ${units}</strong></div><div><span>Actual outflow${active===1?" (total)":""}</span><strong>${fmt(out)} ${units}</strong></div>`+(active===1?`<div><span>Actual evaporation</span><strong>${fmt(f?.losses[0]??0)} ${units}</strong></div><div><span>Actual discharge</span><strong>${fmt(f?.losses[1]??0)} ${units}</strong></div>`:"")+`<div><span>Overflow</span><strong>${fmt(spill)} ${units}</strong></div><div><span>Net storage change</span><strong>${signed(net)} ${units}</strong></div>`;
+ let msg=endReason||(!started?"Set the rates, predict what will happen, and start the simulation.":net>.0001?"Water is accumulating — storage is rising.":net<-.0001?"Water is being lost — storage is falling.":ins>0&&out>0?"Dynamic equilibrium — water is moving, but storage remains constant.":"No net change in storage.");
+ $("status").textContent=msg;$("status").classList.toggle("end",!!endReason);
+ makeGraph(history.map(r=>[r.t,r.s]),c.capacity,c.axis,`Storage (${c.units})`,Math.max(10,Math.ceil(time/10)*10),0,"#087fae");
+}
+function makeGraph(points,ymax,xtitle,ytitle,xmax,ymin=0,color="#087fae"){
+ const x=val=>77+val/xmax*637,y=val=>225-(val-ymin)/(ymax-ymin)*185;
+ let g=`<rect x="77" y="40" width="637" height="185" fill="#f8fbfc"/><text x="77" y="17" font-size="13" font-weight="700" fill="#526b7a">${ytitle}</text>`;
+ for(let i=0;i<=5;i++){let v=ymin+(ymax-ymin)*i/5,yy=y(v),xx=x(xmax*i/5);g+=`<path d="M77 ${yy}H714" stroke="#dce7ed" stroke-width="1"/><text x="69" y="${yy+4}" font-size="12" text-anchor="end" fill="#526b7a">${fmt(v,1)}</text><text x="${xx}" y="245" font-size="12" text-anchor="middle" fill="#526b7a">${fmt(xmax*i/5,1)}</text>`;}
+ g+=`<path d="M77 40V225H714" stroke="#7897a6" fill="none" stroke-width="1.3"/><text x="395" y="268" text-anchor="middle" font-size="13" fill="#526b7a">${xtitle}</text>`;
+ if(points.length){g+=`<polyline fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round" points="${points.map(p=>x(p[0])+","+y(p[1])).join(" ")}"/>`;const p=points.at(-1);g+=`<circle cx="${x(p[0])}" cy="${y(p[1])}" r="5" fill="${color}" stroke="white" stroke-width="2"/>`;}
+ $("graph").innerHTML=g;
+}
+// Groundwater pollution lab: conceptual two-dimensional tracer transport.
+const gwWells=[
+ {id:"W1",name:"West well",x:70,y:250},
+ {id:"W2",name:"North well",x:320,y:150},
+ {id:"W3",name:"Supply well",x:545,y:250},
+ {id:"W4",name:"East well",x:765,y:180},
+ {id:"W5",name:"South well",x:765,y:340}
+];
+const sources=[
+ {id:"A",name:"Septic system",x:140,y:120},
+ {id:"B",name:"Fuel storage",x:150,y:250},
+ {id:"C",name:"Waste storage",x:190,y:365}
+];
+const fieldDays=260,waterElevation=x=>112-12*x/1000,gx=x=>48+x*.58,gy=y=>82+y*.65;
+const supply=gwWells[2],pumpStrength=[0,60,100],pumpNames=["Off","Moderate","Strong"];
+function createTrial(source,pump){return {source,pump,t:0,arrivals:gwWells.map(()=>null),river:null,captured:null,particles:Array.from({length:81},(_,i)=>{let row=Math.floor(i/9)-4,col=i%9-4;return {x:source.x+col*1.8,y:source.y+row*2,vx:4+col*.105,vy:row*.1375,state:"moving"};})};}
+function localFlow(x,y,pump,vx=4,vy=0){const dx=x-supply.x,dy=y-supply.y,r2=dx*dx+dy*dy,s=pumpStrength[pump]||0;return [vx-s*dx/(r2+100),vy-s*dy/(r2+100)];}
+function advanceTrial(g){
+ g.t++;
+ for(const p of g.particles){
+  if(p.state!=="moving")continue;
+  const [vx,vy]=localFlow(p.x,p.y,g.pump,p.vx,p.vy);
+  p.x+=vx;p.y=clamp(p.y+vy,0,500);
+  for(let j=0;j<gwWells.length;j++){const w=gwWells[j];if(g.arrivals[j]===null&&Math.hypot(p.x-w.x,p.y-w.y)<26)g.arrivals[j]=g.t;}
+  if(g.pump&&Math.hypot(p.x-supply.x,p.y-supply.y)<14){p.x=supply.x;p.y=supply.y;p.state="captured";g.captured??=g.t;}
+  else if(p.x>=1000){p.x=1000;p.state="river";g.river??=g.t;}
+ }
+}
+const outcome=g=>g.particles.reduce((a,p)=>(a[p.state]++,a),{moving:0,captured:0,river:0});
+const pct=(n,g)=>fmt(100*n/g.particles.length,0)+"%";
+const detect=(n,done)=>n===null?(done?"Not detected":"—"):("Day "+n);
+function setupGround(){
+ $("heading").textContent="Groundwater pollution: Where did it come from?";
+ $("intro").textContent="A rural community relies on five wells for groundwater. Test three possible pollution sources, see where a dissolved tracer travels, and use your results to identify the likely source of a mystery contamination event.";
+ $("controls").innerHTML=`<div class="gw-options"><label for="source">Release tracer from</label><select id="source">${sources.map(s=>`<option value="${s.id}">${s.id} — ${s.name}</option>`).join("")}</select><label for="pump">Supply well (W3)</label><select id="pump"><option value="0">Not pumping</option><option value="1">Moderate pumping</option><option value="2">Strong pumping</option></select></div>
+ <label style="display:flex;gap:8px;align-items:center;margin-top:13px;font-size:14px"><input type="checkbox" id="arrows"> Show regional groundwater flow arrows</label>
+ <div class="actions"><button class="primary" id="run">Release tracer</button><button id="step">Advance 5 days</button><button id="reset">Reset trial</button></div><div class="status" id="status" aria-live="polite"></div>
+ <h3 style="margin-top:16px">Well monitoring results</h3>
+ <table><thead><tr><th>Location</th><th>Water elevation before pumping (m)</th><th>First detection</th></tr></thead><tbody id="arrivals"></tbody></table><p class="muted">Elevations share a common datum. Detection means that tracer entered a monitoring area at least once; it is not a measurement of concentration.</p>`;
+ $("pump").onchange=resetGround;$("source").onchange=resetGround;$("reset").onclick=resetGround;$("arrows").onchange=drawGround;
+ $("tasks").innerHTML=`<li><b>Predict groundwater movement.</b> With W3 not pumping, compare the water elevations at W1, W2 and W4. Predict the general direction of groundwater movement and whether a pollutant could travel toward the river. Turn on the flow arrows to check your prediction.</li>
+ <li><b>Test possible sources.</b> Release tracer from A, B and C in separate trials, with W3 not pumping. For each trial, record which wells and the river show contamination during the 260 days. Compare the first-detection times for affected wells.</li>
+ <li><b>Test pumping.</b> Repeat source B with moderate and then strong pumping at W3. Compare the percentages captured by the supply well and reaching the river, and compare which downstream wells detect tracer. How does increasing pumping change the plume? Does pumping prevent all downstream contamination?</li>
+ <li><b>Solve the mystery.</b> Use the field case results above to determine both the most likely pollution source and the most likely pumping level at W3. Test the candidate sources under moderate and strong pumping as needed. Support your conclusion with evidence from at least two monitoring locations, including detection timing or a location where tracer was not detected. Recommend one action to prevent further contamination.</li>`;
+ $("modelNote").textContent="Conceptual plan-view model of an unconfined aquifer. It assumes a regional groundwater gradient from west to east, an absorbing river boundary, simplified plume spreading through variations in tracer velocity, and local capture by a pumping well. Moderate and strong settings represent successively greater draw toward W3; they are relative strengths, not field-calibrated pumping rates. Monitoring wells indicate tracer passage within a small modeled area. The source labels represent potential pollution sources, but all trials use the same conservative tracer; no chemical-specific reactions, actual concentration, risk, or site forecasts are modeled.";
+ $("graphTitle").textContent="Mystery contamination case";
+ $("graphArea").classList.add("hidden");$("mysteryPanel").classList.remove("hidden");
+ // The field observations are computed with the same deterministic model to ensure a reproducible comparison.
+ const caseTrial=createTrial(sources[1],2);
+ for(let day=0;day<fieldDays;day++)advanceTrial(caseTrial);
+ $("mysteryPanel").innerHTML=`<p>Investigators know one of the three sites released pollution, but they do not know which. Records show that W3 was pumping continuously during the 260-day monitoring period, but the pump setting is missing. It was either <strong>moderate or strong</strong>. Their first detection results are shown below.</p>
+ <div class="case-layout"><table><thead><tr><th>Sample location</th><th>First detection</th></tr></thead><tbody>${gwWells.map((w,i)=>`<tr><td>${w.id} — ${w.name}</td><td>${detect(caseTrial.arrivals[i],true)}</td></tr>`).join("")}<tr><td>River</td><td>${detect(caseTrial.river,true)}</td></tr></tbody></table>
+ <div class="case-prompt"><h3>Which source and pumping level?</h3><p>Use your source trials to narrow the possibilities. Test moderate and strong pumping with the candidate source or sources. Compare the affected locations, the locations where no tracer was detected, and the timing of first detections. Record both conclusions and the evidence supporting them.</p><p class="muted">A match identifies the most likely source and pumping level in this simplified model, not proof of real-world conditions.</p></div></div>`;
+ resetGround();
+}
+function resetGround(){
+ stop();started=false;endReason="";time=0;
+ const source=sources.find(s=>s.id===$("source").value)||sources[0],pump=Number($("pump").value);
+ gw=createTrial(source,pump);$("pump").disabled=false;$("source").disabled=false;drawGround();updateRun();
+}
+function groundStep(){
+ if(endReason)return;started=true;$("pump").disabled=true;$("source").disabled=true;
+ for(let i=0;i<5&&gw.t<fieldDays;i++)advanceTrial(gw);
+ time=gw.t;
+ if(time>=fieldDays){endReason="Monitoring period complete (260 days). Record the results, then reset for another trial.";stop();}
+ drawGround();updateRun();
+}
+function pumpingStreamlines(level){
+ if(!level)return "";
+ let svg="";
+ // Show illustrative groundwater paths under the chosen well setting, calculated from the flow model.
+ for(const y0 of [120,165,205,235,250,265,295,335,380]){
+  let x=350,y=y0,points=[[gx(x),gy(y)]],capture=false;
+  for(let k=0;k<140;k++){
+   const [vx,vy]=localFlow(x,y,level);x+=vx*1.5;y+=vy*1.5;
+   if(Math.hypot(x-supply.x,y-supply.y)<14){capture=true;points.push([gx(supply.x),gy(supply.y)]);break;}
+   points.push([gx(x),gy(y)]);if(x>755||y<0||y>500)break;
+  }
+  const point=points[Math.floor((points.length-1)*.56)],next=points[Math.min(points.length-1,Math.floor((points.length-1)*.56)+1)];
+  const d=points.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  svg+=`<path d="${d}" fill="none" stroke="#247da6" stroke-width="${capture?1.9:1.3}" stroke-opacity="${capture?.8:.44}" stroke-dasharray="${capture?"7 4":"4 5"}" marker-end="url(#gwArrow)"/>`;
+  if(point&&next&&point!==next){const a=Math.atan2(next[1]-point[1],next[0]-point[0]);svg+=`<path d="M${point[0]-5*Math.cos(a)} ${point[1]-5*Math.sin(a)}L${point[0]+5*Math.cos(a)} ${point[1]+5*Math.sin(a)}" stroke="#247da6" stroke-width="1.4" opacity=".85" marker-end="url(#gwArrow)"/>`;}
+ }
+ return svg;
+}
+function drawGround(){
+ const counts=outcome(gw),done=!!endReason;
+ let svg=`<svg viewBox="0 0 680 508" role="img" aria-label="Map view of a groundwater aquifer with three pollution sources, five wells and a river">
+ <defs><pattern id="landDots" width="23" height="21" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1" fill="#b0a98b" opacity=".35"/><circle cx="16" cy="15" r="1.3" fill="#b0a98b" opacity=".25"/></pattern><marker id="gwArrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#267da1"/></marker><radialGradient id="wellInfluence"><stop stop-color="#2d93c1" stop-opacity=".28"/><stop offset=".75" stop-color="#2d93c1" stop-opacity=".09"/><stop offset="1" stop-color="#2d93c1" stop-opacity="0"/></radialGradient></defs>
+ <rect width="680" height="508" fill="#f9fcfd"/>
+ <text x="48" y="31" font-size="18" font-weight="700" fill="#183447">Aquifer map</text><text x="48" y="52" font-size="13" fill="#526b7a">${gw.pump?"Dashed flow paths show the effect of pumping at W3.":"Looking down from above — groundwater travels below the land."}</text>
+ <rect x="48" y="82" width="580" height="325" rx="5" fill="#f2ecdc" stroke="#c8c0a8"/>
+ <rect x="48" y="82" width="580" height="325" rx="5" fill="url(#landDots)"/>
+ <path d="M628 82H676V407H628Z" fill="#80c2e7" stroke="#3298cc" stroke-width="2"/>
+ <path d="M652 95Q643 135 653 175T652 255T652 335T652 395" fill="none" stroke="#d5f0fb" stroke-width="3"/>
+ <text x="652" y="242" font-weight="700" font-size="16" fill="#125c81" text-anchor="middle" transform="rotate(90 652 242)">River</text>
+ <path d="M48 427v8H628v-8" fill="none" stroke="#7897a6" stroke-width="1.4"/><text x="48" y="451" font-size="12" fill="#526b7a">West</text><text x="628" y="451" text-anchor="end" font-size="12" fill="#526b7a">East</text><text x="338" y="451" font-size="12" text-anchor="middle" fill="#526b7a">1,000 m across</text>
+ <g transform="translate(658 36)" stroke="#38586a" fill="#38586a"><path d="M0 22V0L-5 8M0 0L5 8" stroke-width="2" fill="none"/><text y="-5" text-anchor="middle" font-size="12" stroke="none">N</text></g>`;
+ if(gw.pump){const r=gw.pump===2?85:62;svg+=`<ellipse cx="${gx(supply.x)}" cy="${gy(supply.y)}" rx="${r}" ry="${r*.96}" fill="url(#wellInfluence)"/>`+pumpingStreamlines(gw.pump);}
+ if($("arrows").checked){
+  for(const x of [260,430,660,875])for(const y of [75,250,425]){
+   const [vx,vy]=localFlow(x,y,gw.pump),a=Math.atan2(vy*.65,vx*.58),px=gx(x),py=gy(y),ex=px+18*Math.cos(a),ey=py+18*Math.sin(a);
+   svg+=`<path d="M${px-12*Math.cos(a)} ${py-12*Math.sin(a)}L${ex} ${ey}" stroke="#267da1" stroke-opacity=".8" stroke-width="2.5" marker-end="url(#gwArrow)" fill="none"/>`;
+  }
+
+ }
+ for(const s of sources){const x=gx(s.x),y=gy(s.y),sel=gw.source.id===s.id;svg+=`<g><rect x="${x-12}" y="${y-12}" width="24" height="24" rx="4" fill="${sel?"#cf6338":"#fff"}" stroke="${sel?"#9d4021":"#776b58"}" stroke-width="${sel?2.5:1.5}"/><text x="${x}" y="${y+5}" text-anchor="middle" font-weight="bold" font-size="15" fill="${sel?"white":"#514837"}">${s.id}</text><text x="${x+19}" y="${y-16}" font-size="13" font-weight="700" fill="#604f3f" paint-order="stroke" stroke="#f8f4e9" stroke-width="3">${s.name}</text></g>`;}
+ if(started){
+  for(const p of gw.particles){if(p.state==="moving")svg+=`<circle cx="${gx(p.x)}" cy="${gy(p.y)}" r="3.9" fill="#d45c35" opacity=".55" />`;else if(p.state==="river")svg+=`<circle cx="${gx(1000)+5}" cy="${gy(p.y)}" r="3.2" fill="#d45c35" opacity=".5"/>`;}
+ }
+ for(let i=0;i<gwWells.length;i++){const w=gwWells[i],x=gx(w.x),y=gy(w.y),det=gw.arrivals[i]!==null,pump=i===2&&gw.pump;
+ svg+=`<g>${pump?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#2b6d91" stroke-width="1.6" stroke-dasharray="4 3"/>`:""}${det?`<circle cx="${x}" cy="${y}" r="15" fill="#f8cfb4" stroke="#bd4e28" stroke-width="2.2"/>`:""}<circle cx="${x}" cy="${y}" r="8.5" fill="#fff" stroke="#174d70" stroke-width="2.3"/><circle cx="${x}" cy="${y}" r="3.1" fill="${det?"#c94c26":"#217eac"}"/><text x="${x}" y="${y-20}" font-size="14" font-weight="700" text-anchor="middle" fill="#183447" paint-order="stroke" stroke="#fff" stroke-width="3">${w.id}${pump?" ("+pumpNames[gw.pump]+")":""}</text>${i===2&&counts.captured?`<text x="${x}" y="${y+38}" font-size="12" font-weight="700" text-anchor="middle" fill="#9d4021" paint-order="stroke" stroke="#fff" stroke-width="3">${pct(counts.captured,gw)} captured</text>`:""}</g>`;}
+ svg+=`<g font-size="12" fill="#526b7a"><circle cx="58" cy="482" r="7" fill="#fff" stroke="#174d70" stroke-width="2"/><text x="70" y="486">Monitoring well</text><circle cx="215" cy="482" r="7" fill="#f8cfb4" stroke="#bd4e28" stroke-width="2"/><text x="228" y="486">Tracer detected</text><circle cx="375" cy="482" r="5" fill="#d45c35" opacity=".8"/><text x="386" y="486">Tracer plume</text><path d="M513 482H535" stroke="#267da1" stroke-width="2.5" marker-end="url(#gwArrow)"/><text x="542" y="486">Flow</text></g></svg>`;
+ $("visual").innerHTML=svg;
+ $("metrics").innerHTML=`<div class="metric"><span>Elapsed days</span><b>${gw.t} / ${fieldDays}</b></div><div class="metric"><span>Captured by W3</span><b>${pct(counts.captured,gw)}</b></div><div class="metric"><span>Reached river</span><b>${pct(counts.river,gw)}</b></div>`;
+ $("arrivals").innerHTML=gwWells.map((w,i)=>`<tr><td><strong>${w.id}</strong> <span class="muted">${w.name}</span></td><td>${fmt(waterElevation(w.x),1)}</td><td>${detect(gw.arrivals[i],done)}</td></tr>`).join("")+`<tr><td><strong>River</strong></td><td>100</td><td>${detect(gw.river,done)}</td></tr>`;
+ $("status").textContent=endReason||(!started?"Choose a source. Use the well elevations to predict the tracer's path before releasing it.":`Tracer still moving in the aquifer: ${pct(counts.moving,gw)}. Orange rings identify locations where tracer has been detected.`+(gw.pump?" Blue dashed paths show water being drawn toward or passing the pumping well.":""));
+ $("status").classList.toggle("end",done);
+}
+function configureRun(step){$("run").onclick=()=>{if(endReason)return;if(timer!==null){stop();updateRun();}else{step();if(!endReason){timer=setInterval(step,active===2?160:configs[active].interval);updateRun();}}};$("step").onclick=()=>{stop();step();updateRun();};}
+function load(i){
+ stop();active=i;[0,1,2].forEach(n=>$("tab"+n).setAttribute("aria-selected",String(n===i)));$("lab").setAttribute("aria-labelledby","tab"+i);
+ if(i===2){setupGround();configureRun(groundStep);}
+ else{$("graphArea").classList.remove("hidden");$("mysteryPanel").classList.add("hidden");const c=configs[i];rates=c.controls.map(a=>a[3]);$("heading").textContent=c.title;$("intro").textContent=c.intro;$("visual").innerHTML=i===0?bucketSVG:lakeSVG;$("tasks").innerHTML=c.tasks.map(t=>"<li>"+t+"</li>").join("");$("modelNote").textContent=c.note;$("graphTitle").textContent="Storage through time";$("graphNote").textContent="Storage is plotted on a fixed vertical scale from empty to full capacity. The graph updates as the experiment runs."; $("legend").innerHTML="<span>Water storage</span>";renderControls();resetBalance();configureRun(stepBalance);}
+}
+for(let i=0;i<3;i++)$("tab"+i).onclick=()=>load(i);
+$("csv").onclick=()=>{
+ if(active===2)return;let content;
+ {const c=configs[active];content=[c.period,"Storage ("+c.units+")","Total input","Actual output","Overflow rate",...c.controls.map(a=>a[0])].join(",")+"\n"+history.map(r=>[r.t,r.s,r.in,r.out,r.spill,...r.parts].join(",")).join("\n");}
+ const u=URL.createObjectURL(new Blob([content],{type:"text/csv"})),a=document.createElement("a");a.href=u;a.download=["bucket_observations.csv","lake_observations.csv"][active];a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+load(0);
+</script>
+</body>
+</html>
