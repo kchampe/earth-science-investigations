@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waves, Coastal Currents and Tides</title>
+<style>
+:root{--ink:#173544;--muted:#53707d;--navy:#145778;--teal:#187e82;--line:#c9dce2;--pale:#edf5f7;--sand:#edce94;--accent:#d47b3a;background:#edf4f6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1140px;margin:auto;padding:25px 22px 40px}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.5px;margin:0 0 7px}h2{font-size:23px;margin:0 0 8px}h3{font-size:16px;margin:0 0 8px}p{line-height:1.5;margin:5px 0 11px}.muted{font-size:13px;color:var(--muted)}nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0 12px}nav button{text-align:left;padding:11px 13px;font-weight:700}nav button[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:white}button,select{font:inherit;color:var(--ink);background:white;border:1px solid #a4bcc7;border-radius:7px;padding:9px 12px;cursor:pointer}button:hover{background:#e7f1f4}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #efad59;outline-offset:2px}button.primary{background:var(--navy);color:white;border-color:var(--navy);font-weight:700}button.primary:hover{background:#0e4865}.card{border:1px solid var(--line);border-radius:12px;background:white;padding:19px;margin:12px 0;box-shadow:0 1px 2px #17354408}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr);gap:18px;align-items:start}.stage{min-width:0;border:1px solid #b9d1d8;border-radius:9px;overflow:hidden;background:#f9fcfd}canvas{display:block;width:100%;height:auto}.controls{min-width:0;display:grid;gap:12px}.controls label{font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:7px}.controls select{max-width:62%;font-size:14px;padding:7px}.range{display:grid;gap:5px}.range input{width:100%;accent-color:var(--navy)}.range strong{color:var(--navy);white-space:nowrap}.check{justify-content:flex-start!important;font-weight:normal!important}.check input{width:17px;height:17px;margin:0 5px 0 0;accent-color:var(--navy)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.status{font-size:13px;line-height:1.45;border:1px solid #b9d7e1;background:#eef7fa;border-radius:7px;padding:10px}.status.finished{background:#fff4df;border-color:#e9c88c}.readouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.readout{min-width:0;background:var(--pale);border-radius:7px;padding:9px 10px}.readout span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.readout b{color:var(--navy);font-size:20px;white-space:nowrap}.task{padding:14px 16px;border-left:4px solid var(--teal);background:#f0f7f7;border-radius:6px;margin:15px 0 0}.task h3{margin:0 0 6px}.task ol{margin:0;padding-left:20px;font-size:14px;line-height:1.55}.task li+li{margin-top:4px}.notes{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:9px;margin:13px 0 0;line-height:1.45}.legend{display:flex;flex-wrap:wrap;gap:8px 17px;font-size:12px;color:var(--muted);margin:8px 3px 1px}.legend span{display:flex;align-items:center;gap:5px}.swatch{display:inline-block;width:12px;height:12px;border-radius:3px}.dot{border-radius:50%;width:11px;height:11px}[hidden]{display:none!important}.small-readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}.bar{height:6px;background:#dce9ec;border-radius:5px;overflow:hidden}.bar>div{height:100%;background:var(--teal);width:0}.subheading{margin-top:18px}.tideviews{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px}.tideviews .stage{display:flex;align-items:center}.tideviews canvas{width:100%}.chart{margin-top:12px}.legend .line{height:3px;width:14px;border-radius:0}.phase-controls{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.phase-controls button{font-size:13px;padding:8px 5px}.phase-controls button[aria-pressed="true"]{background:#e3f1f5;border:2px solid #297d9d;padding:7px 4px;font-weight:bold}.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.shore-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}.shore-stat{background:#edf5f7;padding:10px;border-radius:7px;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:baseline;font-size:12px}.shore-stat b{grid-column:1/-1;color:var(--navy);font-size:14px;border-bottom:1px solid #c9dce2;padding-bottom:5px}.shore-stat span{color:var(--muted)}.shore-stat strong{color:var(--ink);white-space:nowrap}.period-note{background:#f1f7f9;margin-top:7px;padding:8px 12px;border-radius:7px;font-size:13px;color:var(--ink);text-align:center}.period-note b{color:var(--navy)}@media(max-width:850px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.controls .actions,.controls .status,.controls .wide{grid-column:1/-1}.tideviews{grid-template-columns:1fr 1fr}}@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.shore-stat{grid-template-columns:1fr;gap:3px}.shore-stat b{font-size:12px}.shore-stat strong{margin-bottom:4px}main{padding:13px 10px 28px}.card{padding:12px}.controls{grid-template-columns:1fr}.readout b{font-size:16px}.readout{padding:8px 6px}nav{gap:5px}nav button{font-size:12px;padding:9px 6px}h2{font-size:20px}.tideviews{grid-template-columns:1fr}.phase-controls button{font-size:14px}.task{padding:11px}}
+.stopwatch{border:1px solid #aacbd7;background:#f3f9fb;border-radius:9px;padding:12px;display:grid;gap:8px}.timer-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:700}.timer-head output{font-size:26px;letter-spacing:-.8px;font-variant-numeric:tabular-nums;color:#145778}.depth-legend{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:9px;font-size:12px}.depth-legend span{padding:5px 8px;border-radius:4px;font-weight:700}.depth-legend b{margin-right:4px}.ref-table{width:100%;font-size:12px;border-collapse:collapse;margin-top:9px;text-align:right}.ref-table th:first-child{text-align:left}.ref-table th,.ref-table td{padding:7px 5px;border-bottom:1px solid #c9dce2}.ref-table thead th{color:#53707d}.time-lapse{width:100%;font-weight:700;margin-bottom:8px;color:#145778}.ref-table td{white-space:nowrap}.ref-table tbody th{font-weight:normal}.progress-label{margin-bottom:4px}
+</style>
+</head>
+<body><main>
+<header><h1>Waves, Coastal Currents and Tides</h1><p>Explore how moving water carries energy, redistributes beach sediment, and changes water level along the shore.</p></header>
+<nav role="tablist" aria-label="Investigations">
+<button id="tab-deep" role="tab" aria-selected="true" aria-controls="deep">1. Wave anatomy</button>
+<button id="tab-wave" role="tab" aria-selected="false" aria-controls="wave">2. Approaching shore</button>
+<button id="tab-refract" role="tab" aria-selected="false" aria-controls="refract">3. Wave refraction</button>
+<button id="tab-drift" role="tab" aria-selected="false" aria-controls="drift">4. Longshore transport</button>
+<button id="tab-tide" role="tab" aria-selected="false" aria-controls="tide">5. Tides</button>
+<button id="tab-physics" role="tab" aria-selected="false" aria-controls="physics">Wave physics (optional)</button>
+</nav>
+<section class="card section" id="deep" role="tabpanel" aria-labelledby="tab-deep">
+<h2>Wave anatomy and particle motion</h2>
+<p>Measure wave speed with the ruler and stopwatch. Then compare wave properties and the particle paths below the floating marker.</p>
+<div class="layout"><div>
+<div class="stage"><canvas id="deepCanvas" width="850" height="510" role="img" aria-label="Zoomed view of ocean waves with a vertical column of circular orbital paths that decrease in size with depth"></canvas></div>
+<div class="legend"><span><i class="swatch dot" style="background:#ffb648"></i>Floating marker</span><span><i class="swatch" style="background:#ffdf7e;transform:rotate(45deg);border:1px solid #9d7129;width:10px;height:10px"></i>Tagged wave crest</span><span><i class="swatch dot" style="background:#c6eca7"></i>Water particles</span><span><i class="swatch line" style="background:#e4d07b"></i>Approximate wave base</span></div>
+<div class="readouts"><div class="readout"><span>Wavelength</span><b id="deepL">18 m</b></div><div class="readout"><span>Wave height</span><b id="deepH">2.0 m</b></div><div class="readout"><span>Approximate wave base</span><b id="deepBase">9 m</b></div></div>
+</div><div class="controls">
+<label for="deepLength">Wavelength<select id="deepLength"><option value="18" selected>18 m</option><option value="30">30 m</option></select></label>
+<label for="deepHeight">Wave height<select id="deepHeight"><option value="1">1 m</option><option value="2" selected>2 m</option></select></label>
+<label class="check"><input type="checkbox" id="deepGuides" checked>Show wave labels and orbital paths</label>
+<div class="actions"><button class="primary" id="deepRun">Run waves</button><button id="deepReset">Reset</button></div>
+<div class="stopwatch wide">
+<div class="timer-head"><span>Stopwatch</span><output id="deepTimer" aria-label="Elapsed stopwatch time">0.00 s</output></div>
+<div class="actions"><button id="timerToggle">Start timer</button><button id="timerReset">Clear timer</button></div>
+<div class="muted" id="timerNote">Measures simulated seconds. Pausing the waves also pauses elapsed time.</div>
+</div>
+<div class="status" id="deepStatus">Ready. Start the waves and time the crest between gates A and B.</div>
+</div></div>
+<div class="task"><h3>Investigate</h3><ol>
+<li><b>Measure speed.</b> Read the positions of gates A and B on the bottom ruler. Run the waves; start the stopwatch as the highlighted crest reaches A and stop it at B. Calculate speed = distance ÷ elapsed time (m/s).</li>
+<li><b>Measure period.</b> Reset the wave train and clear the stopwatch. At gate A, start timing when a crest passes and stop when the next crest passes the same gate. This is the period, T. Calculate frequency = 1 ÷ T (Hz), then speed = frequency × wavelength. Compare with your first measurement.</li>
+<li><b>Change height.</b> Keep wavelength fixed and repeat the speed measurement for the other wave height. Does wave height change the speed in this model?</li>
+<li><b>Change wavelength.</b> Repeat the speed and period measurements at the longer wavelength. How does wavelength affect speed and approximate wave base? Compare particle paths at different depths.</li>
+</ol></div>
+<p class="notes">The model uses the linear deep-water dispersion relationship. The stopwatch follows model time, not wall-clock time, and the clock pauses with the animation. Green orbital paths are magnified for visibility; motion at one-half wavelength is small, not zero.</p>
+</section>
+
+<section class="card section" id="wave" role="tabpanel" aria-labelledby="tab-wave" hidden>
+<h2>How do waves change as they approach shore?</h2>
+<p>Follow one continuous wave train as it moves into shallower water. Follow the orbit diagrams beneath each crest. Watch the lower part lag behind, the crest steepen and lean forward near B, and the wave curl over and plunge near C, producing a splash and whitewater that travels toward the beach.</p>
+<div class="layout"><div>
+<div class="stage"><canvas id="waveCanvas" width="850" height="510" role="img" aria-label="Waves shoaling and breaking over a sloping seafloor, with circular and flattened particle orbit diagrams and arrows for swash and backwash"></canvas></div>
+<div class="legend"><span><i class="swatch dot" style="background:#b9e4a2"></i>Water particles</span><span><i class="swatch line" style="background:#68d6eb"></i>Wave crests</span><span><i class="swatch line" style="background:#f9c269"></i>Motion arrows</span></div>
+<div class="shore-stats" aria-label="Wave characteristics by zone">
+<div class="shore-stat"><b>A · Offshore</b><span>Wavelength</span><strong id="offL"></strong><span>Speed</span><strong id="offV"></strong><span>Wave height</span><strong id="offH"></strong><span>Water depth</span><strong id="offD"></strong></div>
+<div class="shore-stat"><b>B · Shallow water</b><span>Wavelength</span><strong id="nearL"></strong><span>Speed</span><strong id="nearV"></strong><span>Wave height</span><strong id="nearH"></strong><span>Water depth</span><strong id="nearD"></strong></div>
+<div class="shore-stat"><b>C · Breaking wave</b><span>Wavelength</span><strong id="breakL"></strong><span>Speed</span><strong id="breakV"></strong><span>Wave height</span><strong id="breakH"></strong><span>Water depth</span><strong id="breakD"></strong></div>
+</div>
+<div class="period-note">Period: <b id="shoalT">—</b> everywhere along this wave train</div>
+</div><div class="controls">
+<label class="check"><input id="shoalGuides" type="checkbox" checked>Show orbital paths and shore-motion arrows</label>
+<div class="actions"><button class="primary" id="waveRun">Run waves</button><button id="waveReset">Reset</button></div>
+<div class="status" id="waveStatus">Ready. Watch a crest move from offshore toward the beach. Compare its spacing and speed at each marked zone.</div>
+</div></div>
+<div class="task"><h3>Investigate</h3><ol><li>Watch the waves move toward shore. Compare their speed and the distance between crests at each station. Which decreases?</li><li>Compare the orbital paths offshore and in shallow water. What happens to the lower part of the wave as the seabed becomes shallower? Where does the crest begin to lean forward and overturn?</li><li>Follow the swash and backwash arrows on the beach. Does the period change along this wave train?</li></ol></div>
+<p class="notes">Shoaling uses a fixed-period wave, depth-dependent dispersion, wave-energy flux and depth-limited breaking. Interaction with the seabed slows wave propagation; bottom friction also reduces near-bed motion. The moving orbit diagrams are illustrative guides that follow the wave crest, not individual water parcels moving to shore. The nonlinear vertical depth scale, orbit sizes, forward tilt, breaking and swash are exaggerated for visibility.</p>
+</section>
+
+<section class="card section" id="refract" role="tabpanel" aria-labelledby="tab-refract" hidden>
+<h2>Why do waves bend around headlands?</h2>
+<p>Compare a straight shoreline with a protruding headland and bays. Compare wavefront spacing and the labeled depths along a single offshore transect. Rays show the direction wave energy travels.</p>
+<div class="layout"><div>
+<div class="stage"><canvas id="refractCanvas" width="850" height="500" role="img" aria-label="Overhead wave refraction model showing wavefronts bending around a headland and water energy rays converging on the headland and diverging in the bays"></canvas></div>
+<div class="legend"><span><i class="swatch line" style="background:#56abc1"></i>Wavefront</span><span><i class="swatch line" style="background:#e5ac53"></i>Wave-energy ray</span><span><i class="swatch" style="background:#d89661"></i>Headland</span><span><i class="swatch" style="background:#edce94"></i>Beach</span><span><i class="swatch line" style="background:#dbec95"></i>Offshore wave-base depth contour</span></div>
+<div class="depth-legend" aria-label="Water depth legend"><b>Water depth (m)</b><span style="background:#abdfd1;color:#173544">0–5</span><span style="background:#78c3c4;color:#173544">5–10</span><span style="background:#399bac;color:white">10–22.5</span><span style="background:#206780;color:white">22.5–42</span></div>
+<div class="readouts"><div class="readout"><span>Offshore wavelength</span><b>45 m</b></div><div class="readout"><span>Offshore wave base ≈ λ/2</span><b>22.5 m</b></div><div class="readout"><span>Wave period</span><b id="refPeriod">—</b></div></div>
+<table class="ref-table"><thead><tr><th>Same offshore transect</th><th>Depth</th><th>Local speed</th><th>Local λ</th></tr></thead><tbody><tr><th id="refALabel">A · in front of point</th><td id="refAD"></td><td id="refAV"></td><td id="refAL"></td></tr><tr><th id="refBLabel">B · in front of bay</th><td id="refBD"></td><td id="refBV"></td><td id="refBL"></td></tr></tbody></table>
+</div><div class="controls">
+<label for="refractShape">Shoreline<select id="refractShape"><option value="point">Headland and bays</option><option value="straight">Straight</option></select></label>
+<label class="check"><input type="checkbox" id="showRays" checked>Show wave-energy rays</label>
+<label class="check"><input type="checkbox" id="showPredicted">Show likely erosion and deposition</label>
+<div class="actions"><button class="primary" id="refractRun">Run waves</button><button id="refractReset">Reset coast</button></div>
+<div class="wide"><button class="time-lapse" id="erosionRun">⏩ Fast-forward erosion</button><div class="progress-label"><span>Coastal change (illustrative)</span><span id="erosionPct">0%</span></div><div class="bar"><div id="erosionBar"></div></div></div>
+<div class="status" id="refractStatus">Ready. Compare the spacing of rays in front of the point and inside the bays.</div>
+</div></div>
+<div class="task"><h3>Investigate</h3><ol><li>Compare the water depth at A and B with the offshore wave base. Which part of the wave starts feeling the bottom first? Compare local wavelength and speed.</li><li>Run the waves and watch the rays. Why does the wavefront bend? Where do rays converge and spread apart?</li><li>Predict where erosion is favored and where sand tends to collect. Turn on the prediction layer. Then <b>fast-forward erosion</b> and compare the original and final shoreline. What happens to the headland and bays?</li></ol></div>
+<p class="notes">Wavefronts use the linear dispersion equation at a fixed period with the same depth field shown by the colors. The 22.5 m contour marks the approximate offshore wave base; slowing is gradual, not a sharp threshold. Rays indicate relative focusing. The fast-forward is an illustrative headland-retreat and bay-infill scenario, not a sediment-budget or erosion-rate forecast.</p>
+</section>
+
+<section class="card section" id="drift" role="tabpanel" aria-labelledby="tab-drift" hidden>
+<h2>How does wave direction affect a beach?</h2>
+<p>Watch wave crests bend as they slow in shallow water. Compare how sand moves along the coast with and without a coastal structure.</p>
+<div class="layout"><div>
+<div class="stage"><canvas id="driftCanvas" width="850" height="480" role="img" aria-label="Animated overhead beach showing bending wave crests, swash and backwash, alongshore-moving sand and an optional coastal groin"></canvas></div>
+<div class="legend"><span><i class="swatch line" style="background:#91dce6"></i>Wave crests</span><span><i class="swatch" style="background:#d8a342"></i>Sand</span><span><i class="swatch line" style="background:#299ca1"></i>Water motion</span><span><i class="swatch line" style="background:#f6bd36"></i>Initial shoreline</span></div>
+<div class="readouts"><div class="readout"><span>Model time</span><b id="coastDay">0.0 days</b></div><div class="readout"><span>Left-side beach</span><b id="leftWidth">Unchanged</b></div><div class="readout"><span>Right-side beach</span><b id="rightWidth">Unchanged</b></div></div>
+</div><div class="controls">
+<div class="range"><label for="waveAngle">Wave approach <strong id="waveAngleVal">30° from left</strong></label><input type="range" min="-50" max="50" step="10" value="30" id="waveAngle"><div class="muted">Negative: from right · 0°: straight on · positive: from left</div></div>
+<label for="structure">Coastal structure<select id="structure"><option value="none">None</option><option value="groin">Groin</option></select></label>
+<label class="check"><input id="driftArrows" type="checkbox" checked>Show swash, backwash and transport arrows</label>
+<div class="actions"><button class="primary" id="driftRun">Run 12 days</button><button id="driftReset">Reset beach</button></div>
+<div class="status" id="driftStatus">Ready. First compare angled waves with waves arriving straight toward the coast.</div>
+<div class="wide"><div class="progress-label"><span>Time</span><span id="coastPct">0%</span></div><div class="bar"><div id="coastBar"></div></div></div>
+</div></div>
+<div class="task"><h3>Investigate</h3><ol><li>Run angled waves without a structure. Observe the wave crests, swash and backwash. Predict the direction in which sand will move.</li><li>Reset and place the groin. Run the same waves. Which side gains beach sand and which side loses it? Explain the different results.</li><li>Reverse the approach angle and run again. Does the pattern reverse? Try 0° waves. What happens when there is little or no modeled longshore transport?</li></ol></div>
+<p class="notes">This is a conceptual sediment budget, not a shoreline forecast. Wave directions are refracted over simplified shore-parallel depth contours. The beach starts with uniform sand, boundary sand supply is fixed, and the groin blocks most modeled alongshore transport. The beach width changes are exaggerated for visibility. Waves, sand and model days use different visual time scales.</p>
+</section>
+
+<section class="card section" id="tide" role="tabpanel" aria-labelledby="tab-tide" hidden>
+<h2>Why doesn't the tidal range stay the same?</h2>
+<p>Change the position of the Moon relative to the Sun. Observe the idealized tidal envelope, then compare water-level changes for three coastlines.</p>
+<div class="layout"><div>
+<div class="tideviews">
+<div class="stage"><canvas id="orbitCanvas" width="425" height="315" role="img" aria-label="Diagram of Sun, Earth and Moon showing the changing idealized tidal envelope"></canvas></div>
+<div class="stage"><canvas id="beachCanvas" width="495" height="315" role="img" aria-label="Animated side view showing sea level rising and falling on a sloping beach"></canvas></div></div>
+<div class="stage chart"><canvas id="tideGraph" width="850" height="275" role="img" aria-label="Graph of model tide level over 48 hours with a time cursor"></canvas></div>
+<div class="readouts"><div class="readout"><span>Model time</span><b id="tideTime">0.0 h</b></div><div class="readout"><span>Water level</span><b id="tideLevel">0.0 m</b></div><div class="readout"><span>48-hour range</span><b id="tideRange">3.2 m</b></div></div>
+</div><div class="controls">
+<div class="wide"><label>Moon phase</label><div class="phase-controls" id="phases"><button data-phase="0" aria-pressed="true">New moon</button><button data-phase="90" aria-pressed="false">First quarter</button><button data-phase="180" aria-pressed="false">Full moon</button><button data-phase="270" aria-pressed="false">Third quarter</button></div></div>
+<label for="coastType">Coastal site<select id="coastType"><option value="A">Coast A</option><option value="B">Coast B</option><option value="C" selected>Coast C</option></select></label>
+<div class="range"><label for="tideScrub">Time in model <strong id="tideScrubVal">0.0 h</strong></label><input type="range" min="0" max="48" step=".1" value="0" id="tideScrub"></div>
+<div class="actions"><button id="tideRun" class="primary">Run 48 hours</button><button id="tideReset">Reset time</button></div>
+<div class="status" id="tideStatus">Ready. Compare the range at new moon and first quarter, then compare the number and heights of daily highs and lows at each coast.</div>
+</div></div>
+<div class="task"><h3>Investigate</h3><ol><li>Keep the coastal site fixed. Compare the new, first quarter, full and third quarter Moon settings. Use the graph and range readout to determine which configurations produce spring and neap tides.</li><li>At a single Moon phase, compare Coast A, B and C. Count highs and lows over roughly one lunar day. Describe whether consecutive highs are approximately equal. Match each site to diurnal, semidiurnal or mixed semidiurnal tides.</li><li>Play or scrub the time slider. Observe the waterline as the tide rises and falls; explain why the width of the exposed beach is not constant through the day.</li></ol></div>
+<p class="notes">Illustrative model, not NOAA predictions: the idealized tidal envelope combines lunar and solar tidal forcing; the three graphs use synthetic tidal constituents with a lunar day of about 24.84 h. Real tidal ranges, timing and patterns depend on geography, bathymetry and many additional constituents. The Moon phase is held fixed for each 48-hour experiment. Sun/Earth/Moon spacing, water bulges and the beach are not to scale.</p>
+</section>
+<section class="card section" id="physics" role="tabpanel" aria-labelledby="tab-physics" hidden>
+<h2>Optional extension: the physics of waves</h2>
+<p>Explore three properties of waves using simple models. Compare what happens to the shape, direction or speed of the wave train.</p>
+<div class="layout"><div>
+<div class="stage"><canvas id="physicsCanvas" width="850" height="470" role="img" aria-label="Wave physics models demonstrating interference, reflection and dispersion"></canvas></div>
+</div><div class="controls">
+<label for="physMode">Experiment<select id="physMode"><option value="interf">Interference</option><option value="reflect">Reflection (wave graphs)</option><option value="seawall">Reflection at a seawall (water)</option><option value="disperse">Dispersion</option></select></label>
+<label id="phaseControl" for="physPhase">Relative phase<select id="physPhase"><option value="0">Crests align (0°)</option><option value="90">Offset (90°)</option><option value="180">Crest meets trough (180°)</option></select></label>
+<label class="check" id="wallOverlayControl" hidden><input id="wallOverlay" type="checkbox" checked>Show incoming and reflected wave components</label><div class="actions"><button class="primary" id="physRun">Run</button><button id="physReset">Reset</button></div>
+<div class="status" id="physStatus">Ready. Choose an experiment and run it.</div>
+</div></div>
+<div class="task"><h3 id="physicsTaskTitle">Investigate interference</h3><ol id="physicsTasks"></ol></div>
+<p class="notes">These are idealized one-dimensional demonstrations. Interference adds surface elevations, reflection uses an ideal vertical wall, the seawall experiment uses two incoming crests, which briefly interfere with the reflected wave train and then travel back offshore, and dispersion shows the progression of wave packets in deep water. The displayed scales may be exaggerated for visibility.</p>
+</section>
+
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), rad=Math.PI/180, TAU=2*Math.PI, g=9.81, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), lerp=(a,b,t)=>a+(b-a)*t;
+const colors={ink:'#173544',blue:'#155f81',muted:'#59727d',sand:'#edce94',darkSand:'#c4a36c',water:'#2486a6'};
+function canvas(id){const c=$(id);return c.getContext('2d')}
+function clear(c,w,h,color){c.fillStyle=color;c.fillRect(0,0,w,h)}
+function font(c,size=15,bold=false){c.font=(bold?'bold ':'')+size+'px Arial, sans-serif'}
+function text(c,s,x,y,{size=15,color=colors.ink,bold=false,align='left',halo=false}={}){c.save();font(c,size,bold);c.textAlign=align;c.textBaseline='middle';if(halo){c.strokeStyle='#f8fbfc';c.lineWidth=4;c.lineJoin='round';c.strokeText(s,x,y)}c.fillStyle=color;c.fillText(s,x,y);c.restore()}
+function line(c,x1,y1,x2,y2,color='#173544',width=1.5,dash=[]){c.save();c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=width;c.setLineDash(dash);c.stroke();c.restore()}
+function arrow(c,x1,y1,x2,y2,color='#173544',w=2,head=8){const a=Math.atan2(y2-y1,x2-x1);line(c,x1,y1,x2,y2,color,w);c.fillStyle=color;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-head*Math.cos(a-.52),y2-head*Math.sin(a-.52));c.lineTo(x2-head*Math.cos(a+.52),y2-head*Math.sin(a+.52));c.closePath();c.fill()}
+function dot(c,x,y,r,color,stroke=null){c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=1.6;c.stroke()}}
+function ellipse(c,x,y,rx,ry,fill,stroke=null,w=1){c.beginPath();c.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,TAU);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke()}}
+let active='deep';
+const sections=['deep','wave','refract','drift','tide','physics'];
+function chooseTab(s){active=s;deep.running=wave.running=refract.running=drift.running=tide.running=physics.running=false;refract.eroding=false;sections.forEach(k=>{$(k).hidden=k!==s;$('tab-'+k).setAttribute('aria-selected',k===s)});refreshAllButtons();render()}
+sections.forEach(s=>$('tab-'+s).addEventListener('click',()=>chooseTab(s)));
+
+const deep={time:0,running:false,end:32,L:18,H:2,guides:true,timer:0,timing:false,timerStart:0};
+const depthScale=15,deepY0=121,deepX0=48,deepScale=15,deepMaxX=50,gateA=5,gateB=45;
+function deepSpeed(){return Math.sqrt(g*deep.L/TAU)}
+function stopwatchValue(){return deep.timer+(deep.timing?deep.time-deep.timerStart:0)}
+function updateTimer(){$('deepTimer').textContent=Math.max(0,stopwatchValue()).toFixed(2)+' s';$('timerToggle').textContent=deep.timing?'Stop timer':'Start timer'}
+function stopTimer(){if(deep.timing){deep.timer=stopwatchValue();deep.timing=false}updateTimer()}
+function clearTimer(){deep.timer=0;deep.timing=false;deep.timerStart=deep.time;updateTimer()}
+function readDeep(){deep.L=+$('deepLength').value;deep.H=+$('deepHeight').value;deep.guides=$('deepGuides').checked;$('deepL').textContent=deep.L+' m';$('deepH').textContent=deep.H.toFixed(1)+' m';$('deepBase').textContent=(deep.L/2)+' m'}
+function renderDeep(){
+ const c=canvas('deepCanvas');clear(c,850,510,'#f3fafc');const X=x=>deepX0+x*deepScale,Y=d=>deepY0+d*depthScale,k=TAU/deep.L,T=deep.L/deepSpeed(),w=TAU/T,ph=x=>k*x-w*deep.time,eta=x=>deep.H/2*Math.cos(ph(x));
+ const gr=c.createLinearGradient(0,deepY0,0,430);gr.addColorStop(0,'#439fbb');gr.addColorStop(1,'#185674');
+ c.beginPath();c.moveTo(X(0),Y(-eta(0)));for(let x=.2;x<=deepMaxX+.1;x+=.2)c.lineTo(X(x),Y(-eta(x)));c.lineTo(X(deepMaxX),Y(20));c.lineTo(X(0),Y(20));c.closePath();c.fillStyle=gr;c.fill();
+ for(let d=0;d<=20;d+=5){line(c,X(0),Y(d),X(deepMaxX),Y(d),'rgba(244,252,255,.28)',1,[4,5]);text(c,d+' m',40,Y(d),{size:13,align:'right',color:colors.muted})}
+ c.fillStyle='#d7ba88';c.fillRect(X(0),Y(20),X(deepMaxX)-X(0),20);
+ // Fixed measurement gates and ruler; neither follows the waves.
+ for(let [x,l] of [[gateA,'A'],[gateB,'B']]){
+  line(c,X(x),88,X(x),443,'rgba(237,225,255,.78)',1.7,[6,5]);
+  c.fillStyle='#f1ebf8';c.beginPath();c.roundRect(X(x)-12,68,24,22,5);c.fill();text(c,l,X(x),79,{align:'center',size:13,bold:true,color:'#794aa0'});
+  line(c,X(x),441,X(x),464,'#795597',2);
+ }
+ c.beginPath();for(let x=0;x<=deepMaxX+.1;x+=.2){x===0?c.moveTo(X(x),Y(-eta(x))):c.lineTo(X(x),Y(-eta(x)))}c.strokeStyle='#e9fdff';c.lineWidth=2.8;c.stroke();
+ text(c,'Deep water',55,19,{size:16,bold:true});arrow(c,172,19,290,19,'#145778',2.3,10);text(c,'Wave travels',305,19,{size:13,color:colors.muted});text(c,'A / B: fixed timing gates',798,20,{size:12,align:'right',color:'#795597',bold:true});
+ if(deep.guides){
+  const q=((w*deep.time)%TAU+TAU)%TAU,xc=q/k,xc2=xc+deep.L;
+  if(xc2<=deepMaxX){const y=48;line(c,X(xc),y,X(xc2),y,'#648798',1.5);arrow(c,X(xc)+10,y,X(xc),y,'#648798',1.5,6);arrow(c,X(xc2)-10,y,X(xc2),y,'#648798',1.5,6);text(c,'Wavelength = '+deep.L+' m',(X(xc)+X(xc2))/2,y-10,{size:13,align:'center',color:'#456a7b',bold:true})}
+  else{text(c,'Wavelength = '+deep.L+' m',425,44,{size:13,align:'center',color:'#456a7b',bold:true})}
+  const bx=X(1.8),yb=Y(deep.H/2),yt=Y(-deep.H/2);line(c,bx,yt,bx,yb,'#ffc264',2.5);line(c,bx-5,yt,bx+5,yt,'#ffc264',2.5);line(c,bx-5,yb,bx+5,yb,'#ffc264',2.5);text(c,'Height',bx+10,deepY0+deep.H*7+13,{size:12,bold:true,color:'#ffe0a3'});
+  line(c,X(0),Y(deep.L/2),X(deepMaxX),Y(deep.L/2),'#f4d46d',2.3,[8,6]);text(c,'Approx. wave base = '+deep.L/2+' m',X(1),Y(deep.L/2)-12,{bold:true,size:13,color:'#ffe5a6'});
+ }
+ const markerX=27,phase=ph(markerX),A=deep.H/2;const mx=markerX-A*Math.sin(phase),md=-A*Math.cos(phase);
+ if(deep.guides)ellipse(c,X(markerX),Y(0),A*deepScale,A*deepScale,null,'#ffd590',1.5);
+ dot(c,X(mx),Y(md),7,'#ffb648','#71471d');if(deep.guides){text(c,'Floating marker',X(markerX),77,{size:13,align:'center',bold:true,color:'#905424'});line(c,X(markerX),85,X(markerX),101,'#d19249')}
+ for(let d of [2,5,8,11,14,17,19]){const r=A*deepScale*Math.exp(-k*d)*2.1,cy=Y(d),cx=X(markerX);if(deep.guides)ellipse(c,cx,cy,Math.max(r,.6),Math.max(r,.6),null,'rgba(218,250,188,.95)',1.6);dot(c,cx-r*Math.sin(phase),cy-r*Math.cos(phase),3.4,'#c6eca7','#235b6c')}
+ for(let x of [8,16,39,46])for(let d of [3,9,15]){let r=A*deepScale*Math.exp(-k*d),q=ph(x);dot(c,X(x)-r*Math.sin(q),Y(d)-r*Math.cos(q),2.5,'#9bd2d6')}
+ if(deep.guides){line(c,X(markerX)+26,Y(5),X(markerX)+67,Y(5),'#d0e7df',1.1);text(c,'Orbital paths',X(markerX)+74,Y(5)-10,{size:13,color:'#f5ffe8',bold:true});text(c,'enlarged ×2.1',X(markerX)+74,Y(5)+8,{size:12,color:'#e4f0e4'});text(c,'Motion becomes very small',X(markerX)+69,Y(deep.L/2)+14,{size:12,color:'#eefbfa'})}
+ // The first crest is a wave-phase marker, distinct from the floating water particle.
+ const crest=deepSpeed()*deep.time;
+ if(crest<=deepMaxX){const cx=X(crest),cy=Y(-A);c.beginPath();c.moveTo(cx,cy-10);c.lineTo(cx+7,cy-3);c.lineTo(cx,cy+4);c.lineTo(cx-7,cy-3);c.closePath();c.fillStyle='#ffdf7e';c.fill();c.strokeStyle='#79582a';c.lineWidth=1.4;c.stroke()}
+ // Ruler marks are the same scale as the wave plot.
+ line(c,X(0),452,X(deepMaxX),452,'#294f60',2);
+ for(let x=0;x<=deepMaxX;x++){const major=x%5===0;line(c,X(x),452,X(x),452+(major?11:5),'#294f60',major?1.5:1);if(major)text(c,x+'',X(x),476,{size:12,align:'center',bold:x===gateA||x===gateB,color:x===gateA||x===gateB?'#795597':colors.muted})}
+ text(c,'Distance in meters',425,496,{size:12,align:'center',bold:true,color:colors.muted});updateTimer();
+}
+function refreshDeepButton(){$('deepRun').textContent=deep.running?'Pause':deep.time>=deep.end?'Run again':deep.time?'Resume':'Run waves';$('deepStatus').classList.toggle('finished',deep.time>=deep.end);$('deepStatus').textContent=deep.time>=deep.end?'Run complete. Clear the timer and run again to repeat a measurement.':deep.running?'Time the tagged crest from A to B, or consecutive crests at one gate.':deep.time?'Paused. Resume or reset the animation for a new measurement.':'Ready. Start the waves and time the crest between gates A and B.'}
+function resetDeep(){deep.running=false;deep.time=0;clearTimer();readDeep();refreshDeepButton();renderDeep()}
+$('deepRun').onclick=()=>{if(deep.time>=deep.end){deep.time=0;clearTimer()}deep.running=!deep.running;refreshDeepButton();renderDeep()};$('deepReset').onclick=resetDeep;$('deepLength').onchange=$('deepHeight').onchange=resetDeep;$('deepGuides').onchange=()=>{deep.guides=$('deepGuides').checked;renderDeep()};
+$('timerToggle').onclick=()=>{if(deep.timing)stopTimer();else{deep.timerStart=deep.time;deep.timing=true;updateTimer()}};$('timerReset').onclick=clearTimer;
+
+// Fixed-period wave shoaling: depth-dependent dispersion and wave-energy flux.
+const wave={time:0,running:false,end:30,L:36,H:.42,T:0,omega:0,guides:true,grid:[],stations:[],breaker:null};
+const shoreX=100,totalX=108,sx=x=>44+x*(760/totalX),seaY=184,zz=13.2,sY=d=>seaY+21*zz*Math.pow(Math.max(0,d)/21,.65),ampScale=110;
+function ksolve(w,h){let k=w*w/g;for(let i=0;i<30;i++){const a=k*h,th=Math.tanh(a),der=g*(th+a*(1-th*th));k=Math.max(1e-5,k-(g*k*th-w*w)/Math.max(der,1e-5))}return k}
+function cg(w,k,h){let a=2*k*h;return (w/k)*.5*(1+(a>35?0:a/Math.sinh(a)))}
+function waveDepth(x){if(x<=17)return 21;if(x<=72)return 1.25+19.75*Math.pow((72-x)/55,1.25);return Math.max(.075,1.25*(shoreX-x)/28)}
+function updateWave(){
+ wave.T=Math.sqrt(TAU*wave.L/g);wave.omega=TAU/wave.T;wave.guides=$('shoalGuides').checked;let phi=0,prevK=TAU/wave.L,baseCg=cg(wave.omega,ksolve(wave.omega,waveDepth(0)),waveDepth(0));
+ wave.grid=[];wave.breaker=null;
+ for(let i=0;i<=totalX*5;i++){let x=i/5,h=waveDepth(x),k=ksolve(wave.omega,h);if(i>0)phi+=(k+prevK)/10;prevK=k;let Hfree=wave.H*Math.sqrt(baseCg/cg(wave.omega,k,h));let H=Math.min(Hfree,.78*h);let p={x,h,k,H,phase:phi,breaking:Hfree>.78*h&&x<shoreX};wave.grid.push(p);if(p.breaking&&!wave.breaker)wave.breaker=p}
+ wave.stations=[waveAt(10),wave.grid.reduce((a,b)=>Math.abs(b.h-4)<Math.abs(a.h-4)?b:a),wave.breaker];
+ const keys=['off','near','break'];wave.stations.forEach((p,i)=>{$(keys[i]+'L').textContent=(TAU/p.k).toFixed(1)+' m';$(keys[i]+'V').textContent=(wave.omega/p.k).toFixed(1)+' m/s';$(keys[i]+'H').textContent=p.H.toFixed(2)+' m';$(keys[i]+'D').textContent=p.h.toFixed(1)+' m'});$('shoalT').textContent=wave.T.toFixed(1)+' s';
+}
+function waveAt(x){return wave.grid[clamp(Math.round(x*5),0,totalX*5)]}
+function orbitalRadius(p,d){const a=p.H/2,k=p.k,h=p.h,den=Math.sinh(k*h);return [a*Math.cosh(k*(h-d))/den,a*Math.sinh(k*(h-d))/den]}
+function smooth01(x){x=clamp(x,0,1);return x*x*(3-2*x)}
+function leanFraction(p){
+ const b=wave.stations[1].x,br=wave.breaker.x,base=wave.grid.find(v=>v.h<wave.L/2).x;
+ if(p.x<=b)return .28*smooth01((p.x-base)/(b-base));
+ return (.28+.19*smooth01((p.x-b)/(br-b)))*(1-.85*smooth01((p.x-br)/8));
+}
+function waveSurf(p){const q=p.phase-wave.omega*wave.time,steep=clamp(1-p.h/12,0,1),shape=(Math.cos(q)+.18*steep*Math.cos(2*q))/(1+.18*steep),height=p.H/2*shape*(shape>0?1+.58*smooth01((p.x-64)/14)*(1-smooth01((p.x-85)/8)):1);return Math.max(-(sY(p.h)-seaY)/ampScale*.83,height)}
+function waveScreenY(p){return seaY-ampScale*waveSurf(p)}
+// A moving parametric surface: the top advances relative to the trough and
+// the curve becomes vertical, then overhangs in the breaking zone.
+function rawSurfacePoint(p){
+ const q=p.phase-wave.omega*wave.time,u=(1+Math.cos(q))/2,L=TAU/p.k;
+ const shift=leanFraction(p)*L*Math.pow(u,1.75);
+ const x=clamp(p.x+shift,0,shoreX);
+ let y=waveScreenY(p);
+ // Once the lip has plunged, the unbroken crest loses height as the
+ // turbulent bore travels landward. The plunge jet and foam remain visible.
+ if(y<seaY)y=seaY+(y-seaY)*(1-.84*smooth01((x-(wave.breaker.x-1))/7));
+ return [sx(x),Math.min(y,sY(waveDepth(x))-1)];
+}
+// Each wave is one continuous parametric water boundary. In the breaker
+// zone we deform the entire trough-to-trough contour, rather than adding a lip.
+const curlShape=[[0,0],[.10,.055],[.23,.20],[.39,.43],[.54,.72],[.70,.94],[.84,1],[.95,.84],[.97,.58],[.86,.33],[.74,.10],[.86,.025],[1,0]];
+const impactShape=[[0,0],[.10,.04],[.23,.18],[.39,.38],[.56,.59],[.73,.74],[.88,.76],[1.02,.63],[1.08,.40],[1.05,.19],[.94,.04],[.965,.018],[1,0]];
+const boreShape=[[0,0],[.10,.06],[.23,.18],[.36,.34],[.49,.52],[.62,.73],[.73,.82],[.82,.70],[.89,.47],[.94,.22],[.97,.10],[.99,.025],[1,0]];
+function phaseSample(target){
+ let lo=0,hi=wave.grid.length-1;
+ if(target<=wave.grid[lo].phase)return wave.grid[lo];
+ if(target>=wave.grid[hi].phase)return wave.grid[hi];
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(wave.grid[mid].phase<target)lo=mid;else hi=mid}
+ const a=wave.grid[lo],b=wave.grid[hi],f=(target-a.phase)/(b.phase-a.phase);
+ return {x:lerp(a.x,b.x,f),h:lerp(a.h,b.h,f),k:lerp(a.k,b.k,f),H:lerp(a.H,b.H,f),phase:target};
+}
+function curveSample(nodes,u){
+ const f=clamp(u,0,1)*(nodes.length-1),i=Math.min(nodes.length-2,Math.floor(f)),t=f-i;
+ const a=nodes[Math.max(0,i-1)],b=nodes[i],c=nodes[i+1],d=nodes[Math.min(nodes.length-1,i+2)];
+ return [0,1].map(k=>.5*((2*b[k])+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(-a[k]+3*b[k]-3*c[k]+d[k])*t*t*t));
+}
+function buildBreakProfiles(){
+ const br=wave.breaker.x;
+ return movingCrests().map(p=>{
+  const stageX=p.x+.30*TAU/p.k;
+  const blend=smooth01((stageX-(br-13))/7);
+  const fall=smooth01((stageX-(br-5))/6);
+  const collapse=smooth01((stageX-(br+1))/7);
+  const left=phaseSample(p.phase-Math.PI),right=phaseSample(p.phase+Math.PI);
+  const [xl,yl]=rawSurfacePoint(left),[xr,yr]=rawSurfacePoint(right);
+  const raw=rawSurfacePoint(p);
+  const fullHeight=Math.max(45,lerp(yl,yr,.5)-raw[1]);
+  const height=fullHeight*(1-.15*fall-.60*collapse);
+  const nodes=curlShape.map((a,i)=>a.map((v,k)=>lerp(lerp(v,impactShape[i][k],fall),boreShape[i][k],collapse)));
+  return {p,stageX,blend,fall,collapse,left,right,xl,yl,xr,yr,height,nodes};
+ }).filter(b=>b.blend>0);
+}
+function profilePoint(b,u){
+ const [a,h]=curveSample(b.nodes,u);
+ const x=lerp(b.xl,b.xr,a),y=lerp(b.yl,b.yr,clamp(a,0,1))-b.height*Math.max(0,h);
+ return [x,y];
+}
+function surfacePoint(p){
+ const raw=rawSurfacePoint(p);
+ const b=wave.breakProfiles?.find(b=>p.phase>=b.left.phase&&p.phase<=b.right.phase);
+ if(!b)return raw;
+ const u=(p.phase-b.left.phase)/Math.max(1e-6,b.right.phase-b.left.phase);
+ const target=profilePoint(b,u);
+ // Keep the drawing below the actual beach, with no discrete seam at a trough.
+ const x=lerp(raw[0],target[0],b.blend);
+ const y=lerp(raw[1],target[1],b.blend);
+ return [x,Math.min(y,sY(waveDepth((x-sx(0))/(sx(1)-sx(0))))-1)];
+}
+function drawWavePath(c,close=false){
+ for(let i=0;i<=shoreX*5;i++){const [x,y]=surfacePoint(wave.grid[i]);i===0?c.moveTo(x,y):c.lineTo(x,y)}
+ if(close){for(let x=shoreX;x>=0;x-=.2)c.lineTo(sx(x),sY(waveDepth(x)));c.closePath()}
+}
+function movingCrests(){
+ const out=[],phase=wave.omega*wave.time;
+ for(let i=1;i<=shoreX*5;i++){
+  const a=wave.grid[i-1],b=wave.grid[i],n=Math.ceil((a.phase-phase)/TAU);
+  const target=phase+n*TAU;
+  if(target>=a.phase&&target<b.phase){const f=(target-a.phase)/(b.phase-a.phase),x=lerp(a.x,b.x,f);out.push({...waveAt(x),x,phase:target})}
+ }
+ return out;
+}
+function renderWave(){
+ const c=canvas('waveCanvas');clear(c,850,510,'#f1f9fb');
+ const br=wave.breaker,base=wave.L/2,baseEnd=wave.grid.find(p=>p.h<base).x;wave.breakProfiles=buildBreakProfiles();
+ text(c,'Wave movement',424,18,{size:14,align:'center',bold:true});arrow(c,540,18,685,18,'#145778',2.8,10);
+ const zones=[[0,baseEnd,'Deep water'],[baseEnd,br.x,'Shoaling zone'],[br.x,totalX,'Surf zone']];
+ for(const [a,b,label] of zones){const xa=sx(a),xb=sx(b);line(c,xa,52,xb,52,'#819da9',1.5);line(c,xa,44,xa,61,'#819da9',1.5);line(c,xb,44,xb,61,'#819da9',1.5);text(c,label,(xa+xb)/2,39,{size:13,bold:true,align:'center'})}
+ text(c,'Nearly constant λ',sx(10),80,{size:12,align:'center',color:'#53707d'});text(c,'Wavelength shortens  •  speed decreases',sx((baseEnd+br.x)/2),80,{size:12,align:'center',color:'#53707d'});text(c,'Breaking and whitewater',sx((br.x+totalX)/2),80,{size:12,align:'center',color:'#53707d'});
+ const grad=c.createLinearGradient(0,seaY-55,0,465);grad.addColorStop(0,'#65c6d7');grad.addColorStop(.35,'#3ca3bc');grad.addColorStop(1,'#206985');
+ c.beginPath();drawWavePath(c,true);c.fillStyle=grad;c.fill();
+ c.beginPath();c.moveTo(sx(0),sY(waveDepth(0)));for(let x=.2;x<=shoreX+.01;x+=.2)c.lineTo(sx(x),sY(waveDepth(x)));c.lineTo(sx(totalX),seaY-52);c.lineTo(sx(totalX),478);c.lineTo(sx(0),478);c.closePath();const sand=c.createLinearGradient(0,seaY,0,478);sand.addColorStop(0,'#eacb93');sand.addColorStop(1,'#bb9865');c.fillStyle=sand;c.fill();c.strokeStyle='#a68b5b';c.lineWidth=1.8;c.stroke();
+ line(c,sx(0),seaY,sx(shoreX),seaY,'rgba(245,253,255,.60)',1,[4,5]);
+ for(let d=0;d<=20;d+=5){let p=wave.grid.find(p=>p.h<d),end=p?p.x:shoreX;text(c,d+' m',35,sY(d),{size:11,align:'right',color:colors.muted});if(d>0)line(c,sx(0),sY(d),sx(end),sY(d),'rgba(230,247,251,.32)',1,[4,5])}
+ c.beginPath();drawWavePath(c);c.strokeStyle='#effdff';c.lineWidth=2.8;c.stroke();
+ // Add air bubbles and foam along the continuous breaker's front.
+ // No extra water shape is drawn above the wave surface.
+ const crests=movingCrests();
+ for(const b of wave.breakProfiles){
+  if(b.fall<=0)continue;
+  const strike=smooth01((b.stageX-(br.x-2))/3);
+  const spent=b.collapse;
+  const [fx,fy]=profilePoint(b,.80);
+  c.save();
+  // The tumbling front turns white at impact; the frothy band spreads
+  // down the wave and flattens into whitewater.
+  c.globalAlpha=strike*(1-.25*spent);
+  c.beginPath();
+  for(let j=0;j<=32;j++){
+   const u=lerp(.53,.91,j/32),p=phaseSample(lerp(b.left.phase,b.right.phase,u)),[x,y]=surfacePoint(p);
+   if(x>=sx(shoreX))break;
+   j===0?c.moveTo(x,y):c.lineTo(x,y);
+  }
+  c.strokeStyle='#f5ffff';c.lineWidth=2.6+2.4*spent;c.lineCap='round';c.stroke();
+  for(let j=0;j<23;j++){
+   const u=lerp(.54,.98,j/22),[xx,yy]=profilePoint(b,u);
+   if(xx>=sx(shoreX))continue;
+   const a=strike*(.76+.24*Math.sin(j*1.47+wave.time*3))*(1-.35*spent);
+   c.globalAlpha=a;
+   ellipse(c,xx,yy+1,2.5+1.6*spent,2+1.2*spent,'#f3ffff');
+  }
+  // Small, separate droplets only appear during the impact itself.
+  const spray=strike*(1-spent);
+  if(spray>.02){
+   c.globalAlpha=spray;
+   for(let j=0;j<16;j++){
+    const u=(j*.6180339887)%1,v=(j*.4142135624)%1;
+    const xx=fx+(u-.18)*(9+18*spray),yy=fy-(5+18*v)*spray;
+    if(xx<sx(shoreX))dot(c,xx,yy,1.2+1.4*v,'#f8ffff','#b8e3eb');
+   }
+  }
+  c.restore();
+ }
+ // Swash over the sloping beach, coupled to the incoming crest phase.
+ const q=waveAt(shoreX-1).phase-wave.omega*wave.time,u=(1+Math.cos(q))/2,un=3+4*u;
+ c.beginPath();c.moveTo(sx(shoreX-2),seaY-1);c.quadraticCurveTo(sx(shoreX+1),seaY-6,sx(shoreX+un),seaY-6.4*un);c.strokeStyle='#edfaff';c.lineWidth=5;c.stroke();
+ if(wave.guides){
+  // Offshore wave base meets the sloping bottom.
+  line(c,sx(0),sY(base),sx(baseEnd),sY(base),'#ffe17a',2.1,[6,5]);dot(c,sx(baseEnd),sY(base),5,'#f5ce66','#614e2f');text(c,'Offshore wave base ≈ '+base+' m',sx(1),sY(base)-12,{size:12,bold:true,color:'#ffecb0'});line(c,sx(baseEnd),sY(base),sx(baseEnd)+40,sY(base)-29,'#a77c43',1.2);text(c,'Bottom begins to affect waves',sx(baseEnd)+44,sY(base)-29,{size:12,bold:true,color:'#704e22',halo:true});
+  // The orbit circles are stable guide shapes, centered beneath each moving crest.
+  // Their centers follow the wave pattern; this is not Lagrangian particle transport.
+  c.save();c.beginPath();drawWavePath(c,true);c.clip();
+  for(const p of crests){
+   if(p.x<1||p.x+leanFraction(p)*TAU/p.k>wave.stations[1].x)continue;
+   const h=p.h,L=TAU/p.k,lean=leanFraction(p),crestShift=lean*L;
+   const dlist=h>9?[2,5.3,9,13.5,18].filter(d=>d<h-1):h>3?[h*.19,h*.46,h*.77]:[h*.25,h*.68];
+   const centers=[];
+   for(const d of dlist){
+    const relative=d/h, x0=p.x+crestShift*Math.pow(1-relative,2.4), cy=sY(d);
+    if(x0>=wave.stations[1].x||waveDepth(x0)<d)continue;
+    const rx=Math.max(2,Math.min(17,20*Math.exp(-d/(Math.max(2,L/7))))),bottom=clamp((p.x-baseEnd)/(br.x-baseEnd),0,1);
+    const ratio=1-.64*bottom*Math.pow(relative,.8);
+    const ry=Math.min(rx*ratio,Math.max(1,(sY(waveDepth(x0))-cy)*.67),Math.max(1,(cy-seaY+8)*.75));
+    centers.push([sx(x0),cy]);
+    ellipse(c,sx(x0),cy,rx,ry,null,'#dcf6c5',1.7);
+    const q=wave.omega*wave.time;
+    dot(c,sx(x0)+rx*Math.sin(q),cy-ry*Math.cos(q),2.8,'#d8f2b1','#285d62');
+   }
+   if(centers.length>1){c.save();c.globalAlpha=.74;for(let i=1;i<centers.length;i++)line(c,...centers[i-1],...centers[i],'#f2df93',1.2,[3,3]);c.restore()}
+   if(p.x>baseEnd+9&&p.x<br.x-1&&centers.length>1){
+    const top=centers[0],bottom=centers.at(-1),factor=smooth01((p.x-baseEnd)/(br.x-baseEnd));
+    arrow(c,top[0]-10,top[1]-12,top[0]+17,top[1]-12,'#ffdd87',1.9,6);
+    arrow(c,bottom[0]-8,bottom[1]+5,bottom[0]+Math.max(2,15-12*factor),bottom[1]+5,'#ffdd87',1.7,5);
+   }
+  }
+  c.restore();
+  text(c,'Circles shrink with depth',sx(11),sY(10)+12,{size:11,bold:true,align:'center',color:'#f0fcdf'});
+  text(c,'Lower motion lags',sx(49),sY(5)+32,{size:12,bold:true,align:'center',halo:true,color:'#34636a'});
+  text(c,'Crest tips forward',sx(66),96,{size:11,bold:true,align:'center',color:'#53707d'});
+  // Station locations match numerical readouts.
+  for(let [i,p] of wave.stations.entries()){let x=sx(p.x),y=116;dot(c,x,y,10,'#fff','#216982');text(c,['A','B','C'][i],x,y,{size:11,bold:true,align:'center',color:'#216982'});line(c,x,y+12,x,seaY-36,'#7da4b0',1,[4,4])}
+  const a=sx(shoreX),b=sx(totalX);arrow(c,a+2,seaY-6,b-7,seaY-50,'#e19a38',2.8,7);arrow(c,b-10,seaY-34,a+8,seaY+3,'#a35e30',2.4,7);text(c,'Swash',b-4,seaY-68,{size:12,align:'right',bold:true,halo:true,color:'#97572b'});text(c,'Backwash',b-5,seaY+26,{size:12,align:'right',bold:true,color:'#88592f'});
+ }
+ text(c,'Sloping seafloor',598,446,{size:15,bold:true,color:'#6b5230'});text(c,'Nonlinear vertical scale • orbital paths and breaking schematic',814,495,{size:11,align:'right',color:colors.muted});
+}
+function refreshWaveButton(){$('waveRun').textContent=wave.running?'Pause':wave.time>=wave.end?'Run again':wave.time?'Resume':'Run waves';$('waveStatus').classList.toggle('finished',wave.time>=wave.end);$('waveStatus').textContent=wave.time>=wave.end?'Run complete. Compare the three stations.':wave.running?'Follow the crests from deep water through the shoaling and surf zones.':wave.time?'Paused. Compare the crests and orbit shapes.':'Ready. Watch the crests crowd together and become steeper near the shore.'}
+function resetWave(){wave.running=false;wave.time=0;updateWave();refreshWaveButton();renderWave()}
+$('waveRun').onclick=()=>{if(wave.time>=wave.end)wave.time=0;wave.running=!wave.running;refreshWaveButton();renderWave()};$('waveReset').onclick=resetWave;$('shoalGuides').onchange=()=>{wave.guides=$('shoalGuides').checked;renderWave()};
+
+const drift={time:0,running:false,angle:30,structure:'none',end:12,phase:0,widths:Array(32).fill(1),sed:[],guides:true};
+const X0=36,X1=814,BY=328,SW=68,SN=32,mid=16,dx=(X1-X0)/SN,seaTop=46;
+function shorelineAt(x){let a=clamp((x-X0)/dx-.5,0,SN-1),i=Math.floor(a);return BY-(lerp(drift.widths[i],drift.widths[Math.min(i+1,SN-1)],a-i)-1)*36}
+function readDrift(){drift.angle=+$('waveAngle').value;drift.structure=$('structure').value;drift.guides=$('driftArrows').checked;$('waveAngleVal').textContent=drift.angle===0?'0° straight on':Math.abs(drift.angle)+'° from '+(drift.angle>0?'left':'right');}
+function integrateSand(dt){
+ // Open-system sediment balance for sand storage in each beach segment. Transport capacity is reduced at the groin. 
+ const steps=Math.max(1,Math.ceil(dt/.025));const d=dt/steps,a=drift.angle*rad,q=.66*Math.abs(Math.sin(2*a));const sign=Math.sign(a);
+ for(let step=0;step<steps;step++){
+  let f=Array(SN+1).fill(0);
+  if(sign>0){f[0]=q;for(let i=1;i<=SN;i++)f[i]=q*drift.widths[i-1]*(i===mid&&drift.structure==='groin'?.13:1)}
+  if(sign<0){f[SN]=-q;for(let i=0;i<SN;i++)f[i]=-q*drift.widths[i]*(i===mid&&drift.structure==='groin'?.13:1)}
+  // limited diffusion regrades the shoreline locally, without diffusing across groin.
+  let old=drift.widths, next=old.map((v,i)=>{
+    const left=i===0?1:old[i-1],right=i===SN-1?1:old[i+1];
+    const smooth=.65*((i===mid&&drift.structure==='groin'?v:left)-v+(i===mid-1&&drift.structure==='groin'?v:right)-v);
+    return Math.max(0,v+d*(f[i]-f[i+1]+smooth))
+  });drift.widths=next;
+ }
+}
+let seeded=37;
+function rng(){seeded=(seeded*1664525+1013904223)>>>0;return seeded/4294967296}
+function seedSand(){seeded=37;drift.sed=[];for(let i=0;i<92;i++)drift.sed.push({x:X0+rng()*(X1-X0),d:7+rng()*29,offset:rng()*TAU,r:1.2+rng()*1.7})}
+function moveSed(dt){
+ const v=Math.sin(2*drift.angle*rad)*30, gx=(X0+X1)/2;
+ for(let s of drift.sed){let n=s.x+v*dt;if(drift.structure==='groin'){
+   if(v>0&&s.x<gx&&n>=gx&&s.d<24){s.x=gx-3-rng()*10;s.d=7+rng()*13;continue}
+   if(v<0&&s.x>gx&&n<=gx&&s.d<24){s.x=gx+3+rng()*10;s.d=7+rng()*13;continue}
+  } 
+  s.x=n;if(s.x>X1)s.x=X0;if(s.x<X0)s.x=X1;
+ }
+}
+function drawWaveFronts(c){
+ // Phase kx*x + integral of ky(y) = theta. Refraction preserves horizontal wave-number along shore-parallel contours.
+ // y increases toward shore; wave speed falls toward shore and crest direction becomes closer to shoreline parallel.
+ const a=drift.angle*rad,k0=TAU/92,kx=k0*Math.sin(a),ph=[];
+ let last=0;for(let py=seaTop;py<=BY+50;py++){const u=clamp((py-seaTop)/(BY+50-seaTop),0,1),frac=1-.69*Math.pow(u,2.25);const ky=Math.sqrt(Math.max(0,(k0/frac)**2-kx*kx));if(py>seaTop)last+=ky;ph.push(last)}
+ function find(t){let lo=0,hi=ph.length-1;if(t<ph[0]||t>ph[hi])return null;while(hi-lo>1){const m=(lo+hi)>>1;if(ph[m]<t)lo=m;else hi=m}return seaTop+lo+((t-ph[lo])/Math.max(1e-6,ph[hi]-ph[lo]))}
+ c.save();c.beginPath();c.moveTo(X0,seaTop);c.lineTo(X1,seaTop);for(let x=X1;x>=X0;x-=3)c.lineTo(x,shorelineAt(x)-1);c.closePath();c.clip();
+ const time=drift.phase*2.6;
+ for(let n=-35;n<=60;n++){
+  const f=n*TAU+time%TAU;c.beginPath();let connected=false;for(let x=X0;x<=X1;x+=3){const y=find(f-kx*(x-X0));if(y===null){connected=false;continue}
+   connected?c.lineTo(x,y):c.moveTo(x,y);connected=true}
+  c.strokeStyle='rgba(218,250,251,.72)';c.lineWidth=2;c.stroke();
+ }
+ c.restore();
+}
+function meanWidth(a,b){return drift.widths.slice(a,b).reduce((x,y)=>x+y,0)/(b-a)}
+function widthWord(v){return v>1.10?'Wider':v<.90?'Narrower':'Unchanged'}
+function updateDriftInfo(){const l=meanWidth(12,16),r=meanWidth(16,20);$('coastDay').textContent=drift.time.toFixed(1)+' days';$('leftWidth').textContent=widthWord(l);$('rightWidth').textContent=widthWord(r);let pp=100*drift.time/drift.end;$('coastBar').style.width=pp+'%';$('coastPct').textContent=Math.round(pp)+'%'}
+function renderDrift(){
+ const c=canvas('driftCanvas');clear(c,850,480,'#f3fafc');
+ const gr=c.createLinearGradient(0,48,0,375);gr.addColorStop(0,'#287aa1');gr.addColorStop(.8,'#55b6bf');gr.addColorStop(1,'#a9dfd5');c.fillStyle=gr;c.fillRect(X0,seaTop,X1-X0,395);
+ // offshore contours as soft bands
+ for(let y of [125,208,270])line(c,X0,y,X1,y,'rgba(235,255,255,.14)',1,[5,7]);
+ // beach
+ c.beginPath();c.moveTo(X0,shorelineAt(X0));for(let x=X0;x<=X1;x+=2)c.lineTo(x,shorelineAt(x));c.lineTo(X1,444);c.lineTo(X0,444);c.closePath();c.fillStyle='#efd4a0';c.fill();
+ c.strokeStyle='#c5a56c';c.lineWidth=2;c.beginPath();for(let x=X0;x<=X1;x+=2){if(x===X0)c.moveTo(x,shorelineAt(x));else c.lineTo(x,shorelineAt(x))}c.stroke();
+ c.fillStyle='#cfdda5';c.fillRect(X0,420,X1-X0,24);
+ drawWaveFronts(c); 
+ line(c,X0,BY,X1,BY,'#a86a17',1.7,[7,6]);
+ let gx=(X0+X1)/2;
+ if(drift.structure==='groin'){
+  c.fillStyle='#64747c';c.fillRect(gx-8,BY-110,16,176);for(let j=0;j<14;j++){let y=BY-106+13*j;dot(c,gx-4,y,4,j%2?'#5e6d75':'#81909a');dot(c,gx+4,y+4,4,j%2?'#85929a':'#516168')}
+  text(c,'Groin',gx+18,BY-117,{bold:true,halo:true,size:14});
+ }
+ for(let s of drift.sed){if(s.x<X0+2||s.x>X1-2)continue;const y=shorelineAt(s.x)-s.d+3*Math.sin(drift.phase*4+s.offset);dot(c,s.x,y,s.r,'#e3a23a','#8b7229')}
+ if(drift.guides){
+  const a=drift.angle*rad;const sign=Math.sign(a),y=shorelineAt(168)-18;
+  // incoming wave arrow, swash oblique toward land, backwash perpendicular oceanward
+  arrow(c,105,89,105+70*Math.sin(a),89+70*Math.cos(a),'#eefbff',3,10);
+  text(c,'Wave approach',84,62,{size:14,bold:true,color:'#ffffff'});
+  const sx=124,sy=shorelineAt(sx)-44;
+  arrow(c,sx,sy,sx+56*Math.sin(a*.56),sy+43,'#135b72',3.2,10);
+  const bx=sx+56*Math.sin(a*.56)+17;arrow(c,bx,sy+43,bx,sy+3,'#135b72',3,10);
+  text(c,'Swash',sx-8,sy-9,{size:12,halo:true,bold:true});text(c,'Backwash',bx+9,sy+18,{size:12,halo:true,bold:true});
+  if(Math.abs(a)>.01){let py=shorelineAt(650)-34;const p1=sign>0?601:711,p2=sign>0?711:601;arrow(c,p1,py,p2,py,'#8a4a18',3.4,11);text(c,'Net sand transport',655,py-13,{size:12,halo:true,bold:true,align:'center',color:'#764617'})}
+ }
+ text(c,'Offshore',796,62,{align:'right',bold:true,color:'#eefbff',size:14});text(c,'Shallow water',789,216,{align:'right',color:'#e7f9fb',size:13});text(c,'Beach',796,407,{align:'right',bold:true,color:'#655237',size:16});
+ text(c,'Left side',145,432,{align:'center',color:'#435c46',bold:true});text(c,'Right side',706,432,{align:'center',color:'#435c46',bold:true});text(c,'Top-down view • schematic not to scale',817,464,{align:'right',size:12,color:colors.muted});
+ updateDriftInfo();
+}
+function refreshDriftButton(){$('driftRun').textContent=drift.running?'Pause':drift.time>=12?'Run again':drift.time>0?'Resume':'Run 12 days';$('driftStatus').classList.toggle('finished',drift.time>=12);$('driftStatus').textContent=drift.time>=12?'Run complete. Compare the left and right sides against their initial shoreline. Reset or change one factor for another trial.':drift.running?'Watch crest orientation and the moving sand grains. Compare the shoreline with the dashed initial reference.':drift.time>0?'Paused. You may resume, reset, or change a condition.':'Ready. First compare angled waves with waves arriving straight toward the coast.'}
+function resetDrift(keep=true){drift.running=false;drift.time=0;drift.phase=0;drift.widths=Array(SN).fill(1);if(!keep){$('waveAngle').value=30;$('structure').value='none';$('driftArrows').checked=true}readDrift();seedSand();refreshDriftButton();renderDrift()}
+$('driftRun').onclick=()=>{if(drift.time>=12)resetDrift(true);drift.running=!drift.running;refreshDriftButton()};$('driftReset').onclick=()=>resetDrift(true);$('waveAngle').oninput=()=>resetDrift(true);$('structure').onchange=()=>resetDrift(true);$('driftArrows').onchange=()=>{drift.guides=$('driftArrows').checked;renderDrift()};
+
+const tide={time:0,running:false,phase:0,site:'C',end:48};
+function amp(){// magnitude of combined degree-2 tide components, Moon dominates
+ const p=tide.phase*rad;return Math.sqrt(1+.46*.46+2*.46*Math.cos(2*p))}
+function baseTide(t,site){
+ const q=TAU*t/24.84;
+ if(site==='A')return Math.cos(q-1.1);
+ if(site==='B')return Math.cos(2*q-1.5);
+ return .72*Math.cos(2*q-1.1)+.38*Math.cos(q-.3);
+}
+function level(t){return 1.12*amp()*baseTide(t,tide.site)}
+function tideSamples(){const a=[];for(let i=0;i<=480;i++)a.push({t:i/10,h:level(i/10)});return a}
+function renderOrbit(){
+ const c=canvas('orbitCanvas'),W=425,H=315;clear(c,W,H,'#f8fbfd');
+ const ex=212,ey=160,r=44,moonR=93,ph=tide.phase*rad;const mx=ex-moonR*Math.cos(ph),my=ey-moonR*Math.sin(ph);
+ // Sun left; equilibrium tidal envelope distorted by both solar and lunar quadrupole components, not to scale.
+ dot(c,29,ey,21,'#edb94d','#d59b30');text(c,'Sun',29,ey-33,{align:'center',size:12,bold:true,color:'#89651b'});
+ ellipse(c,ex,ey,moonR,moonR,null,'#a9c3cd',1.1);
+ line(c,ex,ey,48,ey,'#d7b65f',1.2,[5,5]);line(c,ex,ey,mx,my,'#a9b8bd',1.2,[5,5]);
+ c.beginPath();for(let i=0;i<=360;i+=2){const th=i*rad;const rr=r+12+7.5*(Math.cos(2*(th-(ph+Math.PI)))+.46*Math.cos(2*(th-Math.PI)));let x=ex+rr*Math.cos(th),y=ey+rr*Math.sin(th);i===0?c.moveTo(x,y):c.lineTo(x,y)}c.closePath();c.fillStyle='#9dd9ec';c.fill();c.strokeStyle='#3d9db7';c.lineWidth=1.6;c.stroke();
+ dot(c,ex,ey,r,'#408eaa','#1f6580');
+ // simple land patches, schematic
+ c.fillStyle='#8db67c';c.beginPath();c.ellipse(ex-13,ey-10,16,23,.55,0,TAU);c.fill();c.beginPath();c.ellipse(ex+14,ey+17,10,13,-.5,0,TAU);c.fill();
+ text(c,'Earth',ex,ey,{size:13,color:'white',bold:true,align:'center'});
+ dot(c,mx,my,12,'#bfcbd0','#6a7d86');text(c,'Moon',mx,my+(my>ey?23:-23),{size:12,color:colors.ink,bold:true,align:'center'});
+ text(c,'Relative Sun–Moon alignment',12,17,{size:16,bold:true});
+ text(c,'Idealized tidal envelope (blue)',W/2,295,{size:12,color:colors.muted,align:'center'});
+}
+function renderBeach(){
+ const c=canvas('beachCanvas'),W=495,H=315;clear(c,W,H,'#f5fafc');const x=z=>z,yp=z=>172-z*21,shoreTop=39;
+ const beachZ=X=>(X-320)*.018;
+ const h=level(tide.time), y=yp(h),cross=320+h/.018;const sand=c.createLinearGradient(0,150,0,300);sand.addColorStop(0,'#efd5a3');sand.addColorStop(1,'#bd9c66');
+ c.beginPath();c.moveTo(22,yp(beachZ(22)));for(let i=22;i<=482;i++)c.lineTo(i,yp(beachZ(i)));c.lineTo(482,291);c.lineTo(22,291);c.closePath();c.fillStyle=sand;c.fill();
+ c.beginPath();c.moveTo(22,y);c.lineTo(clamp(cross,22,482),y);c.lineTo(22,yp(beachZ(22)));c.closePath();let gr=c.createLinearGradient(0,y,0,290);gr.addColorStop(0,'#79c5d9');gr.addColorStop(1,'#2a84a6');c.fillStyle=gr;c.fill();
+ line(c,22,y,clamp(cross,22,482),y,'#1e7899',2);line(c,22,yp(0),482,yp(0),'#8da3ac',1,[5,6]);text(c,'Reference level',478,yp(0)-9,{size:11,align:'right',color:colors.muted});
+ dot(c,clamp(cross,22,482),y,5,'#176f8c','#f9ffff');text(c,'Waterline',clamp(cross+8,65,426),y-13,{size:13,color:'#155b76',bold:true,halo:true});
+ for(let j=-2;j<=2;j++)if(j!==0){line(c,25,yp(j),33,yp(j),'#8da3ac',1);text(c,j+' m',39,yp(j),{size:10,color:colors.muted,halo:true})}
+ text(c,'Shoreline cross-section',14,17,{size:16,bold:true});const dh=level(tide.time+.03)-h;const s=Math.abs(dh)<.001?'Turning tide':dh>0?'Water rising':'Water falling';
+ text(c,s,482,37,{size:13,bold:true,align:'right',color:'#1a7786'});if(Math.abs(dh)>=.001)arrow(c,80,y+(dh>0?23:-23),80,y+(dh>0?5:-5),'#155b76',2,6);
+ text(c,'Exposed beach',450,101,{size:13,bold:true,align:'right',color:'#806946'});text(c,'Not to scale',482,297,{size:11,align:'right',color:colors.muted});
+}
+function renderTideGraph(){
+ const c=canvas('tideGraph');clear(c,850,275,'#fff');const x0=54,x1=826,y0=27,y1=226;
+ const x=t=>x0+(x1-x0)*t/48,y=h=>y1-(h+2.2)/4.4*(y1-y0);
+ text(c,'Water level over 48 hours',54,12,{bold:true,size:14}); 
+ for(let h=-2;h<=2;h++){line(c,x0,y(h),x1,y(h),h===0?'#96adb7':'#dbe6ea',h===0?1.2:1);text(c,(h>0?'+':'')+h+' m',x0-8,y(h),{size:11,align:'right',color:colors.muted})}
+ for(let t=0;t<=48;t+=6){line(c,x(t),y0,x(t),y1,'#e5ecee',1);text(c,t+'h',x(t),y1+16,{size:11,align:'center',color:colors.muted})}
+ const a=tideSamples();c.beginPath();c.moveTo(x0,y(0));for(let p of a)c.lineTo(x(p.t),y(p.h));c.lineTo(x1,y(0));c.closePath();c.fillStyle='#e4f5f8';c.fill();c.beginPath();a.forEach((p,i)=>i?c.lineTo(x(p.t),y(p.h)):c.moveTo(x(p.t),y(p.h)));c.strokeStyle='#197e9c';c.lineWidth=2.5;c.stroke();
+ line(c,x(tide.time),y0,x(tide.time),y1,'#ce7b36',1.8);dot(c,x(tide.time),y(level(tide.time)),4.8,'#ed9c4e','#965b2d');text(c,'Elapsed model hours',440,260,{size:12,align:'center',color:colors.muted});line(c,x0,y1,x1,y1,'#98b0ba',1.2);
+ const hs=a.map(p=>p.h),range=Math.max(...hs)-Math.min(...hs);
+ $('tideTime').textContent=tide.time.toFixed(1)+' h';$('tideLevel').textContent=level(tide.time).toFixed(2)+' m';$('tideRange').textContent=range.toFixed(2)+' m';$('tideScrubVal').textContent=tide.time.toFixed(1)+' h';$('tideScrub').value=tide.time;
+}
+function renderTide(){renderOrbit();renderBeach();renderTideGraph()}
+function refreshTideButton(){$('tideRun').textContent=tide.running?'Pause':tide.time>=48?'Run again':tide.time>0?'Resume':'Run 48 hours';$('tideStatus').classList.toggle('finished',tide.time>=48);$('tideStatus').textContent=tide.time>=48?'Run complete. Compare the shape and range of the graph with another setting.':tide.running?'Watch the waterline move and the vertical time cursor travel across the tide plot.':tide.time>0?'Paused. Scrub time or resume to continue the trial.':'Ready. Compare the tidal range as you change the Moon phase; compare tide patterns at the three coastal sites.'}
+function resetTide(){tide.running=false;tide.time=0;refreshTideButton();renderTide()}
+$('tideRun').onclick=()=>{if(tide.time>=48)tide.time=0;tide.running=!tide.running;refreshTideButton();renderTide()};$('tideReset').onclick=resetTide;$('tideScrub').oninput=()=>{tide.running=false;tide.time=+$('tideScrub').value;refreshTideButton();renderTide()};$('coastType').onchange=()=>{tide.site=$('coastType').value;resetTide()};$('phases').addEventListener('click',e=>{const b=e.target.closest('button[data-phase]');if(!b)return;tide.phase=+b.dataset.phase;document.querySelectorAll('#phases button').forEach(x=>x.setAttribute('aria-pressed',x===b));resetTide()});
+const refract={time:0,end:34,running:false,shape:'point',rays:true,pred:false,field:null,eroding:false,erosionElapsed:0,progress:0,erosionEnd:14};
+const fx0=30,fx1=820,fy0=48,fy1=465,GS=5,NX=Math.ceil((fx1-fx0)/GS)+1,NY=Math.ceil((fy1-fy0)/GS)+1;
+const refL=45,refBase=refL/2,refT=Math.sqrt(TAU*refL/g),refW=TAU/refT,refMeter=.70,transectY=185,refADepthX=425,refBDepthX=170;
+// Depth and speed have the same numerical basis as the visible map.
+function originalCoast(x){return 337-116*Math.exp(-Math.pow((x-425)/112,2))+9*Math.exp(-Math.pow((x-190)/95,2))+9*Math.exp(-Math.pow((x-660)/95,2))}
+function coastShape(x){return refract.shape==='straight'?305:lerp(originalCoast(x),305,refract.progress*.94)}
+function dshore(x,y){const dy=coastShape(x)-y;if(dy<=0)return 0;let d=dy;for(let xx=Math.max(fx0,x-160);xx<=Math.min(fx1,x+160);xx+=5)d=Math.min(d,Math.hypot(xx-x,coastShape(xx)-y));return d}
+function depthAt(x,y){return Math.max(.18,Math.min(42,.20*dshore(x,y)))}
+const refSpeedLUT=Float64Array.from({length:841},(_,i)=>refW/ksolve(refW,Math.max(.18,i*.05)));
+function refSpeed(h){const f=clamp(h/.05,0,840),i=Math.floor(f);return lerp(refSpeedLUT[i],refSpeedLUT[Math.min(840,i+1)],f-i)}
+function depthColor(h){return h<5?'#abdfd1':h<10?'#78c3c4':h<refBase?'#399bac':'#206780'}
+function updateRefReadouts(){
+ $('refPeriod').textContent=refT.toFixed(2)+' s';$('refALabel').textContent=refract.shape==='straight'?'A · center of coast':'A · in front of point';$('refBLabel').textContent=refract.shape==='straight'?'B · left side of coast':'B · in front of bay';
+ for(let [key,x] of [['A',refADepthX],['B',refBDepthX]]){let h=depthAt(x,transectY),v=refSpeed(h);$('ref'+key+'D').textContent=h.toFixed(1)+' m';$('ref'+key+'V').textContent=v.toFixed(2)+' m/s';$('ref'+key+'L').textContent=(v*refT).toFixed(1)+' m'}
+ $('erosionPct').textContent=Math.round(refract.progress*100)+'%';$('erosionBar').style.width=(refract.progress*100)+'%';
+}
+function buildField(){
+ refract.shape=$('refractShape').value;refract.rays=$('showRays').checked;refract.pred=$('showPredicted').checked;
+ const ts=new Float64Array(NX*NY).fill(Infinity),sp=new Float64Array(NX*NY),depths=new Float64Array(NX*NY).fill(Infinity),mask=new Uint8Array(NX*NY);
+ const back=document.createElement('canvas');back.width=850;back.height=500;const bc=back.getContext('2d');
+ const coastSamples=Float64Array.from({length:NX},(_,i)=>coastShape(fx0+i*GS));
+ for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const x=fx0+i*GS,y=fy0+j*GS,k=j*NX+i,dy0=coastSamples[i]-y;if(dy0>=-1){mask[k]=1;let d2=dy0*dy0;for(let n=Math.max(0,i-32);n<=Math.min(NX-1,i+32);n++){const dx=(n-i)*GS,dy=coastSamples[n]-y;d2=Math.min(d2,dx*dx+dy*dy)}const h=Math.max(.18,Math.min(42,.20*Math.sqrt(d2)));depths[k]=h;sp[k]=refSpeed(h)/refMeter;if(j===0)ts[k]=0;bc.fillStyle=depthColor(h);bc.fillRect(x-GS/2,y-GS/2,GS+1,GS+1)}}
+ const value=(i,j)=>i<0||i>=NX||j<0||j>=NY?Infinity:ts[j*NX+i];
+ for(let step=0;step<7;step++)for(let jsgn of [1,-1])for(let isgn of [1,-1]){
+  for(let jj=0;jj<NY;jj++){let j=jsgn>0?jj:NY-1-jj;if(j===0)continue;for(let ii=0;ii<NX;ii++){let i=isgn>0?ii:NX-1-ii,k=j*NX+i;if(!mask[k])continue;let a=Math.min(value(i-1,j),value(i+1,j)),b=Math.min(value(i,j-1),value(i,j+1)),sl=GS/sp[k],m=Math.min(a,b),v=!Number.isFinite(m)?Infinity:Math.abs(a-b)>=sl?m+sl:(a+b+Math.sqrt(Math.max(0,2*sl*sl-(a-b)*(a-b))))/2;if(v<ts[k])ts[k]=v}}
+ }
+ let maxT=0;for(const t of ts)if(Number.isFinite(t))maxT=Math.max(maxT,t);
+ refract.field={ts,sp,depths,mask,back,maxT};
+ const timeAt=(x,y)=>{let xx=clamp((x-fx0)/GS,0,NX-1.001),yy=clamp((y-fy0)/GS,0,NY-1.001),i=Math.floor(xx),j=Math.floor(yy),u=xx-i,v=yy-j,f=(a,b)=>ts[b*NX+a],q=[f(i,j),f(i+1,j),f(i+1,j+1),f(i,j+1)];if(!q.every(Number.isFinite))return null;return lerp(lerp(q[0],q[1],u),lerp(q[3],q[2],u),v)};
+ const rays=[];for(let start=65;start<810;start+=59){let x=start,y=fy0+8,a=[[x,y]];for(let n=0;n<250;n++){
+  if(y>=coastShape(x)-8||x<fx0+8||x>fx1-8)break;
+  let l=timeAt(x-3,y),r=timeAt(x+3,y),u=timeAt(x,y-3),d=timeAt(x,y+3);if([l,r,u,d].some(v=>v===null))break;
+  const dx=r-l,dy=d-u,mag=Math.hypot(dx,dy);if(mag<.0001)break;x+=3.3*dx/mag;y+=3.3*dy/mag;a.push([x,y])
+ }rays.push(a)}
+ refract.field.rays=rays;updateRefReadouts();
+}
+function contour(c,ts,level){
+ for(let j=0;j<NY-1;j++)for(let i=0;i<NX-1;i++){
+  const a=ts[j*NX+i],b=ts[j*NX+i+1],d=ts[(j+1)*NX+i+1],e=ts[(j+1)*NX+i];
+  if(!Number.isFinite(a+b+d+e)||level<Math.min(a,b,d,e)||level>=Math.max(a,b,d,e))continue;
+  const v=[a,b,d,e],pt=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=[];
+  for(let e=0;e<4;e++){let b=(e+1)%4;if((v[e]<level)!==(v[b]<level)){let u=(level-v[e])/(v[b]-v[e]);pts.push([fx0+GS*lerp(pt[e][0],pt[b][0],u),fy0+GS*lerp(pt[e][1],pt[b][1],u)])}}
+  for(let k=0;k+1<pts.length;k+=2){c.moveTo(...pts[k]);c.lineTo(...pts[k+1])}
+ }
+}
+function renderRefract(){
+ const c=canvas('refractCanvas');clear(c,850,500,'#f1f8fa');c.save();c.beginPath();c.rect(fx0,fy0,fx1-fx0,fy1-fy0);c.clip();c.fillStyle='#206780';c.fillRect(fx0,fy0,fx1-fx0,fy1-fy0);c.drawImage(refract.field.back,0,0);
+ // Wavefronts are separated by the period in the travel-time field.
+ const phase=refract.time%refT,ts=refract.field.ts;
+ for(let level=phase;level<refract.field.maxT;level+=refT){c.beginPath();contour(c,ts,level);c.strokeStyle='rgba(241,252,252,.94)';c.lineWidth=2.3;c.stroke()}
+ // Measure spacing directly between two successive contours offshore.
+ const mi=2,crestY=level=>{for(let j=1;j<NY;j++){let a=ts[(j-1)*NX+mi],b=ts[j*NX+mi];if(Number.isFinite(a)&&Number.isFinite(b)&&a<=level&&b>=level&&b>a)return fy0+(j-1+clamp((level-a)/(b-a),0,1))*GS}return null};
+ const y1=crestY(phase+refT),y2=crestY(phase+2*refT);
+ if(y1!==null&&y2!==null&&y2<311){const xx=fx0+10;line(c,xx,y1,xx,y2,'#ffe4a1',1.9);line(c,xx-4,y1,xx+6,y1,'#ffe4a1',1.7);line(c,xx-4,y2,xx+6,y2,'#ffe4a1',1.7);c.fillStyle='#206780';c.fillRect(xx+8,(y1+y2)/2-8,47,16);text(c,'≈45 m',xx+10,(y1+y2)/2,{size:11,bold:true,color:'#fff2bf'})}
+ c.beginPath();contour(c,refract.field.depths,refBase);c.setLineDash([6,4]);c.strokeStyle='#e1f3a0';c.lineWidth=2.2;c.stroke();c.setLineDash([]);
+ if(refract.rays){for(let r of refract.field.rays){if(r.length<2)continue;c.beginPath();r.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.setLineDash([6,5]);c.strokeStyle='rgba(255,213,106,.95)';c.lineWidth=1.7;c.stroke();c.setLineDash([]);let n=Math.floor(r.length*.62);if(n>4)arrow(c,...r[n-4],...r[n],'#ffcf67',1.8,8)}}
+ // Land, beach, and the rocky headland. During the time lapse the headland recedes and bays fill.
+ c.beginPath();c.moveTo(fx0,coastShape(fx0));for(let x=fx0;x<=fx1;x+=2)c.lineTo(x,coastShape(x));c.lineTo(fx1,fy1);c.lineTo(fx0,fy1);c.closePath();c.fillStyle='#e9cf9a';c.fill();c.strokeStyle='#a88959';c.lineWidth=2;c.stroke();
+ const beachWidth=x=>36+(refract.shape==='point'?refract.progress*10*(1-Math.exp(-Math.pow((x-425)/120,2))):0);
+ c.beginPath();c.moveTo(fx0,coastShape(fx0)+beachWidth(fx0));for(let x=fx0;x<=fx1;x+=2)c.lineTo(x,coastShape(x)+beachWidth(x));c.lineTo(fx1,fy1);c.lineTo(fx0,fy1);c.closePath();c.fillStyle='#bfd39b';c.fill();
+ if(refract.shape==='point'){
+  const hx=425,half=66*(1-refract.progress*.79),height=29*(1-refract.progress*.77);c.beginPath();for(let x=hx-half;x<=hx+half;x+=2){x===hx-half?c.moveTo(x,coastShape(x)+2):c.lineTo(x,coastShape(x)+2)}for(let x=hx+half;x>=hx-half;x-=2)c.lineTo(x,coastShape(x)+height);c.closePath();c.fillStyle='#cc9b78';c.fill();
+  if(refract.progress>0){c.beginPath();for(let x=fx0;x<=fx1;x+=2){x===fx0?c.moveTo(x,originalCoast(x)):c.lineTo(x,originalCoast(x))}c.setLineDash([7,5]);c.strokeStyle='#9a5137';c.lineWidth=2;c.stroke();c.setLineDash([])}
+  text(c,refract.progress<.8?'Rocky headland':'Headland retreat',hx,coastShape(hx)+47,{size:14,bold:true,align:'center',color:'#425f44'});for(let x of [170,680]){text(c,refract.progress<.8?'Bay':'Bay infill',x,coastShape(x)+52,{size:14,bold:true,align:'center',color:'#425f44'})}
+  if(refract.pred&&refract.progress<.8){text(c,'Wave energy concentrates',425,coastShape(425)+19,{size:12,bold:true,align:'center',color:'#8e4e32'});text(c,'Erosion favored',425,coastShape(425)+65,{size:12,bold:true,align:'center',color:'#8a4630'});for(let x of [170,680]){text(c,'Energy spreads',x,coastShape(x)-26,{size:12,bold:true,halo:true,align:'center',color:'#446a67'});text(c,'Deposition favored',x,coastShape(x)+69,{size:12,bold:true,align:'center',color:'#446b41'})}}
+ }else{text(c,'Straight sandy shoreline',425,coastShape(425)+55,{size:15,bold:true,align:'center',color:'#425f44'})}
+ // Reference transect (two points on the same line, with exact depth and local speed listed below).
+ line(c,fx0+8,transectY,fx1-8,transectY,'rgba(255,255,255,.77)',1.6,[3,5]);
+ for(let [label,x] of [['A',refADepthX],['B',refBDepthX]]){const h=depthAt(x,transectY);dot(c,x,transectY,10,'#fff','#264e63');text(c,label,x,transectY,{size:12,bold:true,align:'center',color:'#254f63'});c.fillStyle='rgba(249,253,255,.94)';c.beginPath();c.roundRect(x-35,transectY-36,70,19,4);c.fill();text(c,h.toFixed(1)+' m deep',x,transectY-26,{size:11,bold:true,align:'center',color:'#254f63'})}
+ c.restore();
+ text(c,'Offshore wavelength ≈ 45 m',41,20,{size:14,bold:true});arrow(c,432,8,432,34,'#1c6d88',2.2,8);text(c,'Incoming waves',451,18,{size:12,color:colors.muted});text(c,'Depth bands in meters',810,19,{size:12,align:'right',color:colors.muted});
+ // Scale for map distance.
+ line(c,42,482,42+50/refMeter,482,'#375969',2);line(c,42,477,42,487,'#375969',2);line(c,42+50/refMeter,477,42+50/refMeter,487,'#375969',2);text(c,'50 m',42+25/refMeter,494,{size:11,align:'center',color:colors.muted});
+ text(c,refract.progress>0?'Dashed brown line = original coast':'Pale green contour = 22.5 m depth (offshore wave base)',815,483,{size:11,color:colors.muted,align:'right'});
+}
+function refreshRefractButton(){
+ $('refractRun').textContent=refract.running?'Pause':refract.time>=refract.end?'Run again':refract.time?'Resume':'Run waves';$('erosionRun').disabled=refract.shape==='straight';$('erosionRun').textContent=refract.eroding?'Pause coastal change':refract.progress>=1?'Replay erosion':refract.progress?'Resume coastal change':'⏩ Fast-forward erosion';
+ $('refractStatus').classList.toggle('finished',refract.progress>=1||refract.time>=refract.end);
+ $('refractStatus').textContent=refract.eroding?'Fast-forwarding a schematic coast: watch the original shoreline and the changing point and bays.':refract.progress>=1?'Time-lapse complete. Compare the new coast with the original dashed line.':refract.running?'Compare how the same crest travels in different water depths.':refract.time>=refract.end?'Run complete. Compare depth, wavelength, and speed at A and B.':'Ready. Compare depth at A and B with the offshore wave base, then run the waves.'
+}
+function resetRefract(){refract.running=false;refract.eroding=false;refract.time=0;refract.erosionElapsed=0;refract.progress=0;buildField();refreshRefractButton();renderRefract()}
+$('refractRun').onclick=()=>{if(refract.eroding){refract.eroding=false;refract.running=false}else{if(refract.time>=refract.end)refract.time=0;refract.running=!refract.running}refreshRefractButton();renderRefract()};$('refractReset').onclick=resetRefract;$('refractShape').onchange=resetRefract;$('showRays').onchange=()=>{refract.rays=$('showRays').checked;renderRefract()};$('showPredicted').onchange=()=>{refract.pred=$('showPredicted').checked;renderRefract()};
+$('erosionRun').onclick=()=>{if(refract.shape==='straight')return;if(refract.progress>=1){refract.erosionElapsed=0;refract.progress=0;refract.time=0;buildField()}refract.eroding=!refract.eroding;refract.running=false;refreshRefractButton();renderRefract()};
+function advanceRefract(dt){
+ if(refract.eroding){refract.erosionElapsed=Math.min(refract.erosionEnd,refract.erosionElapsed+dt);const p=Math.floor(40*refract.erosionElapsed/refract.erosionEnd+1e-8)/40;if(p!==refract.progress){refract.progress=p;buildField()}refract.time=(refract.time+dt*1.4)%refract.end;if(refract.erosionElapsed>=refract.erosionEnd){refract.eroding=false;refract.progress=1;refreshRefractButton()}renderRefract()}
+ else if(refract.running){refract.time=Math.min(refract.end,refract.time+dt*1.4);if(refract.time>=refract.end){refract.running=false;refreshRefractButton()}renderRefract()}
+}
+
+const physics={time:0,running:false,end:24,mode:'interf',phase:0};
+const taskSets={
+ seawall:['Run the two incoming crests until they reach the seawall. Watch the reflected wave train move back toward open water.','Observe A and B as the short trains temporarily overlap and then separate. Turn the component curves on and off. Where do the waves add and where do they cancel?'],
+ interf:['Play with crests aligned. Compare the two wave heights with their combined wave.','Change the phase to 180°. What happens where a crest meets a trough? Compare with the 90° setting.'],
+ reflect:['Run the wave packet toward the wall. Follow the incoming and reflected waves separately.','As the waves overlap at the wall, compare their combined surface with the individual waves. What is the direction after reflection?'],
+ disperse:['Run the three wave packets from the same starting position. Which group travels farther in the same time?','Compare the short, medium and long wavelength wave trains. Explain how differences in speed separate a mixed wave train.']
+};
+function readPhysics(){physics.mode=$('physMode').value;physics.phase=+$('physPhase').value;physics.end=physics.mode==='seawall'?2*wallD/wallC+2*wallT+3:physics.mode==='reflect'?24:physics.mode==='disperse'?22:20;$('wallOverlayControl').hidden=physics.mode!=='seawall';$('phaseControl').hidden=physics.mode!=='interf';$('physicsTaskTitle').textContent='Investigate '+({interf:'interference',reflect:'reflection',disperse:'dispersion',seawall:'water waves at a seawall'}[physics.mode]);$('physicsTasks').innerHTML=taskSets[physics.mode].map(s=>'<li>'+s+'</li>').join('')}
+function plotFunction(c,fn,s,e,Y,color,scale,x0=58,x1=805){line(c,x0,Y,x1,Y,'#c3d6de',1,[5,5]);c.beginPath();for(let x=x0;x<=x1;x+=2){let u=lerp(s,e,(x-x0)/(x1-x0)),y=Y-scale*fn(u);x===x0?c.moveTo(x,y):c.lineTo(x,y)}c.strokeStyle=color;c.lineWidth=2.7;c.stroke()}
+const wallD=115,wallH=4,wallT=7.5,wallW=TAU/wallT,wallK=ksolve(wallW,wallH),wallC=wallW/wallK,wallL=TAU/wallK;
+function wallSource(s){if(s<=0||s>=2*wallT)return 0;const ramp=clamp(Math.min(s,2*wallT-s)/(wallT*.5),0,1);return .52*(.5-.5*Math.cos(Math.PI*ramp))*Math.sin(wallW*s)}
+function wallIncoming(x,t){return wallSource(t-x/wallC)}
+function wallReflected(x,t){return wallSource(t-(2*wallD-x)/wallC)}
+function wallSurface(x,t){return wallIncoming(x,t)+wallReflected(x,t)}
+function renderSeawall(c,t){
+ clear(c,850,470,'#f1f9fb');const X=x=>49+750*x/wallD,Y=209,A=80,bottom=388;
+ text(c,'Waves at a vertical seawall',24,25,{size:17,bold:true});text(c,'Period '+wallT.toFixed(1)+' s   •   Wavelength '+wallL.toFixed(1)+' m',821,26,{size:12,align:'right',color:colors.muted});
+ const incoming=t<wallD/wallC+2*wallT;arrow(c,90,65,293,65,incoming?'#277f9d':'#c5bfb3',2.7,10);text(c,incoming?'Incoming waves':'Incoming train has passed',90,49,{size:13,bold:true,color:incoming?'#277f9d':'#968c7d'});
+ const reflected=t>wallD/wallC&&t<2*wallD/wallC+2*wallT;arrow(c,763,65,560,65,reflected?'#c68434':'#c5bfb3',2.7,10);text(c,reflected?'Reflected waves':t<wallD/wallC?'Reflection begins at wall':'Reflected train has passed',763,49,{size:13,bold:true,color:reflected?'#b77129':'#968c7d',align:'right'});
+ const water=c.createLinearGradient(0,Y-80,0,bottom);water.addColorStop(0,'#8ed3e0');water.addColorStop(.37,'#459fbb');water.addColorStop(1,'#266b8c');
+ c.beginPath();c.moveTo(X(0),Y-A*wallSurface(0,t));for(let x=.15;x<=wallD+.01;x+=.15)c.lineTo(X(x),Y-A*wallSurface(x,t));c.lineTo(X(wallD),Y-A*wallSurface(wallD,t));c.lineTo(X(wallD),bottom);c.lineTo(X(0),bottom);c.closePath();c.fillStyle=water;c.fill();
+ line(c,X(0),Y,X(wallD),Y,'#9fbbc6',1.3,[6,5]);text(c,'Still-water level',X(0)+6,Y-12,{size:11,color:'#37677a',halo:true});c.fillStyle='#d9bc88';c.fillRect(X(0),bottom,750,24);
+ if($('wallOverlay').checked){for(let [fn,col] of [[wallIncoming,'#164e74'],[wallReflected,'#e7a84f']]){c.beginPath();for(let x=0;x<=wallD;x+=.15){let y=Y-A*fn(x,t);x===0?c.moveTo(X(x),y):c.lineTo(X(x),y)}c.lineTo(X(wallD),Y-A*fn(wallD,t));c.setLineDash([7,4]);c.strokeStyle=col;c.lineWidth=2;c.stroke();c.setLineDash([])}}
+ c.beginPath();for(let x=0;x<=wallD;x+=.15){let y=Y-A*wallSurface(x,t);x===0?c.moveTo(X(x),y):c.lineTo(X(x),y)}c.lineTo(X(wallD),Y-A*wallSurface(wallD,t));c.strokeStyle='#f4ffff';c.lineWidth=3.6;c.stroke();
+ // Wall and two observation stations to compare transient superposition.
+ c.fillStyle='#758892';c.fillRect(799,91,21,bottom-91+24);for(let yy=105;yy<395;yy+=23)line(c,800,yy,820,yy,'#a2b1b6',1.2);text(c,'Seawall',803,81,{size:12,bold:true,align:'center'});
+ const samples=[['A',wallD-wallL/2],['B',wallD-wallL/4]];for(let [l,x] of samples){const xpos=X(x),y=Y-A*wallSurface(x,t);line(c,xpos,100,xpos,bottom,'rgba(30,75,94,.58)',1.3,[4,5]);dot(c,xpos,y,5.5,'#f6cf74','#685129');text(c,l,xpos,94,{size:13,bold:true,align:'center',color:'#3a6274'});text(c,l+' · Level',xpos,427,{size:12,bold:true,align:'center',color:'#375969'});text(c,(wallSurface(x,t)>=0?'+':'')+wallSurface(x,t).toFixed(2)+' m',xpos,443,{size:12,align:'center',color:'#375969'})}
+ text(c,'Time: '+t.toFixed(1)+' s',49,440,{size:13,bold:true,color:'#375969'});text(c,'Water surface = incoming + reflected',49,454,{size:11,color:colors.muted});
+}
+
+function renderPhysics(){
+ const c=canvas('physicsCanvas');clear(c,850,470,'#f9fcfd');let t=physics.time;
+ if(physics.mode==='seawall'){renderSeawall(c,t);return}
+ if(physics.mode==='interf'){
+  text(c,'Two waves combine at each location',22,24,{bold:true,size:17});text(c,'Both waves travel in the same direction',824,25,{align:'right',size:12,color:colors.muted});
+  const a=x=>Math.sin(TAU*x/36-t*1.65),b=x=>Math.sin(TAU*x/36-t*1.65+physics.phase*rad),sum=x=>a(x)+b(x);
+  for(let [fn,y,n,col] of [[a,100,'Wave A','#237d9e'],[b,225,'Wave B','#cc8d38'],[sum,357,'Combined wave (A + B)','#176c58']]){plotFunction(c,fn,0,126,y,col,35);text(c,n,58,y-(n.startsWith('Combined')?77:53),{bold:true,size:14,color:col,halo:true})}
+  const amax=2*Math.abs(Math.cos(physics.phase*rad/2));text(c,'Combined amplitude relative to either wave: '+amax.toFixed(2)+'×',58,442,{bold:true,size:14,color:'#176c58'});
+ }else if(physics.mode==='reflect'){
+  text(c,'Reflection at a vertical wall',22,24,{bold:true,size:17});text(c,'Wall',805,48,{align:'right',bold:true,size:13,color:colors.muted});
+  const D=100,vel=6,center=11+vel*t,packet=q=>Math.exp(-Math.pow((q-center)/13,2))*Math.cos(TAU*(q-center)/16),inc=x=>packet(x),ref=x=>packet(2*D-x),mix=x=>inc(x)+ref(x);
+  for(let [fn,y,n,col,sign] of [[inc,113,'Incoming wave packet','#237d9e',1],[ref,235,'Reflected wave packet','#cc8d38',-1],[mix,360,'Combined water surface','#176c58',0]]){
+    text(c,n,58,y-48,{bold:true,size:14,color:col});plotFunction(c,fn,0,D,y,col,32);line(c,805,y-46,805,y+45,'#61727a',6);if(sign!==0)arrow(c,sign===1?685:755,y-34,sign===1?755:685,y-34,col,2.4,7)
+  }text(c,'Elapsed model time: '+t.toFixed(1)+' s',58,441,{size:13,color:colors.muted});
+ }else{
+  text(c,'Deep-water wave dispersion',22,24,{bold:true,size:17});text(c,'Same start and elapsed time for all three wave groups',824,25,{size:12,color:colors.muted,align:'right'});
+  for(let [L,y,col] of [[14,114,'#237d9e'],[28,235,'#ce8e38'],[56,356,'#176c58']]){
+    const phaseV=Math.sqrt(g*L/TAU),groupV=phaseV/2,center=27+groupV*t,sigma=10+L*.19,fx=x=>Math.exp(-Math.pow((x-center)/sigma,2))*Math.cos(TAU*(x-phaseV*t-27)/L),xpos=58+747*center/150;
+    text(c,'Wavelength '+L+' m',58,y-48,{size:14,bold:true,color:col});plotFunction(c,fx,0,150,y,col,30);line(c,58+747*27/150,y-36,58+747*27/150,y+36,'#94b0b9',1,[3,4]);line(c,xpos,y-35,xpos,y+35,col,1.4,[4,4]);dot(c,xpos,y-36,4,col);arrow(c,Math.max(58,xpos-26),y+41,Math.min(805,xpos+22),y+41,col,1.6,6);text(c,'Group speed '+groupV.toFixed(1)+' m/s',805,y-47,{size:12,align:'right',color:colors.muted})
+  }text(c,'Elapsed model time: '+t.toFixed(1)+' s',58,441,{size:13,color:colors.muted})
+ }
+}
+function refreshPhysicsButton(){$('physRun').textContent=physics.running?'Pause':physics.time>=physics.end?'Run again':physics.time?'Resume':'Run';$('physStatus').classList.toggle('finished',physics.time>=physics.end);$('physStatus').textContent=physics.time>=physics.end?'Run complete. Choose another setting or repeat the experiment.':physics.running?'Watch the waves and compare their forms and movement.':physics.time?'Paused. Compare the lines or resume the experiment.':'Ready. Choose a wave experiment and run it.'}
+function resetPhysics(){physics.running=false;physics.time=0;readPhysics();refreshPhysicsButton();renderPhysics()}
+$('physRun').onclick=()=>{if(physics.time>=physics.end)physics.time=0;physics.running=!physics.running;refreshPhysicsButton();renderPhysics()};$('physReset').onclick=resetPhysics;$('physMode').onchange=resetPhysics;$('physPhase').onchange=resetPhysics;$('wallOverlay').onchange=renderPhysics;
+
+function refreshAllButtons(){refreshDeepButton();refreshWaveButton();refreshRefractButton();refreshDriftButton();refreshTideButton();refreshPhysicsButton()}
+function render(){switch(active){case 'deep':renderDeep();break;case 'wave':renderWave();break;case 'refract':renderRefract();break;case 'drift':renderDrift();break;case 'tide':renderTide();break;case 'physics':renderPhysics();}}
+readDeep();updateWave();buildField();seedSand();readDrift();readPhysics();refreshAllButtons();render();
+let prev=performance.now();
+function frame(now){
+ const dt=Math.min(.08,Math.max(0,(now-prev)/1000));prev=now;
+ if(active==='deep'&&deep.running){deep.time=Math.min(deep.end,deep.time+dt);if(deep.time>=deep.end){deep.running=false;stopTimer();refreshDeepButton()}renderDeep()}
+ else if(active==='wave'&&wave.running){wave.time=Math.min(wave.end,wave.time+dt*1.45);if(wave.time>=wave.end){wave.running=false;refreshWaveButton()}renderWave()}
+ else if(active==='refract'&&(refract.running||refract.eroding)){advanceRefract(dt)}
+ else if(active==='drift'&&drift.running){const step=Math.min(drift.end-drift.time,dt*.72);drift.time+=step;drift.phase+=dt*2;integrateSand(step);moveSed(dt*1.2);if(drift.time>=drift.end-1e-8){drift.time=drift.end;drift.running=false;refreshDriftButton()}renderDrift()}
+ else if(active==='tide'&&tide.running){tide.time=Math.min(tide.end,tide.time+dt*2.8);if(tide.time>=tide.end){tide.running=false;refreshTideButton()}renderTide()}
+ else if(active==='physics'&&physics.running){physics.time=Math.min(physics.end,physics.time+dt*1.4);if(physics.time>=physics.end){physics.running=false;refreshPhysicsButton()}renderPhysics()}
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script>
+</body></html>
